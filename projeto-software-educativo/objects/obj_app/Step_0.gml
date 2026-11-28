@@ -190,7 +190,8 @@ switch (state) {
     } break;
 
     case "result": {
-        if (accept || (mouse_clicked && hit(852, 455, 1247, 515))) {
+        if (accept || (mouse_clicked && hit(RESULT_ACTION_X1, RESULT_ACTION_Y1,
+                                              RESULT_ACTION_X2, RESULT_ACTION_Y2))) {
             next_after_result();
         }
     } break;
