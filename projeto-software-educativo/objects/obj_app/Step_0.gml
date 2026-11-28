@@ -11,6 +11,10 @@ if (instance_exists(obj_solo)) {
     var solo_inst = instance_find(obj_solo, 0);
     GROUND_Y = solo_inst.y;
 }
+if (instance_exists(obj_canhao)) {
+    // Mover a instância no Room Editor atualiza também a origem da simulação.
+    ORIGIN_X = instance_find(obj_canhao, 0).x;
+}
 mouse_gui_x = device_mouse_x_to_gui(0);
 mouse_gui_y = device_mouse_y_to_gui(0);
 mouse_clicked = mouse_check_button_pressed(mb_left);
