@@ -1,51 +1,236 @@
-/// @description Tela simples de validacao - sem helpers locais nem assets
-draw_set_alpha(1);
-draw_set_halign(fa_center);
-draw_set_valign(fa_middle);
-
-draw_set_color(make_color_rgb(13, 19, 38));
-draw_rectangle(0, 0, 1280, 720, false);
-
-draw_set_color(make_color_rgb(28, 39, 68));
-draw_rectangle(180, 105, 1100, 645, false);
-
-if (estado_tela == 0) {
-    draw_set_color(make_color_rgb(255, 203, 86));
-    draw_text_transformed(640, 218, "TRAJETORIA", 3, 3, 0);
-
-    draw_set_color(c_white);
-    draw_text_transformed(640, 296, "Laboratorio Interativo de Fisica", 1.7, 1.7, 0);
-
-    draw_set_color(make_color_rgb(168, 187, 218));
-    draw_text_transformed(640, 340, "Marco 0 - base tecnica do projeto", 1.15, 1.15, 0);
-
-    draw_set_color(make_color_rgb(255, 203, 86));
-    draw_rectangle(470, 390, 810, 468, false);
-    draw_set_color(make_color_rgb(13, 19, 38));
-    draw_text_transformed(640, 429, "INICIAR", 1.8, 1.8, 0);
-
-    draw_set_color(make_color_rgb(168, 187, 218));
-    draw_text(640, 556, "Clique em INICIAR ou pressione ENTER");
-} else {
-    draw_set_color(make_color_rgb(96, 220, 170));
-    draw_text_transformed(640, 210, "ESTRUTURA PRONTA", 2.5, 2.5, 0);
-
-    draw_set_color(c_white);
-    draw_text_transformed(640, 291, "O controle de tela esta funcionando.", 1.45, 1.45, 0);
-
-    draw_set_color(make_color_rgb(168, 187, 218));
-    draw_text_transformed(640, 359, "Na v0.1.0 entra a primeira missao: Rota de colisao.", 1.15, 1.15, 0);
-    draw_text(640, 404, "Ainda nao ha simulacao fisica nesta versao.");
-
-    draw_set_color(make_color_rgb(96, 220, 170));
-    draw_rectangle(470, 520, 810, 598, false);
-    draw_set_color(make_color_rgb(13, 19, 38));
-    draw_text_transformed(640, 559, "VOLTAR AO MENU", 1.5, 1.5, 0);
-
-    draw_set_color(make_color_rgb(168, 187, 218));
-    draw_text(640, 627, "Ou pressione ESC");
-}
-
+/// TRAJETORIA - Cena, HUD, menu e resultados no mesmo canvas GUI 1280x720
+draw_set_font(-1);
 draw_set_halign(fa_left);
 draw_set_valign(fa_top);
 draw_set_alpha(1);
+
+// Menu: composição editorial, hierarquia visual e controles de acesso direto.
+if (state == "menu") {
+    draw_menu();
+} else if (state == "end") {
+    draw_menu_background();
+    ui_card(164, 148, 1117, 637, COL_SURFACE, true);
+    ui_text(205, 191, "EXPEDIÇÃO CONCLUÍDA", 2.45, COL_ACCENT, fa_left);
+    ui_text(208, 271, "SUA PONTUAÇÃO", 1.12, COL_MUTED, fa_left);
+    ui_text(206, 310, string(pontos) + " / " + string(TOTAL_LEVELS * 100),
+            3.25, COL_TEXT, fa_left);
+
+    var fraction = pontos / (TOTAL_LEVELS * 100);
+    var rank = "Continue praticando: cada tentativa ensina algo.";
+    if (fraction >= 0.9) rank = "Excelente! Você demonstrou grande precisão.";
+    else if (fraction >= 0.6) rank = "Muito bem! Continue explorando os movimentos.";
+    else if (fraction >= 0.3) rank = "Bom começo! Revise as fórmulas e experimente.";
+    ui_wrap(208, 417, rank, 1.35, COL_CYAN, 815);
+    ui_text(208, 480, "Você pode iniciar outra rodada com novos valores.", 1.2, COL_MUTED, fa_left);
+
+    ui_button(195, 549, 594, 615, "JOGAR NOVAMENTE", false, true);
+    ui_button(690, 549, 1090, 615, "MENU PRINCIPAL", false, false);
+
+} else {
+    // Fundo e palco físico reaproveitados do Simulador_Claude.
+    draw_rectangle_colour(0, 0, SW, GROUND_Y,
+        make_colour_rgb(14, 23, 49), make_colour_rgb(14, 23, 49),
+        make_colour_rgb(66, 105, 151), make_colour_rgb(66, 105, 151), false);
+
+    for (var si = 0; si < array_length(stars); si++) {
+        var star = stars[si];
+        if (star.y < GROUND_Y) {
+            draw_set_alpha(0.3);
+            draw_set_colour(c_white);
+            draw_circle(star.x, star.y, star.r, false);
+        }
+    }
+    draw_set_alpha(1);
+    draw_set_colour(COL_GROUND);
+    draw_rectangle(0, GROUND_Y, SW, SH, false);
+    draw_set_colour(COL_GRASS);
+    draw_rectangle(0, GROUND_Y, SW, GROUND_Y + 7, false);
+
+    // Régua física para análise de distâncias.
+    var tick = 0;
+    while (to_x(tick) < SW - 30) {
+        var tx = to_x(tick);
+        draw_set_colour(COL_MUTED);
+        draw_line(tx, GROUND_Y, tx, GROUND_Y + 13);
+        ui_text(tx, GROUND_Y + 15, string(tick) + " m", 0.83, COL_MUTED, fa_center);
+        tick += 10;
+    }
+
+    // Alvo; a margem de acerto continua sendo 2 metros.
+    var goal = to_x(lv.dist);
+    var goal_width = lv.tol * lv.ppm;
+    draw_set_colour((state == "result" && solved) ? COL_OK : COL_ACCENT);
+    draw_rectangle(goal - goal_width, GROUND_Y - 7, goal + goal_width, GROUND_Y, false);
+    draw_line_width(goal, GROUND_Y - 10, goal, GROUND_Y - 65, 3);
+    draw_triangle(goal, GROUND_Y - 64, goal + 29, GROUND_Y - 54,
+                  goal, GROUND_Y - 43, false);
+    ui_text(goal, GROUND_Y - 93, string(lv.dist) + " m (±" + string(lv.tol) + ")",
+            1.00, COL_TEXT, fa_center);
+
+    if (lv.type == 0) {
+        // Lançamento oblíquo: canhão e posição do projétil.
+        var cx = to_x(0);
+        var cy = GROUND_Y - BALL_R;
+        draw_set_colour(make_colour_rgb(138, 153, 179));
+        draw_line_width(cx, cy, cx + lengthdir_x(47, param),
+                        cy + lengthdir_y(47, param), 13);
+        draw_set_colour(COL_SURFACE);
+        draw_circle(cx, cy, 19, false);
+        draw_set_colour(COL_MUTED);
+        draw_circle(cx, cy, 9, false);
+
+    } else if (lv.type == 1) {
+        // Lançamento horizontal: plataforma com altura H.
+        var edge_y = GROUND_Y - lv.H * lv.ppm;
+        draw_set_colour(make_colour_rgb(98, 83, 79));
+        draw_rectangle(0, edge_y, ORIGIN_X, GROUND_Y, false);
+        draw_set_colour(COL_GRASS);
+        draw_rectangle(0, edge_y, ORIGIN_X, edge_y + 6, false);
+        ui_text(ORIGIN_X / 2, edge_y + 40, "H = " + string(lv.H) + " m",
+                0.96, COL_TEXT, fa_center);
+    }
+
+    if (lv.type == 2) {
+        // Frenagem MRUV: carro representado diretamente pela solução analítica.
+        var cs = state_at(sim.t);
+        var front = to_x(cs.x);
+        var w = 4 * lv.ppm;
+        draw_set_colour(make_colour_rgb(243, 104, 104));
+        draw_roundrect(front - w, GROUND_Y - 30, front, GROUND_Y - 10, false);
+        draw_set_colour(make_colour_rgb(147, 214, 236));
+        draw_rectangle(front - w * 0.7, GROUND_Y - 42,
+                       front - w * 0.2, GROUND_Y - 30, false);
+        draw_set_colour(COL_BG);
+        draw_circle(front - w * 0.8, GROUND_Y - 8, 8, false);
+        draw_circle(front - w * 0.2, GROUND_Y - 8, 8, false);
+        ui_text(to_x(0), GROUND_Y - 74,
+                "v0 = " + string(lv.v0) + " m/s", 0.97, COL_TEXT, fa_center);
+    } else {
+        // Trilhas anteriores e trajetória atual, permitindo comparação.
+        draw_set_colour(c_white);
+        for (var old = 0; old < array_length(old_trails); old++) {
+            var past = old_trails[old];
+            draw_set_alpha(0.18);
+            for (var p = 0; p < array_length(past); p += 3) {
+                draw_circle(past[p][0], past[p][1], 2, false);
+            }
+        }
+        draw_set_alpha(0.8);
+        for (var q = 0; q < array_length(trail); q += 2) {
+            draw_circle(trail[q][0], trail[q][1], 2, false);
+        }
+        draw_set_alpha(1);
+        if (state != "aim" || lv.type != 0) {
+            var body = state_at(sim.t);
+            draw_set_colour(COL_ACCENT);
+            draw_circle(to_x(body.x), to_y(body.y), BALL_R, false);
+            draw_set_colour(c_white);
+            draw_circle(to_x(body.x) - 2, to_y(body.y) - 2, 2, false);
+        }
+    }
+
+    // HUD de missão: título, progresso e enunciado continuam legíveis.
+    draw_set_alpha(0.93);
+    ui_card(15, 13, 1265, 147, COL_SURFACE, true);
+    draw_set_alpha(1);
+    ui_text(33, 28, "FASE " + string(level + 1) + " / " + string(TOTAL_LEVELS)
+            + "     ·     " + lv.title, 1.42, COL_ACCENT, fa_left);
+    ui_text(1244, 29, "PONTOS  " + string(pontos)
+            + "      TENTATIVA  " + string(min(tries + (state == "aim" ? 1 : 0), MAX_TRIES))
+            + "/" + string(MAX_TRIES), 1.1, COL_TEXT, fa_right);
+    ui_wrap(34, 72, lv.question, 1.12, COL_TEXT, 1188);
+
+    // Telemetria é um suporte à compreensão, sem bloquear a cena.
+    if (state == "run" || state == "result") {
+        var tele = state_at(sim.t);
+        ui_card(1012, 160, 1258, 306, COL_SURFACE, true);
+        ui_text(1029, 177, "DADOS DA SIMULAÇÃO", 1.0, COL_CYAN, fa_left);
+        ui_text(1030, 216, "t = " + fmt(sim.t, 2) + " s", 1.22, COL_TEXT, fa_left);
+        ui_text(1030, 251, "x = " + fmt(tele.x, 1) + " m", 1.22, COL_TEXT, fa_left);
+    }
+
+    // Barra de controle sempre na mesma posição.
+    draw_set_alpha(0.97);
+    ui_card(15, 626, 1265, 711, COL_SURFACE, true);
+    draw_set_alpha(1);
+    ui_text(31, 641, lv.param_name, 1.13, COL_MUTED, fa_left);
+    ui_text(31, 670, fmt((state == "aim" ? param : sim.p), lv.dec)
+            + lv.unit, 1.63, COL_ACCENT, fa_left);
+
+    if (state == "aim") {
+        var ratio = clamp((param - lv.pmin) / (lv.pmax - lv.pmin), 0, 1);
+        draw_set_colour(COL_STROKE);
+        draw_roundrect(520, 664, 860, 676, false);
+        draw_set_colour(COL_CYAN);
+        draw_roundrect(520, 664, 520 + 340 * ratio, 676, false);
+        draw_circle(520 + 340 * ratio, 670, 11, false);
+        ui_text(520, 686, fmt(lv.pmin, lv.dec) + lv.unit,
+                0.86, COL_MUTED, fa_left);
+        ui_text(860, 686, fmt(lv.pmax, lv.dec) + lv.unit,
+                0.86, COL_MUTED, fa_right);
+        ui_button(974, 646, 1252, 704, "TESTAR", false, true);
+    } else if (state == "run") {
+        ui_text(556, 654, "SIMULANDO...", 1.4, COL_CYAN, fa_center);
+        ui_text(1242, 668, "SHIFT: ACELERAR", 1.05, COL_MUTED, fa_right);
+    } else {
+        ui_text(532, 665, "ESC: PAUSAR / MENU", 1.05, COL_MUTED, fa_left);
+    }
+
+    // Resultado com explicação e CTA explícita.
+    if (state == "result") {
+        draw_set_alpha(0.58);
+        draw_set_colour(COL_BG);
+        draw_rectangle(0, 149, SW, 624, false);
+        draw_set_alpha(1);
+        ui_card(166, 165, 1262, 532, COL_SURFACE, true);
+        var status = solved ? "OBJETIVO ATINGIDO" :
+                   (resolved ? "TENTATIVAS ENCERRADAS" : "TENTE NOVAMENTE");
+        ui_text(202, 191, status, 2.05, solved ? COL_OK : COL_ACCENT, fa_left);
+        ui_wrap(204, 245, msg, 1.23, COL_TEXT, 1005);
+        if (resolved) {
+            ui_text(204, 305, "ENTENDA A RESOLUÇÃO", 1.15, COL_CYAN, fa_left);
+            ui_wrap(204, 346, sim.explain, 1.10, COL_TEXT, 962);
+        } else {
+            ui_wrap(204, 323,
+                "Revise os dados e ajuste seu valor. "
+                + "Tentativas restantes: " + string(MAX_TRIES - tries) + ".",
+                1.2, COL_MUTED, 936);
+        }
+        var next_label = !resolved ? "TENTAR NOVAMENTE" :
+                         (level + 1 >= TOTAL_LEVELS ? "VER RESULTADO FINAL" : "PRÓXIMA FASE");
+        ui_button(852, 455, 1247, 515, next_label, false, true);
+    }
+
+    // Pausa e confirmação protegem contra perda acidental da rodada.
+    if (paused) {
+        draw_set_alpha(0.79);
+        draw_set_colour(COL_BG);
+        draw_rectangle(0, 0, SW, SH, false);
+        draw_set_alpha(1);
+
+        if (pause_confirm) {
+            ui_card(340, 155, 940, 554, COL_SURFACE, true);
+            ui_text(375, 214, "REINICIAR PARTIDA?", 1.95, COL_TEXT, fa_left);
+            ui_wrap(375, 282,
+                "Você perderá os pontos e o progresso desta rodada.",
+                1.2, COL_MUTED, 530);
+            ui_button(372, 456, 627, 516, "REINICIAR", pause_focus == 0, false);
+            ui_button(650, 456, 900, 516, "CANCELAR", pause_focus == 1, true);
+        } else {
+            ui_card(340, 147, 941, 571, COL_SURFACE, true);
+            ui_text(385, 188, "JOGO PAUSADO", 2.15, COL_TEXT, fa_left);
+            ui_text(386, 231, "A simulação e suas tentativas estão preservadas.",
+                    1.08, COL_MUTED, fa_left);
+            ui_button(410, 258, 865, 320, "RETOMAR", pause_focus == 0, true);
+            ui_button(410, 336, 865, 398, "MENU PRINCIPAL", pause_focus == 1, false);
+            ui_button(410, 414, 865, 476, "REINICIAR", pause_focus == 2, false);
+            ui_text(639, 524, "ESC para voltar ao jogo", 1.08, COL_MUTED, fa_center);
+        }
+    }
+}
+
+// Não deixar alinhamento/alpha/color contaminarem outros objetos.
+draw_set_halign(fa_left);
+draw_set_valign(fa_top);
+draw_set_alpha(1);
+draw_set_colour(c_white);
