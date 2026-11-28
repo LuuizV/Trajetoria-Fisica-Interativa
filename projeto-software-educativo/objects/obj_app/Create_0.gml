@@ -281,7 +281,10 @@ function finish_run() {
 function next_after_result() {
     if (state != "result") return;
     if (resolved) {
-        if (level + 1 >= TOTAL_LEVELS) state = "end";
+        if (level + 1 >= TOTAL_LEVELS) {
+            state = "end";
+            session_active = false; // rodada concluída: menu não deve oferecer "continuar"
+        }
         else load_level(level + 1);
     } else {
         sim.t = 0;
