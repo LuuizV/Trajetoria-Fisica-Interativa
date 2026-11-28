@@ -1,6 +1,6 @@
 # Trajetória — Laboratório Interativo de Física
 
-**v0.1.4 — Controle deslizante simplificado, com valor sob o marcador.**
+**v0.2.0 — Caderno Investigativo: dados clicáveis, cartões livres, notas e salvamento local.**
 
 Este projeto GameMaker (GML) recupera os mecanismos úteis de `Simulador_Claude (2).zip` e substitui a apresentação inicial por uma navegação visual orientada a aprendizagem.
 
@@ -25,7 +25,7 @@ A interface utiliza **Segoe UI** no Windows, em tamanhos diferentes para corpo, 
 - As fontes são obtidas do Windows em tempo de execução, sem distribuir arquivos TTF.
 - A interface usa português brasileiro consistente, inclusive nos feedbacks matemáticos.
 - O tamanho mínimo foi aumentado para melhorar leitura, com hierarquia tipográfica mais clara.
-- O controle deslizante tem alternativas de clique, teclado e botões **- / +**.
+- O controle deslizante pode ser usado por clique, arraste, roda do mouse e setas, sem botões de incremento redundantes.
 - No futuro, para exportar para outras plataformas, substituir as fontes de sistema por recursos de fonte específicos do GameMaker com os mesmos glifos.
 
 **Verificação importante:** rodar no GameMaker e conferir se á, ã, é, ç, ° e ² são exibidos corretamente. Os testes automatizados checam os caracteres das strings e a presença das funções, mas não geram a textura real da fonte.
@@ -57,21 +57,33 @@ A interface utiliza **Segoe UI** no Windows, em tamanhos diferentes para corpo, 
 5. Durante uma fase: **↑↓** ajustam em passos maiores; **←→** em passos menores; clique/arraste a régua e veja o valor embaixo do marcador; **Enter/Espaço** ou **TESTAR** para executar.
 6. Durante uma animação, **Shift** acelera. **Esc** pausa; na pausa é possível retornar ao menu e continuar sem perder a rodada.
 7. Redimensione a janela e pressione **F11** para verificar o ajuste proporcional. Teste o mouse novamente após mudar o tamanho.
-8. Ao final, use **Nova expedição** ou **Menu principal**.
+8. Em qualquer fase, clique em **CADERNO [C]** ou em um dado do enunciado. Teste a criação, o arraste e a edição de cartões; feche e reabra o jogo para confirmar o salvamento.
+9. Ao final, você pode pressionar **C** para revisar o caderno ou iniciar outra expedição.
 
-## Caderno investigativo — próxima implementação planejada
+## Caderno Investigativo (v0.2.0)
 
-Na v0.2.0, o estudante poderá clicar nos dados disponíveis no enunciado
-(velocidade, distância, gravidade, incógnita), enviando **cartões arrastáveis**
-para uma área de investigação. Será possível mover os cartões livremente,
-incluir anotações e reabrir o caderno sem perder a disposição da fase.
-As fórmulas e o histórico de tentativas serão incorporados progressivamente,
-sem resolver a questão automaticamente. **O caderno ainda não faz parte da v0.1.4.**
+Clique no botão **CADERNO [C]** durante qualquer missão ou pressione a tecla **C**. Também é possível **clicar diretamente nos dados do cabeçalho**: o jogo abre o caderno com a informação selecionada como um cartão.
+
+- A coluna **Dados disponíveis** reúne cinco evidências vinculadas ao desafio (grandezas conhecidas, hipóteses e incógnita).
+- Cada clique cria um cartão independente; clicar novamente **duplica a evidência**.
+- Arraste os cartões livremente pela área de trabalho, sem afetar o tempo da simulação.
+- **NOVA NOTA** abre um campo de texto para hipóteses, contas e observações. Português brasileiro é aceito.
+- Com um cartão selecionado, use **DUPLICAR**, **EDITAR** (notas) ou **EXCLUIR**.
+- As setas **< >** do caderno permitem revisar as páginas das fases já alcançadas.
+- A expedição, as fases geradas, seus parâmetros, anotações e posições são **salvos localmente** no sandbox do GameMaker em `trajetoria_caderno_v2.sav` (buffer UTF-8).
+- Após fechar e reabrir o aplicativo, selecione **CONTINUAR EXPEDIÇÃO** para retomar o mesmo conjunto de questões.
+- Uma **NOVA EXPEDIÇÃO** zera intencionalmente os cartões e a rodada anterior (mediante confirmação).
+
+**Atalhos do caderno:** C/Esc fecha; Tab seleciona o próximo cartão; setas movem o selecionado; N cria anotação; E edita a anotação; D duplica; Delete remove. Na edição, Enter salva e Shift+Enter cria nova linha.
+
+O caderno usa um painel amplo, sobreposto ao cenário: isso reserva espaço para os cálculos e evita que os cartões escondam a simulação durante a investigação. O jogo fica pausado enquanto o caderno estiver aberto.
+
+Veja o [guia do Caderno Investigativo](docs/CADERNO_INVESTIGATIVO.md).
 
 ## Limites e validação
 
-**Ainda não validado com F5 nesta máquina.** Os testes do GitHub Actions verificam estrutura, invariantes do fluxo e as fórmulas; não substituem compilação e navegação manual.
+**Ainda não validado com F5 no Windows.** Os testes do GitHub Actions verificam estrutura, geometria, regras do caderno e fórmulas; não substituem compilação, entrada de texto e testes de salvamento reais no GameMaker.
 
-Esta atualização **não integra as 40 questões do JSON**, sprites externos ou as ferramentas de caderno e calculadora. Esses itens continuam no planejamento futuro.
+Esta atualização **não integra as 40 questões do JSON**, sprites externos, calculadora científica nem rabiscos livres. As ferramentas de caderno descritas acima estão implementadas.
 
 Veja [Plano Mestre](docs/PLANO_MESTRE.md) e [Testes manuais](docs/TESTES.md).
