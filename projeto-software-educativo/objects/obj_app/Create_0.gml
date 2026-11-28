@@ -408,6 +408,7 @@ function next_after_result() {
     } else {
         sim.t = 0;
         state = "aim";
+        hint_open = true; // retorno de uma tentativa errada: mostrar orientação
     }
 }
 
