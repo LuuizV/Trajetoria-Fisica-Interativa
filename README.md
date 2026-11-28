@@ -1,6 +1,6 @@
 # Trajetória — Laboratório Interativo de Física
 
-**v0.1.3 — Interface educativa mais enxuta, objetivos claros e feedback visual estruturado.**
+**v0.1.4 — Controle deslizante simplificado, com valor sob o marcador.**
 
 Este projeto GameMaker (GML) recupera os mecanismos úteis de `Simulador_Claude (2).zip` e substitui a apresentação inicial por uma navegação visual orientada a aprendizagem.
 
@@ -12,7 +12,7 @@ Este projeto GameMaker (GML) recupera os mecanismos úteis de `Simulador_Claude 
 - Resultados com margem de 2 metros, explicações matemáticas e pontuação.
 - **Menu redesenhado** com Iniciar/Continuar expedição, Nova expedição, Como jogar, Sobre o jogo e confirmação para sair.
 - **Pausa segura** com Retomar, Menu principal e Reiniciar (mediante confirmação).
-- Navegação por mouse e teclado; ângulo/valor, régua de ajuste e botões **- / +** no mesmo conjunto, sem sobreposição.
+- Navegação por mouse, roda e teclado, com **valor atual abaixo do marcador da régua**, sem botões − e +.
 - Janela redimensionável, **F11 para tela cheia** e preservação proporcional da cena (16:9) com margens laterais/superiores quando necessário.
 
 O jogo original foi utilizado como **referência concreta para as três mecânicas e o fluxo de seis fases**. Não foram importados o diretório `.git` nem os scripts duplicados do ZIP. A implementação permanece no `obj_app` do projeto atual para evitar erros de metadados ao criar novos recursos GameMaker.
@@ -46,7 +46,7 @@ A interface utiliza **Segoe UI** no Windows, em tamanhos diferentes para corpo, 
 - O jogo não distorce o cenário em resoluções 4:3, 16:10 ou ultrawide. O espaço excedente aparece como margens da mesma cor do fundo.
 - A janela pode ser redimensionada arrastando a borda; o limite mínimo é **960×540** para manter os textos legíveis.
 - O atalho **F11** alterna tela cheia. Os cliques são lidos nas coordenadas do GUI, compatíveis com a escala.
-- No painel inferior, o **valor**, os botões **- e +**, o **controle deslizante** e **TESTAR** estão organizados em três regiões, sem rótulos sobrepostos.
+- No painel inferior, o nome da grandeza fica à esquerda, a **régua com o valor móvel sob o marcador** ao centro e **TESTAR** à direita.
 
 ## Como testar no Windows
 
@@ -54,10 +54,19 @@ A interface utiliza **Segoe UI** no Windows, em tamanhos diferentes para corpo, 
 2. Abra `projeto-software-educativo/projeto-software-educativo.yyp` no GameMaker 2024.14.x.
 3. Pressione **F5**.
 4. No menu: mouse ou **setas/Tab** para selecionar, **Enter/Espaço** para confirmar, **Esc** para voltar.
-5. Durante uma fase: **↑↓** ajustam em passos maiores; **←→** em passos menores; clique/arraste a régua que fica ao lado do valor; **Enter/Espaço** ou **TESTAR** para executar.
+5. Durante uma fase: **↑↓** ajustam em passos maiores; **←→** em passos menores; clique/arraste a régua e veja o valor embaixo do marcador; **Enter/Espaço** ou **TESTAR** para executar.
 6. Durante uma animação, **Shift** acelera. **Esc** pausa; na pausa é possível retornar ao menu e continuar sem perder a rodada.
 7. Redimensione a janela e pressione **F11** para verificar o ajuste proporcional. Teste o mouse novamente após mudar o tamanho.
 8. Ao final, use **Nova expedição** ou **Menu principal**.
+
+## Caderno investigativo — próxima implementação planejada
+
+Na v0.2.0, o estudante poderá clicar nos dados disponíveis no enunciado
+(velocidade, distância, gravidade, incógnita), enviando **cartões arrastáveis**
+para uma área de investigação. Será possível mover os cartões livremente,
+incluir anotações e reabrir o caderno sem perder a disposição da fase.
+As fórmulas e o histórico de tentativas serão incorporados progressivamente,
+sem resolver a questão automaticamente. **O caderno ainda não faz parte da v0.1.4.**
 
 ## Limites e validação
 
