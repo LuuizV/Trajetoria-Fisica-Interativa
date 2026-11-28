@@ -63,8 +63,19 @@ def check():
         assert len(sprite["frames"]) == 1 and len(sprite["layers"]) == 1
         frame = sprite["frames"][0]["name"]
         layer = sprite["layers"][0]["name"]
-        assert (ROOT / f"sprites/{sprite_name}/{frame}.png").is_file()
-        assert (ROOT / f"sprites/{sprite_name}/layers/{frame}/{layer}.png").is_file()
+        image_path = ROOT / f"sprites/{sprite_name}/{frame}.png"
+        layer_path = ROOT / f"sprites/{sprite_name}/layers/{frame}/{layer}.png"
+        assert image_path.is_file(), f"Sprite sem imagem: {sprite_name}"
+        assert layer_path.is_file(), f"Sprite sem camada editavel: {sprite_name}"
+        import struct
+        png = image_path.read_bytes()
+        assert png.startswith(b"\\x89PNG\\r\\n\\x1a\\n"), "Imagem PNG invalida"
+        width, height = struct.unpack(">II", png[16:24])
+        assert (width, height) == (sprite["width"], sprite["height"])
+        assert layer_path.read_bytes() == png
+        sequence_frame = (sprite["sequence"]["tracks"][0]["keyframes"]["Keyframes"][0]
+                          ["Channels"]["0"]["Id"])
+        assert sequence_frame["name"] == frame
     for obj_name, spr_name in (
         ("obj_solo", "spr_solo"), ("obj_bandeira", "spr_alvo"),
         ("obj_dica", "spr_dica"), ("obj_carro", "spr_carro"),
