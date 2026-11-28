@@ -41,10 +41,20 @@ if (state == "menu") {
         }
     }
     draw_set_alpha(1);
-    draw_set_colour(COL_GROUND);
-    draw_rectangle(0, GROUND_Y, SW, SH, false);
-    draw_set_colour(COL_GRASS);
-    draw_rectangle(0, GROUND_Y, SW, GROUND_Y + 7, false);
+    // Sprite nativo visível e editável na sala. A altura vem de obj_solo.y.
+    if (instance_exists(obj_solo)) {
+        var solo_visual = instance_find(obj_solo, 0);
+        draw_sprite_ext(solo_visual.sprite_index, 0,
+            solo_visual.x, solo_visual.y,
+            solo_visual.image_xscale, solo_visual.image_yscale,
+            solo_visual.image_angle, c_white, 1);
+    } else {
+        // Fallback seguro se a instância for removida durante uma edição.
+        draw_set_colour(COL_GROUND);
+        draw_rectangle(0, GROUND_Y, SW, SH, false);
+        draw_set_colour(COL_GRASS);
+        draw_rectangle(0, GROUND_Y, SW, GROUND_Y + 10, false);
+    }
 
     // Régua física para análise de distâncias.
     var tick = 0;
@@ -61,13 +71,23 @@ if (state == "menu") {
     var goal_width = lv.tol * lv.ppm;
     draw_set_colour((state == "result" && solved) ? COL_OK : COL_ACCENT);
     draw_rectangle(goal - goal_width, GROUND_Y - 7, goal + goal_width, GROUND_Y, false);
-    draw_line_width(goal, GROUND_Y - 10, goal, GROUND_Y - 65, 3);
-    draw_triangle(goal, GROUND_Y - 64, goal + 29, GROUND_Y - 54,
-                  goal, GROUND_Y - 43, false);
-    ui_text(goal, GROUND_Y - 114, "ALVO " + string(lv.dist) + " m",
+    if (instance_exists(obj_bandeira)) {
+        // O desenho e a escala são editados no Sprite/Room Editor.
+        // O alvo acompanha a distância calculada; mover a instância ajusta seu offset.
+        var bandeira_visual = instance_find(obj_bandeira, 0);
+        draw_sprite_ext(bandeira_visual.sprite_index, 0,
+            goal + (bandeira_visual.x - 600),
+            GROUND_Y + (bandeira_visual.y - 550),
+            bandeira_visual.image_xscale, bandeira_visual.image_yscale,
+            bandeira_visual.image_angle,
+            (state == "result" && solved) ? COL_OK : c_white, 1);
+    } else {
+        draw_line_width(goal, GROUND_Y - 10, goal, GROUND_Y - 65, 3);
+        draw_triangle(goal, GROUND_Y - 64, goal + 29, GROUND_Y - 54,
+                      goal, GROUND_Y - 43, false);
+    }
+    ui_text(goal, GROUND_Y - 110, "ALVO " + string(lv.dist) + " m",
             1.04, COL_TEXT, fa_center);
-    ui_text(goal, GROUND_Y - 84, "Margem: ±" + string(lv.tol) + " m",
-            0.89, COL_MUTED, fa_center);
 
     if (lv.type == 0) {
         // Lançamento oblíquo: canhão e posição do projétil.
@@ -133,6 +153,26 @@ if (state == "menu") {
 
     // Informações separadas em título, objetivo e dados do experimento.
     draw_mission_header();
+
+    // Dica opcional em sprite nativo movível pelo Room Editor.
+    if (state == "aim" && instance_exists(obj_dica)) {
+        var hint_visual = instance_find(obj_dica, 0);
+        draw_sprite_ext(hint_visual.sprite_index, 0,
+            hint_visual.x, hint_visual.y,
+            hint_visual.image_xscale, hint_visual.image_yscale,
+            hint_visual.image_angle, c_white, 1);
+
+        if (hint_open) {
+            var panel_x = clamp(hint_visual.x - 390, 22, SW - 530);
+            var panel_y = clamp(hint_visual.y + 50, 180, 400);
+            ui_card(panel_x, panel_y, panel_x + 510, panel_y + 110,
+                    COL_SURFACE, true);
+            ui_text(panel_x + 18, panel_y + 13, "PISTA PARA INVESTIGAR",
+                    1.00, COL_CYAN, fa_left);
+            ui_wrap(panel_x + 18, panel_y + 45, dica_contextual(),
+                    1.01, COL_TEXT, 466);
+        }
+    }
 
     // Painel inferior: rótulo | controle contínuo | ação.
     // O número acompanha a bolinha, evitando duplicar a informação à esquerda.
@@ -206,7 +246,7 @@ if (state == "menu") {
             ui_wrap(192, 382, sim.explain, 1.02, COL_TEXT, 888);
         } else {
             ui_text(192, 352, "PARA A PRÓXIMA TENTATIVA", 1.08, COL_CYAN, fa_left);
-            ui_wrap(192, 384, lv.hint, 1.08, COL_TEXT, 860);
+            ui_wrap(192, 384, dica_contextual(), 1.08, COL_TEXT, 860);
         }
         var next_label = !resolved ? "TENTAR NOVAMENTE" :
                         (level + 1 >= TOTAL_LEVELS ? "VER RESULTADO FINAL" : "PRÓXIMA FASE");
