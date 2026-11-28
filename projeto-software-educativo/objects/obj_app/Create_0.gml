@@ -293,9 +293,13 @@ function finish_run() {
             + "O alvo está em " + fmt(lv.dist, 0) + " m.";
     } else {
         level_pts = 0;
-        msg = "A posição final foi " + fmt(s.x, 1) + " m. "
-            + (sim.miss < 0 ? "Faltaram " : "Passou ")
-            + fmt(abs(sim.miss), 1) + " m para o alvo.";
+        if (sim.miss < 0) {
+            msg = "Resultado: " + fmt(s.x, 1) + " m. Faltaram "
+                + fmt(abs(sim.miss), 1) + " m para atingir o alvo.";
+        } else {
+            msg = "Resultado: " + fmt(s.x, 1) + " m. Ultrapassou o alvo em "
+                + fmt(abs(sim.miss), 1) + " m.";
+        }
     }
     resolved = solved || tries >= MAX_TRIES;
     if (resolved) sim.explain = make_explain();
