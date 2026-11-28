@@ -38,6 +38,30 @@
         "name": "rm_main",
         "path": "rooms/rm_main/rm_main.yy"
       }
+    },
+    {
+      "id": {
+        "name": "spr_solo",
+        "path": "sprites/spr_solo/spr_solo.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "spr_alvo",
+        "path": "sprites/spr_alvo/spr_alvo.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "obj_solo",
+        "path": "objects/obj_solo/obj_solo.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "obj_bandeira",
+        "path": "objects/obj_bandeira/obj_bandeira.yy"
+      }
     }
   ],
   "resourceType": "GMProject",
