@@ -81,11 +81,16 @@ def test_interface() -> None:
     assert 'false, 32, 255' in CREATE, "Alfabeto português precisa do intervalo Latin-1"
     assert "font_delete(" in CREATE, "Fontes dinâmicas devem ser liberadas na saída"
     assert "draw_set_font(fonte_corpo);" in CREATE, "Texto de ajuda sem fonte selecionada"
-    assert "function ui_step_button(" in CREATE
-    assert "ui_step_button(CTRL_DEC_X1, CTRL_BTN_Y1" in DRAW
-    assert "ui_step_button(CTRL_INC_X1, CTRL_BTN_Y1" in DRAW
-    assert "mouse_clicked && hit(CTRL_DEC_X1, CTRL_BTN_Y1" in STEP
-    assert "mouse_clicked && hit(CTRL_INC_X1, CTRL_BTN_Y1" in STEP
+    assert "function ui_step_button(" not in CREATE, "Botões +/- não devem ser desenhados"
+    assert "ui_step_button(" not in DRAW, "Botões +/- não devem ser desenhados"
+    assert "CTRL_DEC_X1" not in CREATE and "CTRL_INC_X1" not in CREATE
+    assert "CTRL_DEC_X1" not in STEP and "CTRL_INC_X1" not in STEP
+    assert "fmt(param, lv.dec) + lv.unit" in DRAW, "Valor do cursor não pode ser fixo"
+    assert "ui_text(marker_x, CTRL_SLIDER_VALUE_Y" in DRAW, "Valor sob o marcador ausente"
+    assert "fmt(lv.pmin, lv.dec)" in DRAW and "fmt(lv.pmax, lv.dec)" in DRAW
+    assert '"Arraste ou use as setas"' in DRAW
+    assert "if (key_rep(vk_right)) delta = lv.fine;" in STEP
+    assert "if (key_rep(vk_left)) delta = -lv.fine;" in STEP
     assert '"SOBRE O TRAJETÓRIA"' not in CREATE
     assert '"FEEDBACK"' not in CREATE
     assert '"Passou "' not in CREATE
@@ -107,7 +112,7 @@ def test_responsive_layout() -> None:
                          .read_text(encoding="utf-8"))
     assert options["option_windows_resize_window"] is True
     assert options["option_windows_allow_fullscreen_switching"] is True
-    assert options["option_windows_version"] == "0.1.3.0"
+    assert options["option_windows_version"] == "0.1.4.0"
 
     # O tamanho lógico é sempre 1280x720; a janela pode mudar sem distorcer.
     assert "display_set_gui_size(1280, 720)" not in CREATE
@@ -125,11 +130,10 @@ def test_responsive_layout() -> None:
     assert "CTRL_SLIDER_X2" in DRAW and "CTRL_SLIDER_X2" in STEP
 
     values: dict[str, int] = {}
-    for name in ("SW", "SH", "CTRL_DEC_X1", "CTRL_DEC_X2",
-                 "CTRL_INC_X1", "CTRL_INC_X2", "CTRL_BTN_Y1",
-                 "CTRL_BTN_Y2", "CTRL_SLIDER_X1", "CTRL_SLIDER_X2",
+    for name in ("SW", "SH", "CTRL_SLIDER_X1", "CTRL_SLIDER_X2",
                  "CTRL_SLIDER_Y", "CTRL_SLIDER_HIT_TOP",
-                 "CTRL_SLIDER_HIT_BOTTOM", "CTRL_ACTION_X1",
+                 "CTRL_SLIDER_HIT_BOTTOM", "CTRL_SLIDER_VALUE_Y",
+                 "CTRL_SLIDER_LIMITS_Y", "CTRL_ACTION_X1",
                  "CTRL_ACTION_X2", "CTRL_ACTION_Y1", "CTRL_ACTION_Y2"):
         match = re.search(r"^\s*" + name + r"\s*=\s*(\d+);", CREATE, flags=re.M)
         assert match, f"Constante do layout ausente: {name}"
@@ -139,20 +143,25 @@ def test_responsive_layout() -> None:
         return values[key]
 
     assert v("SW") == 1280 and v("SH") == 720
-    # Regra IHC: valor à esquerda, controle adjacente, ação à direita.
-    assert 250 < v("CTRL_DEC_X1") < v("CTRL_DEC_X2") < v("CTRL_SLIDER_X1")
-    assert v("CTRL_SLIDER_X1") < v("CTRL_SLIDER_X2") < v("CTRL_INC_X1")
-    assert v("CTRL_INC_X1") < v("CTRL_INC_X2") < v("CTRL_ACTION_X1")
+    # Regra IHC: nome e instrução à esquerda, régua larga e ação à direita.
+    assert 250 < v("CTRL_SLIDER_X1") < v("CTRL_SLIDER_X2") < v("CTRL_ACTION_X1")
     assert v("CTRL_ACTION_X1") < v("CTRL_ACTION_X2") < v("SW")
-    assert 629 < v("CTRL_BTN_Y1") < v("CTRL_SLIDER_Y") < v("CTRL_BTN_Y2") < 712
+    assert 629 < v("CTRL_SLIDER_LIMITS_Y") < v("CTRL_SLIDER_Y") < v("CTRL_SLIDER_VALUE_Y") < 712
     assert v("CTRL_SLIDER_HIT_TOP") <= v("CTRL_SLIDER_Y") <= v("CTRL_SLIDER_HIT_BOTTOM")
     assert 629 < v("CTRL_ACTION_Y1") < v("CTRL_ACTION_Y2") < 712
 
     # O problema visto na captura anterior: rótulos duplicados colidindo.
     for stale in ("SETAS/RODA:", "AJUSTE FINO", "ARRASTE PARA AJUSTAR"):
         assert f'"{stale}"' not in DRAW, f"Rótulo antigo sobreposto: {stale}"
-    assert '"ARRASTE OU USE AS SETAS"' in DRAW
-    assert "ui_text(31, 641, lv.param_name" in DRAW
+    assert '"Arraste ou use as setas"' in DRAW
+    assert "ui_text(31, 643, lv.param_name" in DRAW
+    # O valor não pode coincidir com as extremidades da régua ou ficar acima do marcador.
+    assert "ui_text(marker_x, CTRL_SLIDER_VALUE_Y, fmt(param, lv.dec) + lv.unit" in DRAW
+    assert "ui_text(CTRL_SLIDER_X1, CTRL_SLIDER_LIMITS_Y" in DRAW
+    assert "ui_text(CTRL_SLIDER_X2, CTRL_SLIDER_LIMITS_Y" in DRAW
+    for val in (0, 0.25, 0.5, 0.75, 1):
+        marker_x = v("CTRL_SLIDER_X1") + (v("CTRL_SLIDER_X2") - v("CTRL_SLIDER_X1")) * val
+        assert v("CTRL_SLIDER_X1") <= marker_x <= v("CTRL_SLIDER_X2")
 
     # Todos os pontos do canvas permanecem dentro da área segura, inclusive
     # em janelas 4:3, 16:10, ultrawide e tela cheia.
