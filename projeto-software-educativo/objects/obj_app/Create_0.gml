@@ -153,7 +153,7 @@ notebook_edit_original = "";
 notebook_edit_buffer = "";
 notebook_last_save_ok = true;
 notebook_autosave_tick = 0;
-notebook_save_filename = "trajetoria_caderno_v2.json";
+notebook_save_filename = "trajetoria_caderno_v2.sav";
 mission_hitboxes = [];
 
 
@@ -866,30 +866,36 @@ function notebook_save() {
         resolved:resolved, level_pts:level_pts, msg:msg,
         play_state:saved_state, pages:notebook_pages, notebook_page:notebook_page
     };
-    var handle = -1;
+    // buffer_string mantém UTF-8 (acentos e símbolos de Física) no salvamento.
+    var buff = -1;
     try {
-        handle = file_text_open_write(notebook_save_filename);
-        if (handle < 0) { notebook_last_save_ok = false; return; }
-        file_text_write_string(handle, json_stringify(data));
-        file_text_close(handle);
+        var json = json_stringify(data);
+        buff = buffer_create(string_byte_length(json) + 1, buffer_grow, 1);
+        buffer_write(buff, buffer_string, json);
+        buffer_save(buff, notebook_save_filename);
+        buffer_delete(buff);
         notebook_last_save_ok = true;
         notebook_autosave_tick = 0;
     } catch (_error) {
-        if (handle >= 0) file_text_close(handle);
+        if (buff >= 0) buffer_delete(buff);
         notebook_last_save_ok = false;
         show_debug_message("Trajetória: falha ao salvar o Caderno Investigativo.");
     }
 }
 function notebook_restore() {
     if (!file_exists(notebook_save_filename)) return;
-    var handle = -1;
+    var buff = -1;
     try {
-        handle = file_text_open_read(notebook_save_filename);
-        if (handle < 0) return;
-        var raw = file_text_read_string(handle);
-        file_text_close(handle);
-        handle = -1;
-        if (string_length(raw) > 1000000) return;
+        buff = buffer_load(notebook_save_filename);
+        if (buff < 0) return;
+        if (buffer_get_size(buff) > 1000000) {
+            buffer_delete(buff);
+            return;
+        }
+        buffer_seek(buff, buffer_seek_start, 0);
+        var raw = buffer_read(buff, buffer_string);
+        buffer_delete(buff);
+        buff = -1;
         var data = json_parse(raw);
 
         if (!is_struct(data)) return;
@@ -991,7 +997,7 @@ function notebook_restore() {
         notebook_dragging = false;
         notebook_last_save_ok = true;
     } catch (_error) {
-        if (handle >= 0) file_text_close(handle);
+        if (buff >= 0) buffer_delete(buff);
         notebook_last_save_ok = false;
         show_debug_message("Trajetória: arquivo de caderno inválido ou incompleto.");
     }
