@@ -1,6 +1,6 @@
 # Trajetória — Laboratório Interativo de Física
 
-**v0.1.2 — Interface responsiva, correção da barra inferior e controle de ângulo adjacente.**
+**v0.1.3 — Interface educativa mais enxuta, objetivos claros e feedback visual estruturado.**
 
 Este projeto GameMaker (GML) recupera os mecanismos úteis de `Simulador_Claude (2).zip` e substitui a apresentação inicial por uma navegação visual orientada a aprendizagem.
 
@@ -29,6 +29,16 @@ A interface utiliza **Segoe UI** no Windows, em tamanhos diferentes para corpo, 
 - No futuro, para exportar para outras plataformas, substituir as fontes de sistema por recursos de fonte específicos do GameMaker com os mesmos glifos.
 
 **Verificação importante:** rodar no GameMaker e conferir se á, ã, é, ç, ° e ² são exibidos corretamente. Os testes automatizados checam os caracteres das strings e a presença das funções, mas não geram a textura real da fonte.
+
+## Refinamento educativo e visual (v0.1.3)
+
+- **Pergunta direta** no cabeçalho: o aluno sabe imediatamente o que deve calcular.
+- **Dados físicos em etiquetas independentes**, com unidades e hipóteses explícitas.
+- **Seis marcadores discretos de progresso** da expedição.
+- **Alvo sinalizado** com distância e margem de acerto em linhas separadas.
+- **Painel de resultado com três métricas:** distância obtida, alvo e diferença.
+- **Dica contextual após tentativa incorreta**, sem revelar a solução. Após concluir a fase, permanece a explicação matemática.
+- Todas as seis fases, controles, navegação e responsividade são preservados.
 
 ## Layout responsivo
 
