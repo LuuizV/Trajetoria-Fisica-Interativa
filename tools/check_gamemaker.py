@@ -26,6 +26,16 @@ def check():
     assert room["resourceType"] == "GMRoom"
     assert room["roomSettings"]["Width"] == 1280
     assert room["roomSettings"]["Height"] == 720
+    # Estes campos sao obrigatorios no serializador de Room do GameMaker 2024.14.
+    expected_view_settings = {
+        "clearDisplayBuffer": bool,
+        "clearViewBackground": bool,
+        "enableViews": bool,
+        "inheritViewSettings": bool,
+    }
+    for field, expected_type in expected_view_settings.items():
+        assert field in room["viewSettings"], f"Campo obrigatorio ausente em viewSettings: {field}"
+        assert type(room["viewSettings"][field]) is expected_type, f"Tipo invalido em viewSettings: {field}"
     instances = [i for layer in room["layers"] for i in layer.get("instances", [])]
     assert len(instances) == 1, "Deve existir exatamente um obj_app na sala"
     inst = instances[0]
