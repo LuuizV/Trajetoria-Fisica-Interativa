@@ -1,16 +1,180 @@
-/// @description Navegacao minima entre menu e tela de confirmacao
-var clique = mouse_check_button_pressed(mb_left);
-var mx = device_mouse_x_to_gui(0);
-var my = device_mouse_y_to_gui(0);
+/// TRAJETORIA - Navegação consistente para mouse e teclado
+mouse_gui_x = device_mouse_x_to_gui(0);
+mouse_gui_y = device_mouse_y_to_gui(0);
+mouse_clicked = mouse_check_button_pressed(mb_left);
 
-if (estado_tela == 0) {
-    if (keyboard_check_pressed(vk_enter)
-        || (clique && mx >= 470 && mx <= 810 && my >= 390 && my <= 468)) {
-        estado_tela = 1;
+var accept = keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space);
+var back = keyboard_check_pressed(vk_escape);
+var prev = keyboard_check_pressed(vk_up) || keyboard_check_pressed(vk_left);
+var next = keyboard_check_pressed(vk_down) || keyboard_check_pressed(vk_right);
+
+// Menu principal: opções e confirmações preservam a partida em memória.
+if (state == "menu") {
+    if (back) {
+        if (menu_view != "home") {
+            menu_view = "home";
+            menu_focus = 0;
+        } else if (session_active) {
+            resume_game();
+        } else {
+            menu_confirm = "exit";
+            menu_view = "confirm";
+            menu_focus = 1;
+        }
+        exit;
     }
-} else {
-    if (keyboard_check_pressed(vk_escape)
-        || (clique && mx >= 470 && mx <= 810 && my >= 520 && my <= 598)) {
-        estado_tela = 0;
+
+    if (menu_view == "home") {
+        if (prev) menu_focus = (menu_focus + 3) mod 4;
+        if (next) menu_focus = (menu_focus + 1) mod 4;
+        for (var i = 0; i < 4; i++) {
+            var y1 = 384 + i * 66;
+            if (hit(72, y1, 493, y1 + 57)) {
+                menu_focus = i;
+                if (mouse_clicked) {
+                    menu_select(i);
+                    exit;
+                }
+            }
+        }
+        if (accept) menu_select(menu_focus);
+    } else if (menu_view == "confirm") {
+        if (prev || next) menu_focus = 1 - menu_focus;
+        if (mouse_clicked && hit(332, 448, 625, 516)) {
+            confirm_menu_action();
+            exit;
+        }
+        if (mouse_clicked && hit(648, 448, 951, 516)) {
+            menu_view = "home";
+            menu_focus = 0;
+            exit;
+        }
+        if (accept) {
+            if (menu_focus == 0) confirm_menu_action();
+            else {
+                menu_view = "home";
+                menu_focus = 0;
+            }
+        }
+    } else {
+        if (mouse_clicked && hit(73, 582, 352, 642)) {
+            menu_view = "home";
+            menu_focus = 0;
+        } else if (accept) {
+            menu_view = "home";
+            menu_focus = 0;
+        }
     }
+    exit;
+}
+
+// Ao pausar, o estado físico permanece intacto, inclusive no meio da animação.
+if (paused) {
+    if (pause_confirm) {
+        if (back) {
+            pause_confirm = false;
+            exit;
+        }
+        if (prev || next) pause_focus = 1 - pause_focus;
+        if (mouse_clicked && hit(372, 456, 627, 516)) {
+            start_game();
+            exit;
+        }
+        if (mouse_clicked && hit(650, 456, 900, 516)) {
+            pause_confirm = false;
+            pause_focus = 0;
+            exit;
+        }
+        if (accept) {
+            if (pause_focus == 0) start_game();
+            else { pause_confirm = false; pause_focus = 0; }
+        }
+    } else {
+        if (back) {
+            paused = false;
+            exit;
+        }
+        if (prev) pause_focus = (pause_focus + 2) mod 3;
+        if (next) pause_focus = (pause_focus + 1) mod 3;
+
+        for (var p = 0; p < 3; p++) {
+            var py = 258 + p * 78;
+            if (hit(410, py, 865, py + 62)) {
+                pause_focus = p;
+                if (mouse_clicked) accept = true;
+            }
+        }
+        if (accept) {
+            switch (pause_focus) {
+                case 0: paused = false; break;
+                case 1: go_to_menu(); break;
+                case 2: pause_confirm = true; pause_focus = 1; break;
+            }
+        }
+    }
+    exit;
+}
+
+// Encerrar não deve ser o comportamento de ESC durante a experiência.
+if (back) {
+    if (state == "end") go_to_menu();
+    else {
+        paused = true;
+        pause_focus = 0;
+    }
+    exit;
+}
+
+switch (state) {
+    case "aim": {
+        sim.t = 0;
+        var delta = 0;
+        if (key_rep(vk_up)) delta = lv.coarse;
+        if (key_rep(vk_down)) delta = -lv.coarse;
+        if (key_rep(vk_right)) delta = lv.fine;
+        if (key_rep(vk_left)) delta = -lv.fine;
+        if (mouse_wheel_up()) delta = lv.fine;
+        if (mouse_wheel_down()) delta = -lv.fine;
+        if (delta != 0) adjust_param(delta);
+
+        // Controle direto por mouse, sem exigir atalhos de teclado.
+        if (mouse_check_button(mb_left) && hit(509, 649, 871, 695)) {
+            var ratio = clamp((mouse_gui_x - 520) / 340, 0, 1);
+            var value = lv.pmin + ratio * (lv.pmax - lv.pmin);
+            param = (lv.dec == 0) ? round(value) : round(value * 10) / 10;
+            sim.p = param;
+        }
+
+        if (accept || (mouse_clicked && hit(974, 646, 1252, 704))) {
+            launch();
+        }
+    } break;
+
+    case "run": {
+        var speed = sim.rate * (keyboard_check(vk_shift) ? 3 : 1);
+        var dt = clamp(delta_time / 1000000, 0, 0.05);
+        sim.t = min(sim.t + speed * dt, sim.t_end);
+
+        if (lv.type != 2) {
+            var particle = state_at(sim.t);
+            array_push(trail, [to_x(particle.x), to_y(particle.y)]);
+        }
+        if (sim.t >= sim.t_end) finish_run();
+    } break;
+
+    case "result": {
+        if (accept || (mouse_clicked && hit(852, 455, 1247, 515))) {
+            next_after_result();
+        }
+    } break;
+
+    case "end": {
+        if (keyboard_check_pressed(ord("R"))
+            || (mouse_clicked && hit(195, 549, 594, 615))) {
+            start_game();
+        } else if (accept
+            || (mouse_clicked && hit(690, 549, 1090, 615))) {
+            go_to_menu();
+        }
+    } break;
 }
