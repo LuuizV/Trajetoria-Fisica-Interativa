@@ -1,4 +1,4 @@
-/// TRAJETORIA - Cena, HUD, menu e resultados no mesmo canvas GUI 1280x720
+/// TRAJETORIA - Cena e interface em 1280x720 logicos, ajustados a janela
 draw_set_font(fonte_corpo);
 draw_set_halign(fa_left);
 draw_set_valign(fa_top);
@@ -149,37 +149,45 @@ if (state == "menu") {
         ui_text(1030, 251, "x = " + fmt(tele.x, 1) + " m", 1.22, COL_TEXT, fa_left);
     }
 
-    // Barra de controle sempre na mesma posição.
+    // Barra inferior em três regiões estáveis: valor | régua adjacente | ação.
+    // Rótulos ficam em faixas distintas para não sobrepor a régua nem os botões.
     draw_set_alpha(0.97);
-    ui_card(15, 626, 1265, 711, COL_SURFACE, true);
+    ui_card(15, 629, 1265, 711, COL_SURFACE, true);
     draw_set_alpha(1);
-    ui_text(31, 641, lv.param_name, 1.13, COL_MUTED, fa_left);
-    ui_text(31, 670, fmt((state == "aim" ? param : sim.p), lv.dec)
+
+    ui_text(31, 641, lv.param_name, 1.00, COL_MUTED, fa_left);
+    ui_text(31, 667, fmt((state == "aim" ? param : sim.p), lv.dec)
             + lv.unit, 1.63, COL_ACCENT, fa_left);
 
     if (state == "aim") {
-        ui_text(309, 658, "SETAS/RODA:", 0.9, COL_MUTED, fa_left);
-        ui_text(309, 679, "AJUSTAR", 0.9, COL_MUTED, fa_left);
-        ui_step_button(444, 650, 500, 696, "-");
-        ui_step_button(886, 650, 942, 696, "+");
-        ui_text(520, 634, "AJUSTE FINO", 0.89, COL_MUTED, fa_left);
-        ui_text(860, 634, "ARRASTE PARA AJUSTAR", 0.89, COL_MUTED, fa_right);
+        ui_text(355, 634, "ARRASTE OU USE AS SETAS", 0.86, COL_MUTED, fa_left);
+        ui_step_button(CTRL_DEC_X1, CTRL_BTN_Y1,
+                       CTRL_DEC_X2, CTRL_BTN_Y2, "-");
+        ui_step_button(CTRL_INC_X1, CTRL_BTN_Y1,
+                       CTRL_INC_X2, CTRL_BTN_Y2, "+");
+
         var ratio = clamp((param - lv.pmin) / (lv.pmax - lv.pmin), 0, 1);
+        var marker_x = CTRL_SLIDER_X1 + (CTRL_SLIDER_X2 - CTRL_SLIDER_X1) * ratio;
         draw_set_colour(COL_STROKE);
-        draw_roundrect(520, 664, 860, 676, false);
+        draw_roundrect(CTRL_SLIDER_X1, CTRL_SLIDER_Y - 6,
+                       CTRL_SLIDER_X2, CTRL_SLIDER_Y + 6, false);
         draw_set_colour(COL_CYAN);
-        draw_roundrect(520, 664, 520 + 340 * ratio, 676, false);
-        draw_circle(520 + 340 * ratio, 670, 11, false);
-        ui_text(520, 686, fmt(lv.pmin, lv.dec) + lv.unit,
+        draw_roundrect(CTRL_SLIDER_X1, CTRL_SLIDER_Y - 6,
+                       marker_x, CTRL_SLIDER_Y + 6, false);
+        draw_circle(marker_x, CTRL_SLIDER_Y, 10, false);
+
+        ui_text(CTRL_SLIDER_X1, 690, fmt(lv.pmin, lv.dec) + lv.unit,
                 0.86, COL_MUTED, fa_left);
-        ui_text(860, 686, fmt(lv.pmax, lv.dec) + lv.unit,
+        ui_text(CTRL_SLIDER_X2, 690, fmt(lv.pmax, lv.dec) + lv.unit,
                 0.86, COL_MUTED, fa_right);
-        ui_button(974, 646, 1252, 704, "TESTAR", false, true);
+
+        ui_button(CTRL_ACTION_X1, CTRL_ACTION_Y1,
+                  CTRL_ACTION_X2, CTRL_ACTION_Y2, "TESTAR", false, true);
     } else if (state == "run") {
-        ui_text(556, 654, "SIMULANDO...", 1.4, COL_CYAN, fa_center);
-        ui_text(1242, 668, "SHIFT: ACELERAR", 1.05, COL_MUTED, fa_right);
+        ui_text(355, 662, "SIMULAÇÃO EM ANDAMENTO", 1.10, COL_CYAN, fa_left);
+        ui_text(941, 663, "SHIFT: ACELERAR", 0.96, COL_MUTED, fa_right);
     } else {
-        ui_text(532, 665, "ESC: PAUSAR / MENU", 1.05, COL_MUTED, fa_left);
+        ui_text(355, 663, "ENTER: CONTINUAR   ·   ESC: PAUSAR", 0.96, COL_MUTED, fa_left);
     }
 
     // Resultado com explicação e CTA explícita.
