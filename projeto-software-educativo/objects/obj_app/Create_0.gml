@@ -54,12 +54,6 @@ RESULT_ACTION_X1 = 755;
 RESULT_ACTION_X2 = 1097;
 RESULT_ACTION_Y1 = 454;
 RESULT_ACTION_Y2 = 512;
-// Entrada do Caderno no cabeçalho da missão.
-NB_BUTTON_X1 = 1070;
-NB_BUTTON_Y1 = 116;
-NB_BUTTON_X2 = 1247;
-NB_BUTTON_Y2 = 157;
-
 
 atualizar_gui_responsiva();
 G = 9.8;
@@ -140,23 +134,6 @@ last_mouse_x = -1;
 last_mouse_y = -1;
 input_mode = "keyboard";
 
-// Caderno: páginas independentes por desafio, em coordenadas GUI.
-notebook_open = false;
-notebook_page = 0;
-notebook_pages = [];
-notebook_selected = -1;
-notebook_dragging = false;
-notebook_drag_dx = 0;
-notebook_drag_dy = 0;
-notebook_editing = false;
-notebook_edit_original = "";
-notebook_edit_buffer = "";
-notebook_last_save_ok = true;
-notebook_autosave_tick = 0;
-notebook_save_filename = "trajetoria_caderno_v2.sav";
-mission_hitboxes = [];
-
-
 // Fundo determinístico durante uma sessão: evita cintilação aleatória por frame.
 stars = [];
 for (var j = 0; j < 76; j++) {
@@ -205,9 +182,8 @@ function make_level(_type) {
             L.objective = "Qual ângulo faz o projétil atingir o alvo a "
                 + string(L.dist) + " m?";
             L.data1 = "Velocidade: " + string(v0) + " m/s";
-            L.data2 = "Alvo: " + string(L.dist) + " m";
-            L.data3 = "Gravidade: 9,8 m/s²";
-            L.data4 = "Sem resistência do ar";
+            L.data2 = "Gravidade: 9,8 m/s²";
+            L.data3 = "Sem resistência do ar";
             L.hint = "Observe a distância alcançada e ajuste o ângulo. "
                 + "Ângulos diferentes podem produzir o mesmo alcance.";
         } break;
@@ -227,9 +203,8 @@ function make_level(_type) {
             L.objective = "Qual velocidade horizontal leva a bola ao alvo a "
                 + string(L.dist) + " m da base?";
             L.data1 = "Altura: " + string(h) + " m";
-            L.data2 = "Alvo: " + string(L.dist) + " m";
-            L.data3 = "Gravidade: 9,8 m/s²";
-            L.data4 = "Sem resistência do ar";
+            L.data2 = "Gravidade: 9,8 m/s²";
+            L.data3 = "Sem resistência do ar";
             L.hint = "A altura determina o tempo de queda. "
                 + "A velocidade horizontal muda o ponto de chegada.";
         } break;
@@ -250,9 +225,8 @@ function make_level(_type) {
             L.objective = "Qual desaceleração faz o veículo parar a "
                 + string(L.dist) + " m?";
             L.data1 = "Velocidade inicial: " + string(v) + " m/s";
-            L.data2 = "Alvo: " + string(L.dist) + " m";
-            L.data3 = "Velocidade final: 0 m/s";
-            L.data4 = "Frenagem constante";
+            L.data2 = "Distância: " + string(L.dist) + " m";
+            L.data3 = "Frenagem constante";
             L.hint = "Uma desaceleração maior reduz a distância de parada. "
                 + "Compare a posição final do veículo com o alvo.";
         } break;
@@ -261,15 +235,6 @@ function make_level(_type) {
 }
 
 function start_game() {
-    // Nova expedição: páginas novas, sem misturar dados anteriores.
-    notebook_pages = [];
-    for (var nb_reset = 0; nb_reset < TOTAL_LEVELS; nb_reset++) {
-        array_push(notebook_pages, {cards: [], next_id: 1});
-    }
-    notebook_open = false;
-    notebook_editing = false;
-    notebook_selected = -1;
-    notebook_dragging = false;
     pontos = 0;
     levels = [];
     var order = [0, 1, 2, 0, 1, 2];
@@ -286,11 +251,6 @@ function start_game() {
 
 function load_level(_index) {
     level = _index;
-    notebook_open = false;
-    notebook_page = level;
-    notebook_selected = -1;
-    notebook_dragging = false;
-    notebook_editing = false;
     lv = levels[_index];
     param = lv.pstart;
     tries = 0;
@@ -302,14 +262,11 @@ function load_level(_index) {
     level_pts = 0;
     sim = {t: 0, t_end: 1, rate: 1, p: param, x_end: 0, miss: 0, explain: ""};
     state = "aim";
-    notebook_save();
 }
 
 function go_to_menu() {
-    notebook_close();
     if (state != "menu") resume_state = state;
     state = "menu";
-    notebook_save();
     paused = false;
     pause_confirm = false;
     menu_view = "home";
@@ -353,7 +310,6 @@ function state_at(_t) {
 function launch() {
     if (state != "aim") return;
     tries += 1;
-    notebook_save();
     if (array_length(trail) > 0) array_push(old_trails, trail);
     trail = [];
     sim.p = param;
@@ -419,7 +375,6 @@ function finish_run() {
     resolved = solved || tries >= MAX_TRIES;
     if (resolved) sim.explain = make_explain();
     state = "result";
-    notebook_save();
 }
 
 function next_after_result() {
@@ -427,8 +382,7 @@ function next_after_result() {
     if (resolved) {
         if (level + 1 >= TOTAL_LEVELS) {
             state = "end";
-            resume_state = "end"; // o aluno pode revisar o caderno ao terminar
-            notebook_save();
+            session_active = false; // rodada concluída: menu não deve oferecer "continuar"
         }
         else load_level(level + 1);
     } else {
@@ -441,7 +395,7 @@ function next_after_result() {
 function menu_label(_index) {
     if (session_active) {
         switch (_index) {
-            case 0: return resume_state == "end" ? "REVISAR EXPEDIÇÃO" : "CONTINUAR EXPEDIÇÃO";
+            case 0: return "CONTINUAR EXPEDIÇÃO";
             case 1: return "NOVA EXPEDIÇÃO";
             case 2: return "COMO JOGAR";
             case 3: return "SAIR";
@@ -483,7 +437,6 @@ function menu_select(_index) {
 function confirm_menu_action() {
     if (menu_confirm == "restart") start_game();
     else if (menu_confirm == "exit") {
-        notebook_save();
         liberar_fontes_ui();
         game_end();
     }
@@ -534,14 +487,10 @@ function ui_card(_x1, _y1, _x2, _y2, _fill, _outline) {
 // Campo informativo de largura medida na fonte usada: evita rótulos colidirem.
 function ui_chip(_x, _y, _label) {
     draw_set_font(fonte_corpo);
-    var chip_width = string_width(_label) * 0.86 + 46;
-    var em_foco = !notebook_open && input_mode == "mouse"
-        && hit(_x, _y, _x + chip_width, _y + 31);
-    ui_card(_x, _y, _x + chip_width, _y + 31,
-            em_foco ? COL_SURFACE_2 : COL_SURFACE, true);
-    ui_text(_x + 11, _y + 4, _label, 1.00, COL_TEXT, fa_left);
-    ui_text(_x + chip_width - 12, _y + 4, "+", 1.00, COL_CYAN, fa_right);
-    return _x + chip_width + 9;
+    var chip_width = string_width(_label) * 0.86 + 27;
+    ui_card(_x, _y, _x + chip_width, _y + 29, COL_SURFACE_2, false);
+    ui_text(_x + 13, _y + 4, _label, 1.00, COL_MUTED, fa_left);
+    return _x + chip_width + 10;
 }
 
 // Cabeçalho compacto: missão > pergunta > grandezas físicas.
@@ -560,16 +509,10 @@ function draw_mission_header() {
     draw_line(33, 66, 1247, 66);
     ui_text(33, 78, lv.objective, 1.35, COL_TEXT, fa_left);
 
-    // A hitbox usa exatamente a geometria que foi desenhada.
-    mission_hitboxes = [];
-    var labels = [lv.data1, lv.data2, lv.data3, lv.data4];
     var next_x = 33;
-    for (var chip_i = 0; chip_i < array_length(labels); chip_i++) {
-        var chip_start = next_x;
-        next_x = ui_chip(chip_start, 121, labels[chip_i]);
-        array_push(mission_hitboxes, {x1: chip_start, x2: next_x - 9,
-                                     y1: 121, y2: 152, evidence: chip_i});
-    }
+    next_x = ui_chip(next_x, 121, lv.data1);
+    next_x = ui_chip(next_x, 121, lv.data2);
+    ui_chip(next_x, 121, lv.data3);
 
     // Progresso discreto: seis marcadores não competem com a pergunta.
     for (var progress_index = 0; progress_index < TOTAL_LEVELS; progress_index++) {
@@ -578,12 +521,7 @@ function draw_mission_header() {
         var seg_x = 33 + progress_index * 34;
         draw_roundrect(seg_x, 161, seg_x + 26, 165, false);
     }
-    ui_card(NB_BUTTON_X1, NB_BUTTON_Y1, NB_BUTTON_X2, NB_BUTTON_Y2,
-            input_mode == "mouse" && hit(NB_BUTTON_X1, NB_BUTTON_Y1,
-                                         NB_BUTTON_X2, NB_BUTTON_Y2)
-            ? COL_SURFACE_2 : COL_SURFACE, true);
-    ui_text((NB_BUTTON_X1 + NB_BUTTON_X2) * 0.5, NB_BUTTON_Y1 + 8,
-            "CADERNO [C]", 1.03, COL_CYAN, fa_center);
+    ui_text(1242, 133, "ESC: PAUSAR", 0.88, COL_MUTED, fa_right);
 }
 
 function ui_button(_x1, _y1, _x2, _y2, _label, _selected, _primary) {
@@ -620,7 +558,7 @@ function draw_menu_background() {
     ui_card(66, 31, 106, 69, COL_ACCENT, false);
     ui_text(86, 39, "T", 1.45, COL_BG, fa_center);
     ui_text(121, 39, "TRAJETÓRIA", 1.5, COL_TEXT, fa_left);
-    ui_text(1213, 42, "LABORATÓRIO INTERATIVO   /   v0.2.0", 0.92, COL_MUTED, fa_right);
+    ui_text(1213, 42, "LABORATÓRIO INTERATIVO   /   v0.1.4", 0.92, COL_MUTED, fa_right);
     ui_text(68, 682, "SETAS/TAB: NAVEGAR  ·  ENTER: CONFIRMAR  ·  ESC: VOLTAR  ·  F11: TELA CHEIA", 0.9, COL_MUTED, fa_left);
 }
 
@@ -671,7 +609,7 @@ function draw_menu_home() {
     ui_card(971, 554, 1179, 602, COL_SURFACE_2, false);
     ui_text(671, 564, "03  MOVIMENTOS", 1.0, COL_TEXT, fa_center);
     ui_text(866, 564, "06  DESAFIOS", 1.0, COL_TEXT, fa_center);
-    ui_text(1075, 564, "CADERNO", 1.0, COL_TEXT, fa_center);
+    ui_text(1075, 564, "EXPLICAÇÕES", 1.0, COL_TEXT, fa_center);
 }
 
 function draw_menu_help() {
@@ -681,10 +619,10 @@ function draw_menu_help() {
     var titles = ["01   LEIA O DESAFIO", "02   AJUSTE A GRANDEZA",
                   "03   TESTE SUA HIPÓTESE", "04   ANALISE O RESULTADO"];
     var desc = [
-        "Clique nos dados do desafio para levá-los ao Caderno Investigativo.",
-        "Arraste os cartões, faça anotações e organize suas hipóteses.",
-        "Use a régua ou as setas e clique em TESTAR para observar o movimento.",
-        "Analise o resultado e revise seus cálculos. Você tem três tentativas."
+        "Entenda os dados e descubra qual valor precisa encontrar.",
+        "Use as setas ou o controle deslizante para ajustar o valor.",
+        "Pressione Enter ou clique em TESTAR para observar o movimento.",
+        "Compare o resultado com o alvo. Você tem até três tentativas por fase."
     ];
     for (var i = 0; i < 4; i++) {
         var xx = 73 + (i mod 2) * 574;
@@ -694,7 +632,7 @@ function draw_menu_help() {
         ui_wrap(xx + 22, yy + 62, desc[i], 1.13, COL_TEXT, 490);
     }
     ui_button(73, 582, 352, 642, "VOLTAR AO MENU", menu_focus == 0, true);
-    ui_text(415, 604, "C: abrir caderno  ·  ESC: pausar  ·  SHIFT: acelerar", 1.06, COL_MUTED, fa_left);
+    ui_text(415, 604, "SHIFT: acelerar a simulação  ·  ESC: pausar e voltar ao menu", 1.06, COL_MUTED, fa_left);
 }
 
 function draw_menu_about() {
@@ -719,7 +657,7 @@ function draw_menu_confirm() {
     ui_wrap(332, 300,
         restart
         ? "Uma nova expedição cria seis desafios e zera a pontuação da rodada atual."
-        : "O jogo será fechado. A expedição e o caderno ficam salvos neste computador.",
+        : "O jogo será fechado. O progresso desta rodada não é salvo em disco.",
         1.35, COL_MUTED, 605);
     ui_button(332, 448, 625, 516,
               restart ? "SIM, RECOMEÇAR" : "SIM, SAIR", menu_focus == 0, false);
@@ -736,522 +674,3 @@ function draw_menu() {
         case "confirm": draw_menu_confirm(); break;
     }
 }
-
-
-// CADERNO INVESTIGATIVO: modelo de evidências e manipulação de cartões.
-// O dado numérico vem do objeto da fase, nunca de interpretar a frase da UI.
-function notebook_sources(_phase) {
-    var n = levels[_phase];
-    var a = [];
-    if (n.type == 0) {
-        array_push(a, {label:"Velocidade inicial", text:"v0 = " + string(n.v0) + " m/s", kind:"data"});
-        array_push(a, {label:"Alvo", text:"R = " + string(n.dist) + " m", kind:"data"});
-        array_push(a, {label:"Gravidade", text:"g = 9,8 m/s²", kind:"data"});
-        array_push(a, {label:"Hipótese", text:"Sem resistência do ar", kind:"data"});
-        array_push(a, {label:"Incógnita", text:"Ângulo = ?", kind:"question"});
-    } else if (n.type == 1) {
-        array_push(a, {label:"Altura", text:"h = " + string(n.H) + " m", kind:"data"});
-        array_push(a, {label:"Alvo", text:"d = " + string(n.dist) + " m", kind:"data"});
-        array_push(a, {label:"Gravidade", text:"g = 9,8 m/s²", kind:"data"});
-        array_push(a, {label:"Hipótese", text:"Sem resistência do ar", kind:"data"});
-        array_push(a, {label:"Incógnita", text:"vx = ?", kind:"question"});
-    } else {
-        array_push(a, {label:"Velocidade inicial", text:"v0 = " + string(n.v0) + " m/s", kind:"data"});
-        array_push(a, {label:"Alvo", text:"d = " + string(n.dist) + " m", kind:"data"});
-        array_push(a, {label:"Velocidade final", text:"v = 0 m/s", kind:"data"});
-        array_push(a, {label:"Hipótese", text:"Frenagem constante", kind:"data"});
-        array_push(a, {label:"Incógnita", text:"a = ?", kind:"question"});
-    }
-    return a;
-}
-function notebook_cards() { return notebook_pages[notebook_page].cards; }
-function notebook_clamp_card(_c, _x, _y) {
-    _c.x = clamp(_x, 349, 1230 - _c.w);
-    _c.y = clamp(_y, 211, 612 - _c.h);
-}
-function notebook_add_card(_kind, _text, _label) {
-    var p = notebook_pages[notebook_page];
-    var n = array_length(p.cards);
-    if (n >= 40) return;
-    var c = {id:p.next_id, kind:_kind, text:_text, label:_label,
-             w:_kind == "note" ? 295 : 225,
-             h:_kind == "note" ? 138 : 83, x:350, y:220};
-    p.next_id += 1;
-    notebook_clamp_card(c, 354 + (n mod 3) * 275, 230 + (floor(n / 3) mod 4) * 95);
-    array_push(p.cards, c);
-    notebook_selected = array_length(p.cards) - 1;
-    notebook_save();
-}
-function notebook_add_evidence(_idx) {
-    var sources = notebook_sources(notebook_page);
-    if (_idx < 0 || _idx >= array_length(sources)) return;
-    var src = sources[_idx];
-    notebook_add_card(src.kind, src.text, src.label);
-}
-function notebook_new_note() {
-    if (array_length(notebook_cards()) >= 40) return;
-    notebook_add_card("note", "", "Anotação");
-    if (notebook_selected >= 0) notebook_begin_edit();
-}
-function notebook_begin_edit() {
-    var a = notebook_cards();
-    if (notebook_selected < 0 || notebook_selected >= array_length(a)) return;
-    if (a[notebook_selected].kind != "note") return;
-    notebook_editing = true;
-    notebook_edit_original = a[notebook_selected].text;
-    notebook_edit_buffer = notebook_edit_original;
-    keyboard_string = notebook_edit_original;
-}
-function notebook_finish_edit(_confirm) {
-    if (!notebook_editing) return;
-    var a = notebook_cards();
-    if (notebook_selected >= 0 && notebook_selected < array_length(a)) {
-        a[notebook_selected].text = _confirm
-            ? string_copy(notebook_edit_buffer, 1, 400) : notebook_edit_original;
-    }
-    keyboard_string = "";
-    notebook_editing = false;
-    notebook_save();
-}
-function notebook_duplicate() {
-    var a = notebook_cards();
-    if (array_length(a) >= 40) return;
-    if (notebook_selected < 0 || notebook_selected >= array_length(a)) return;
-    var c = a[notebook_selected];
-    notebook_add_card(c.kind, c.text, c.label);
-    var duplicate = notebook_cards()[notebook_selected];
-    notebook_clamp_card(duplicate, c.x + 28, c.y + 24);
-    notebook_save();
-}
-function notebook_delete() {
-    var a = notebook_cards();
-    if (notebook_selected < 0 || notebook_selected >= array_length(a)) return;
-    array_delete(a, notebook_selected, 1);
-    notebook_selected = -1;
-    notebook_dragging = false;
-    notebook_save();
-}
-function notebook_open_view(_page) {
-    if (array_length(notebook_pages) != TOTAL_LEVELS) return;
-    notebook_page = clamp(_page, 0, level);
-    notebook_open = true;
-    notebook_editing = false;
-    notebook_selected = -1;
-    notebook_dragging = false;
-}
-function notebook_close() {
-    if (!notebook_open) return;
-    if (notebook_editing) notebook_finish_edit(true);
-    notebook_open = false;
-    notebook_dragging = false;
-    notebook_selected = -1;
-    notebook_save();
-}
-function notebook_switch_page(_delta) {
-    if (notebook_editing) notebook_finish_edit(true);
-    notebook_page = clamp(notebook_page + _delta, 0, level);
-    notebook_selected = -1;
-    notebook_dragging = false;
-    notebook_save();
-}
-
-
-// Persistência local da EXPEDIÇÃO inteira (parâmetros + páginas).
-// Não sobrepõe as anotações com números de uma nova partida.
-function notebook_save() {
-    if (!session_active || array_length(notebook_pages) != TOTAL_LEVELS) return;
-    var saved_state = state == "menu" ? resume_state : state;
-    var data = {
-        version:2, active:true, levels:levels, level:level,
-        pontos:pontos, tries:tries, param:param, sim:sim,
-        trail:trail, old_trails:old_trails, solved:solved,
-        resolved:resolved, level_pts:level_pts, msg:msg,
-        play_state:saved_state, pages:notebook_pages, notebook_page:notebook_page
-    };
-    // buffer_string mantém UTF-8 (acentos e símbolos de Física) no salvamento.
-    var buff = -1;
-    try {
-        var json = json_stringify(data);
-        buff = buffer_create(string_byte_length(json) + 1, buffer_grow, 1);
-        buffer_write(buff, buffer_string, json);
-        buffer_save(buff, notebook_save_filename);
-        buffer_delete(buff);
-        notebook_last_save_ok = true;
-        notebook_autosave_tick = 0;
-    } catch (_error) {
-        if (buff >= 0) buffer_delete(buff);
-        notebook_last_save_ok = false;
-        show_debug_message("Trajetória: falha ao salvar o Caderno Investigativo.");
-    }
-}
-function notebook_restore() {
-    if (!file_exists(notebook_save_filename)) return;
-    var buff = -1;
-    try {
-        buff = buffer_load(notebook_save_filename);
-        if (buff < 0) return;
-        if (buffer_get_size(buff) > 1000000) {
-            buffer_delete(buff);
-            return;
-        }
-        buffer_seek(buff, buffer_seek_start, 0);
-        var raw = buffer_read(buff, buffer_string);
-        buffer_delete(buff);
-        buff = -1;
-        var data = json_parse(raw);
-
-        if (!is_struct(data)) return;
-        if (!variable_struct_exists(data,"version") || data.version != 2) return;
-        if (!variable_struct_exists(data,"active") || !data.active) return;
-        if (!variable_struct_exists(data,"levels") || !is_array(data.levels)
-            || array_length(data.levels) != TOTAL_LEVELS) return;
-        if (!variable_struct_exists(data,"pages") || !is_array(data.pages)
-            || array_length(data.pages) != TOTAL_LEVELS) return;
-        if (!variable_struct_exists(data,"level") || !is_real(data.level)) return;
-        if (!variable_struct_exists(data,"sim") || !is_struct(data.sim)) return;
-        if (!variable_struct_exists(data,"play_state")) return;
-        if (!variable_struct_exists(data,"param") || !is_real(data.param)) return;
-
-        // Validar cada etapa e cada cartão ANTES de restaurar.
-        var validated_pages = [];
-        for (var i = 0; i < TOTAL_LEVELS; i++) {
-            var l = data.levels[i];
-            var page = data.pages[i];
-            if (!is_struct(l) || !variable_struct_exists(l,"type")
-                || !variable_struct_exists(l,"objective")
-                || !variable_struct_exists(l,"data4")
-                || !variable_struct_exists(l,"dist")
-                || !variable_struct_exists(l,"pmin")
-                || !variable_struct_exists(l,"pmax")
-                || !variable_struct_exists(l,"pstart")
-                || !variable_struct_exists(l,"ppm")
-                || !is_struct(page)
-                || !variable_struct_exists(page,"cards")
-                || !is_array(page.cards)) return;
-            if (array_length(page.cards) > 40) return;
-            var validated_cards = [];
-            for (var ci = 0; ci < array_length(page.cards); ci++) {
-                var c = page.cards[ci];
-                if (!is_struct(c) || !variable_struct_exists(c,"kind")
-                    || !variable_struct_exists(c,"text")
-                    || !variable_struct_exists(c,"x")
-                    || !variable_struct_exists(c,"y")) continue;
-                if (c.kind != "data" && c.kind != "question" && c.kind != "note") continue;
-                if (!is_string(c.text) || !is_real(c.x) || !is_real(c.y)) continue;
-                var safe = {
-                    id:ci + 1, kind:c.kind,
-                    text:string_copy(c.text,1,400),
-                    label:variable_struct_exists(c,"label") && is_string(c.label)
-                        ? string_copy(c.label,1,50) : "",
-                    x:350, y:211,
-                    w:c.kind == "note" ? 295 : 225,
-                    h:c.kind == "note" ? 138 : 83
-                };
-                notebook_clamp_card(safe,c.x,c.y);
-                array_push(validated_cards,safe);
-            }
-            array_push(validated_pages,{cards:validated_cards,
-                                        next_id:array_length(validated_cards)+1});
-        }
-
-        // Restaurar o mesmo conjunto de questões, nunca sortear novamente.
-        levels = data.levels;
-        level = clamp(floor(data.level),0,TOTAL_LEVELS-1);
-        lv = levels[level];
-        notebook_pages = validated_pages;
-        pontos = variable_struct_exists(data,"pontos") && is_real(data.pontos)
-            ? clamp(data.pontos,0,600) : 0;
-        tries = variable_struct_exists(data,"tries") && is_real(data.tries)
-            ? clamp(floor(data.tries),0,MAX_TRIES) : 0;
-        param = clamp(data.param,lv.pmin,lv.pmax);
-        sim = data.sim;
-        if (!variable_struct_exists(sim,"p") || !variable_struct_exists(sim,"t")
-            || !variable_struct_exists(sim,"t_end") || !variable_struct_exists(sim,"rate")
-            || !variable_struct_exists(sim,"x_end") || !variable_struct_exists(sim,"miss")
-            || !variable_struct_exists(sim,"explain")) {
-            sim = {t:0,t_end:1,rate:1,p:param,x_end:0,miss:0,explain:""};
-            resume_state = "aim";
-        } else resume_state = data.play_state;
-        if (resume_state != "aim" && resume_state != "run"
-            && resume_state != "result" && resume_state != "end") resume_state = "aim";
-        trail = variable_struct_exists(data,"trail") && is_array(data.trail)
-            ? data.trail : [];
-        old_trails = variable_struct_exists(data,"old_trails") && is_array(data.old_trails)
-            ? data.old_trails : [];
-        solved = variable_struct_exists(data,"solved") && is_bool(data.solved)
-            ? data.solved : false;
-        resolved = variable_struct_exists(data,"resolved") && is_bool(data.resolved)
-            ? data.resolved : false;
-        msg = variable_struct_exists(data,"msg") && is_string(data.msg) ? data.msg : "";
-        level_pts = variable_struct_exists(data,"level_pts") && is_real(data.level_pts)
-            ? data.level_pts : 0;
-        notebook_page = variable_struct_exists(data,"notebook_page")
-                && is_real(data.notebook_page)
-            ? clamp(floor(data.notebook_page),0,level) : level;
-
-        state = "menu";
-        menu_view = "home";
-        session_active = true;
-        paused = false;
-        notebook_open = false;
-        notebook_editing = false;
-        notebook_selected = -1;
-        notebook_dragging = false;
-        notebook_last_save_ok = true;
-    } catch (_error) {
-        if (buff >= 0) buffer_delete(buff);
-        notebook_last_save_ok = false;
-        show_debug_message("Trajetória: arquivo de caderno inválido ou incompleto.");
-    }
-}
-
-
-// INTERAÇÃO - todas as ações do caderno são tratadas antes das teclas do jogo.
-function notebook_input() {
-    var clicked = mouse_clicked;
-    var released = mouse_check_button_released(mb_left);
-
-    // Editor modal: o teclado não dispara atalhos de jogo enquanto digita.
-    if (notebook_editing) {
-        var cards_edit = notebook_cards();
-        if (notebook_selected < 0 || notebook_selected >= array_length(cards_edit)) {
-            notebook_editing = false;
-            keyboard_string = "";
-            return;
-        }
-        notebook_edit_buffer = string_copy(keyboard_string, 1, 400);
-        cards_edit[notebook_selected].text = notebook_edit_buffer;
-        if (keyboard_check_pressed(vk_escape)
-            || (clicked && hit(986, 540, 1105, 594))) {
-            notebook_finish_edit(false);
-            return;
-        }
-        if (clicked && hit(414, 540, 581, 594)) {
-            keyboard_string = string_copy(notebook_edit_buffer + "\n", 1, 400);
-            return;
-        }
-        if ((keyboard_check_pressed(vk_enter) && !keyboard_check(vk_shift))
-            || (clicked && hit(1115, 540, 1231, 594))) {
-            notebook_finish_edit(true);
-            return;
-        }
-        if (keyboard_check_pressed(vk_enter) && keyboard_check(vk_shift)) {
-            keyboard_string = string_copy(notebook_edit_buffer + "\n", 1, 400);
-        }
-        return;
-    }
-
-    if (keyboard_check_pressed(vk_escape) || keyboard_check_pressed(ord("C"))
-        || (clicked && hit(1082, 27, 1238, 76))) {
-        notebook_close();
-        return;
-    }
-
-    if (clicked && hit(568, 28, 620, 76)) {
-        notebook_switch_page(-1);
-        return;
-    }
-    if (clicked && hit(755, 28, 807, 76)) {
-        notebook_switch_page(1);
-        return;
-    }
-    if (clicked && hit(345, 110, 500, 164)
-        || keyboard_check_pressed(ord("N"))) {
-        notebook_new_note();
-        return;
-    }
-    if (clicked && hit(511, 110, 650, 164)
-        || keyboard_check_pressed(ord("D"))) {
-        notebook_duplicate();
-        return;
-    }
-    if (clicked && hit(662, 110, 798, 164)
-        || keyboard_check_pressed(ord("E"))) {
-        notebook_begin_edit();
-        return;
-    }
-    if (clicked && hit(809, 110, 946, 164)
-        || keyboard_check_pressed(vk_delete)) {
-        notebook_delete();
-        return;
-    }
-
-    if (clicked) {
-        // Evidências ficam na lateral e podem ser adicionadas várias vezes.
-        for (var e = 0; e < 5; e++) {
-            var ry = 190 + e * 77;
-            if (hit(39, ry, 295, ry + 66)) {
-                notebook_add_evidence(e);
-                return;
-            }
-        }
-    }
-
-    var cards = notebook_cards();
-    if (clicked) {
-        notebook_selected = -1;
-        notebook_dragging = false;
-        for (var i = array_length(cards) - 1; i >= 0; i--) {
-            var card = cards[i];
-            if (hit(card.x,card.y,card.x + card.w,card.y + card.h)) {
-                notebook_drag_dx = mouse_gui_x - card.x;
-                notebook_drag_dy = mouse_gui_y - card.y;
-                // Elevar o cartão selecionado acima dos demais.
-                array_delete(cards,i,1);
-                array_push(cards,card);
-                notebook_selected = array_length(cards) - 1;
-                notebook_dragging = true;
-                break;
-            }
-        }
-    }
-    if (notebook_dragging) {
-        if (mouse_check_button(mb_left) && notebook_selected >= 0) {
-            var selected = cards[notebook_selected];
-            notebook_clamp_card(selected,
-                mouse_gui_x - notebook_drag_dx, mouse_gui_y - notebook_drag_dy);
-        }
-        if (released || !mouse_check_button(mb_left)) {
-            notebook_dragging = false;
-            notebook_save();
-        }
-        return;
-    }
-
-    // Alternativas de teclado para selecionar/mover cartões.
-    if (keyboard_check_pressed(vk_tab) && array_length(cards) > 0) {
-        notebook_selected = (notebook_selected + 1) mod array_length(cards);
-    }
-    if (notebook_selected >= 0 && notebook_selected < array_length(cards)) {
-        var c = cards[notebook_selected];
-        var dx = 0;
-        var dy = 0;
-        if (keyboard_check_pressed(vk_left)) dx = -12;
-        if (keyboard_check_pressed(vk_right)) dx = 12;
-        if (keyboard_check_pressed(vk_up)) dy = -12;
-        if (keyboard_check_pressed(vk_down)) dy = 12;
-        if (dx != 0 || dy != 0) {
-            notebook_clamp_card(c,c.x + dx,c.y + dy);
-            notebook_save();
-        }
-    }
-}
-
-
-// APRESENTAÇÃO - o caderno é uma camada GUI, sem criar novos objetos .yy.
-function notebook_button(_x1,_y1,_x2,_y2,_caption,_selected) {
-    var hover = input_mode == "mouse" && hit(_x1,_y1,_x2,_y2);
-    ui_card(_x1,_y1,_x2,_y2,_selected ? COL_ACCENT :
-           (hover ? COL_SURFACE_2 : COL_SURFACE),true);
-    var col = _selected ? COL_BG : COL_TEXT;
-    ui_text((_x1 + _x2) * 0.5,_y1 + 12,_caption,0.99,col,fa_center);
-}
-function notebook_draw_card(_card,_selected) {
-    var color_accent = _card.kind == "note" ? COL_CYAN :
-                       (_card.kind == "question" ? COL_BAD : COL_ACCENT);
-    ui_card(_card.x,_card.y,_card.x + _card.w,_card.y + _card.h,
-            _selected ? COL_SURFACE_2 : COL_SURFACE,true);
-    draw_set_colour(color_accent);
-    draw_roundrect(_card.x + 9,_card.y + 11,
-                   _card.x + 15,_card.y + _card.h - 11,false);
-    ui_text(_card.x + 28,_card.y + 13,
-            _card.kind == "note" ? "MINHA ANOTAÇÃO" : _card.label,
-            0.93,color_accent,fa_left);
-    var text_preview = _card.text;
-    if (text_preview == "") text_preview = "Selecione EDITAR para escrever...";
-    text_preview = string_replace_all(text_preview,"\n"," ");
-    var preview_limit = _card.kind == "note" ? 84 : 42;
-    if (string_length(text_preview) > preview_limit) {
-        text_preview = string_copy(text_preview,1,preview_limit - 3) + "...";
-    }
-    ui_wrap(_card.x + 28,_card.y + 39,text_preview,0.99,COL_TEXT,_card.w - 47);
-    if (_selected) {
-        draw_set_colour(COL_CYAN);
-        draw_roundrect(_card.x + 3,_card.y + 3,
-                       _card.x + _card.w - 3,_card.y + _card.h - 3,true);
-    }
-}
-function notebook_draw_editor() {
-    draw_set_alpha(0.84);
-    draw_set_colour(COL_BG);
-    draw_rectangle(0,0,SW,SH,false);
-    draw_set_alpha(1);
-    ui_card(333,174,1246,621,COL_SURFACE,true);
-    ui_text(364,197,"EDITAR ANOTAÇÃO",1.6,COL_ACCENT,fa_left);
-    ui_text(364,248,"Escreva hipóteses, contas ou observações do experimento.",
-            1.05,COL_MUTED,fa_left);
-    ui_card(360,284,1223,517,COL_SURFACE_2,true);
-    var display_text = string_copy(notebook_edit_buffer,1,260);
-    if (string_length(notebook_edit_buffer) > 260) display_text += "...";
-    if (display_text == "") display_text = "Digite sua anotação...";
-    ui_wrap(376,302,display_text,1.06,COL_TEXT,821);
-    ui_text(364,602,"ENTER: salvar   ·   SHIFT+ENTER: nova linha   ·   ESC: cancelar",
-            0.89,COL_MUTED,fa_left);
-    notebook_button(414,540,581,594,"NOVA LINHA",false);
-    notebook_button(986,540,1105,594,"CANCELAR",false);
-    notebook_button(1115,540,1231,594,"SALVAR",true);
-}
-function notebook_draw() {
-    draw_set_alpha(0.94);
-    draw_set_colour(COL_BG);
-    draw_rectangle(0,0,SW,SH,false);
-    draw_set_alpha(1);
-    ui_card(12,12,1268,709,COL_SURFACE,true);
-    ui_text(33,23,"CADERNO DE INVESTIGAÇÃO",1.72,COL_TEXT,fa_left);
-    ui_text(34,62,"Organize evidências e teste suas hipóteses.",0.99,COL_MUTED,fa_left);
-
-    notebook_button(568,28,620,76,"<",false);
-    notebook_button(755,28,807,76,">",false);
-    ui_text(687,41,"FASE " + string(notebook_page + 1) + "/" + string(TOTAL_LEVELS),
-            1.03,COL_ACCENT,fa_center);
-    notebook_button(1082,27,1238,76,"FECHAR [C]",true);
-
-    ui_card(25,102,314,634,COL_SURFACE_2,true);
-    ui_text(40,122,"DADOS DISPONÍVEIS",1.16,COL_TEXT,fa_left);
-    ui_wrap(41,154,"Clique para levar ao caderno.",0.89,COL_MUTED,260);
-    var evidence = notebook_sources(notebook_page);
-    for (var e = 0; e < array_length(evidence); e++) {
-        var y0 = 190 + e * 77;
-        var hover = input_mode == "mouse" && hit(39,y0,295,y0 + 66);
-        ui_card(39,y0,295,y0 + 66,
-                hover ? COL_SURFACE : COL_SURFACE_2,true);
-        ui_text(52,y0 + 7,evidence[e].label,0.87,COL_MUTED,fa_left);
-        ui_text(52,y0 + 34,evidence[e].text,1.04,COL_TEXT,fa_left);
-        ui_text(279,y0 + 20,"+",1.35,COL_CYAN,fa_right);
-    }
-
-    ui_card(328,102,1255,635,COL_SURFACE_2,true);
-    notebook_button(345,110,500,164,"NOVA NOTA",true);
-    notebook_button(511,110,650,164,"DUPLICAR",false);
-    notebook_button(662,110,798,164,"EDITAR",false);
-    notebook_button(809,110,946,164,"EXCLUIR",false);
-    ui_text(1233,120,"Cartões: " + string(array_length(notebook_cards())) + "/40",
-            0.87,COL_MUTED,fa_right);
-
-    // Superfície de investigação: cartões em posições livres e sobrepostos.
-    ui_card(339,180,1242,619,COL_BG,false);
-    var cards = notebook_cards();
-    for (var ci = 0; ci < array_length(cards); ci++) {
-        notebook_draw_card(cards[ci],ci == notebook_selected);
-    }
-    if (array_length(cards) == 0) {
-        ui_text(791,327,"COMECE SUA INVESTIGAÇÃO",1.44,COL_MUTED,fa_center);
-        ui_wrap(548,382,
-            "Clique em um dos dados à esquerda, crie uma anotação "
-            + "e arraste os cartões para organizar seu raciocínio.",
-            1.08,COL_MUTED,528);
-    }
-
-    ui_text(32,659,"ARRASTE: ORGANIZAR  ·  TAB: SELECIONAR  ·  SETAS: MOVER",
-            0.91,COL_MUTED,fa_left);
-    ui_text(32,684,"N: NOVA NOTA  ·  E: EDITAR  ·  D: DUPLICAR  ·  DELETE: EXCLUIR",
-            0.87,COL_MUTED,fa_left);
-    ui_text(1245,669,
-            notebook_last_save_ok ? "Salvo no computador" : "Falha ao salvar",
-            0.90,notebook_last_save_ok ? COL_OK : COL_BAD,fa_right);
-
-    if (notebook_editing) notebook_draw_editor();
-}
-
-// Restaurar APÓS inicializar as funções e o controlador.
-notebook_restore();

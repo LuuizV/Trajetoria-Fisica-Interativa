@@ -5,7 +5,7 @@
 **Plataforma inicial:** Windows / GameMaker 2024.14.x
 **Linguagem:** GML
 **Público-alvo:** estudantes do Ensino Médio
-**Situação:** v0.2.0 — Caderno Investigativo implementado e submetido aos testes automatizados; homologação de execução com F5 no GameMaker Windows pendente.
+**Situação:** interface da v0.1.4 restaurada após a remoção integral do Caderno Investigativo v0.2.0; execução local com F5 deve ser confirmada.
 
 ## Objetivo central
 
@@ -227,30 +227,14 @@ Esta decisão **substitui apenas o escopo originalmente previsto para a v0.1.0**
 - Criar testes que detectam retorno dos botões removidos e posição incorreta do valor.
 - Atualizar `main` por PR após CI, conforme orientação permanente.
 
-### v0.2.0 — Caderno Investigativo (IMPLEMENTADO)
+## Decisão posterior — remoção do Caderno Investigativo
 
-**Objetivo:** tornar os dados do problema evidências manipuláveis numa mesa de investigação.
+A implementação do Caderno Investigativo v0.2.0 foi **retirada integralmente** após o teste e a avaliação negativa do responsável pelo projeto.
 
-- Quatro etiquetas clicáveis no cabeçalho de cada desafio adicionam cartões ao caderno.
-- Cinco evidências por modalidade, incluindo a incógnita; clicar novamente duplica o dado.
-- Área de trabalho livre, cartões arrastáveis e destacáveis, seleção por teclado, duplicar e excluir.
-- Cartões de anotações editáveis, com entrada de texto pt-BR e múltiplas linhas.
-- Páginas individuais por cada uma das seis fases, com navegação somente pelas etapas já alcançadas.
-- O caderno pausa a simulação e não altera a Física, a pontuação ou as tentativas.
-- Salvamento local por buffers UTF-8 e esquema versionado `version:2`, com parâmetros de todas as fases e cartões.
-- Salvar ao criar/editar/mover, ao navegar entre fases e menu e automaticamente durante a sessão.
-- Restaurar a mesma expedição e suas notas ao reabrir o aplicativo; nova expedição substitui os dados anteriores mediante confirmação.
-- Continuar possível após concluir a sexta fase, para revisão do caderno.
-- Sem novos arquivos `.yy` de recurso: funções modulares nomeadas no controlador atual, preservando o projeto GameMaker já validado estruturalmente.
-- Teste independente `tools/check_notebook.py` acrescentado ao GitHub Actions.
-- Merge obrigatório na `main` após validação automatizada, conforme regra permanente do projeto.
+A aplicação retorna à interface e às mecânicas anteriores à implementação do caderno, preservando as seis fases, os três modelos de Física, os controles de ângulo/velocidade/frenagem, a responsividade e a remoção do painel de telemetria.
 
-**Decisão de IHC:** utilizar a tela de trabalho sobreposta com grande área de arraste, em vez de uma faixa lateral estreita. O espaço lógico 1280×720 continua escalado proporcionalmente para a resolução do usuário.
+O código do caderno, suas dependências, os arquivos de documentação exclusivos, os testes de caderno e seu fluxo de persistência foram removidos da versão atual.
 
-**Limites da versão:** máximo de 40 cartões por fase e 400 caracteres por nota. Fórmulas interativas, conexões e rabisco ficam para v0.2.1. Nenhum cálculo é resolvido automaticamente.
+**Não reintroduzir o caderno ou recursos relacionados sem um novo pedido explícito.** O registro Git anterior permanece disponível para auditoria ou recuperação, se desejada.
 
-**Critérios de aceite:** consultar `docs/CADERNO_INVESTIGATIVO.md` e `docs/TESTES.md`. A CI não compila o GML; a homologação final exige abrir o projeto, testar entrada de texto, arraste, restauração e três modelos físicos com F5 no GameMaker Windows.
-
-### Próximas etapas — v0.2.1 e posteriores
-
-Introduzir cartões de fórmulas, ligações entre evidências, editor de rabisco e histórico de anotações. Essas evoluções devem reutilizar a mesma persistência e não alterar os modelos físicos existentes.
+O projeto não apaga automaticamente arquivos locais de salvamento criados pela versão descontinuada, para evitar exclusão inesperada de dados do usuário.

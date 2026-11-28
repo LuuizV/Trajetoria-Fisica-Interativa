@@ -114,7 +114,7 @@ def test_responsive_layout() -> None:
                          .read_text(encoding="utf-8"))
     assert options["option_windows_resize_window"] is True
     assert options["option_windows_allow_fullscreen_switching"] is True
-    assert options["option_windows_version"] == "0.2.0.0"
+    assert options["option_windows_version"] == "0.1.4.0"
 
     # O tamanho lógico é sempre 1280x720; a janela pode mudar sem distorcer.
     assert "display_set_gui_size(1280, 720)" not in CREATE
@@ -192,7 +192,6 @@ def test_educational_hud() -> None:
     assert CREATE.count("L.data1 = ") == 3
     assert CREATE.count("L.data2 = ") == 3
     assert CREATE.count("L.data3 = ") == 3
-    assert CREATE.count("L.data4 = ") == 3
     assert CREATE.count("L.hint = ") == 3
     assert "function draw_mission_header()" in CREATE
     assert "function ui_chip(" in CREATE
@@ -228,9 +227,7 @@ def test_educational_hud() -> None:
 
     # Os textos da fase não atravessam a barra de interação inferior (inicia em 629).
     assert "ui_card(15, 13, 1265, 174" in CREATE
-    assert "next_x = ui_chip(chip_start, 121, labels[chip_i])" in CREATE
-    assert "mission_hitboxes = [];" in CREATE
-    assert "NB_BUTTON_X1" in CREATE and "NB_BUTTON_X1" in STEP
+    assert "ui_chip(next_x, 121, lv.data3)" in CREATE
     assert "draw_roundrect(seg_x, 161, seg_x + 26, 165" in CREATE
     assert "ui_card(148, 175, 1132, 532" in DRAW
     assert "ui_wrap(192, 382, sim.explain" in DRAW
