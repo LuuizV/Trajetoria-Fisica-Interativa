@@ -59,19 +59,10 @@ A interface utiliza **Segoe UI** no Windows, em tamanhos diferentes para corpo, 
 7. Redimensione a janela e pressione **F11** para verificar o ajuste proporcional. Teste o mouse novamente após mudar o tamanho.
 8. Ao final, use **Nova expedição** ou **Menu principal**.
 
-## Caderno investigativo — próxima implementação planejada
-
-Na v0.2.0, o estudante poderá clicar nos dados disponíveis no enunciado
-(velocidade, distância, gravidade, incógnita), enviando **cartões arrastáveis**
-para uma área de investigação. Será possível mover os cartões livremente,
-incluir anotações e reabrir o caderno sem perder a disposição da fase.
-As fórmulas e o histórico de tentativas serão incorporados progressivamente,
-sem resolver a questão automaticamente. **O caderno ainda não faz parte da v0.1.4.**
-
 ## Limites e validação
 
 **Ainda não validado com F5 nesta máquina.** Os testes do GitHub Actions verificam estrutura, invariantes do fluxo e as fórmulas; não substituem compilação e navegação manual.
 
-Esta atualização **não integra as 40 questões do JSON**, sprites externos ou as ferramentas de caderno e calculadora. Esses itens continuam no planejamento futuro.
+Esta versão não inclui o Caderno Investigativo, removido após avaliação de uso. O banco de 40 questões, sprites externos e a calculadora também não estão integrados.
 
 Veja [Plano Mestre](docs/PLANO_MESTRE.md) e [Testes manuais](docs/TESTES.md).
