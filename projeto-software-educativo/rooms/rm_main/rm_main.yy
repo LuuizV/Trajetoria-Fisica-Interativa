@@ -17,6 +17,10 @@
     {
       "name": "inst_A10A2020",
       "path": "rooms/rm_main/rm_main.yy"
+    },
+    {
+      "name": "inst_D1CAD1CA",
+      "path": "rooms/rm_main/rm_main.yy"
     }
   ],
   "isDnd": false,
@@ -115,6 +119,33 @@
           "scaleY": 1,
           "x": 600,
           "y": 550
+        },
+        {
+          "$GMRInstance": "v4",
+          "%Name": "inst_D1CAD1CA",
+          "colour": 4294967295,
+          "frozen": false,
+          "hasCreationCode": false,
+          "ignore": false,
+          "imageIndex": 0,
+          "imageSpeed": 1,
+          "inheritCode": false,
+          "inheritedItemId": null,
+          "inheritItemSettings": false,
+          "isDnd": false,
+          "name": "inst_D1CAD1CA",
+          "objectId": {
+            "name": "obj_dica",
+            "path": "objects/obj_dica/obj_dica.yy"
+          },
+          "properties": [],
+          "resourceType": "GMRInstance",
+          "resourceVersion": "2.0",
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "x": 1096,
+          "y": 191
         }
       ],
       "layers": [],
