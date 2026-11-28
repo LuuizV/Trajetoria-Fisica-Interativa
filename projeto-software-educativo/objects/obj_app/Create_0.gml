@@ -1128,3 +1128,121 @@ function notebook_input() {
         }
     }
 }
+
+
+// APRESENTAÇÃO - o caderno é uma camada GUI, sem criar novos objetos .yy.
+function notebook_button(_x1,_y1,_x2,_y2,_caption,_selected) {
+    var hover = input_mode == "mouse" && hit(_x1,_y1,_x2,_y2);
+    ui_card(_x1,_y1,_x2,_y2,_selected ? COL_ACCENT :
+           (hover ? COL_SURFACE_2 : COL_SURFACE),true);
+    var col = _selected ? COL_BG : COL_TEXT;
+    ui_text((_x1 + _x2) * 0.5,_y1 + 12,_caption,0.99,col,fa_center);
+}
+function notebook_draw_card(_card,_selected) {
+    var color_accent = _card.kind == "note" ? COL_CYAN :
+                       (_card.kind == "question" ? COL_BAD : COL_ACCENT);
+    ui_card(_card.x,_card.y,_card.x + _card.w,_card.y + _card.h,
+            _selected ? COL_SURFACE_2 : COL_SURFACE,true);
+    draw_set_colour(color_accent);
+    draw_roundrect(_card.x + 9,_card.y + 11,
+                   _card.x + 15,_card.y + _card.h - 11,false);
+    ui_text(_card.x + 28,_card.y + 13,
+            _card.kind == "note" ? "MINHA ANOTAÇÃO" : _card.label,
+            0.93,color_accent,fa_left);
+    var text_preview = _card.text;
+    if (text_preview == "") text_preview = "Selecione EDITAR para escrever...";
+    text_preview = string_replace_all(text_preview,"\n"," ");
+    if (string_length(text_preview) > 84) {
+        text_preview = string_copy(text_preview,1,81) + "...";
+    }
+    ui_wrap(_card.x + 28,_card.y + 39,text_preview,0.99,COL_TEXT,_card.w - 47);
+    if (_selected) {
+        draw_set_colour(COL_CYAN);
+        draw_roundrect(_card.x + 3,_card.y + 3,
+                       _card.x + _card.w - 3,_card.y + _card.h - 3,true);
+    }
+}
+function notebook_draw_editor() {
+    draw_set_alpha(0.84);
+    draw_set_colour(COL_BG);
+    draw_rectangle(0,0,SW,SH,false);
+    draw_set_alpha(1);
+    ui_card(333,174,1246,621,COL_SURFACE,true);
+    ui_text(364,197,"EDITAR ANOTAÇÃO",1.6,COL_ACCENT,fa_left);
+    ui_text(364,248,"Escreva hipóteses, contas ou observações do experimento.",
+            1.05,COL_MUTED,fa_left);
+    ui_card(360,284,1223,517,COL_SURFACE_2,true);
+    var display_text = string_copy(notebook_edit_buffer,1,260);
+    if (string_length(notebook_edit_buffer) > 260) display_text += "...";
+    if (display_text == "") display_text = "Digite sua anotação...";
+    ui_wrap(376,302,display_text,1.06,COL_TEXT,821);
+    ui_text(364,602,"ENTER: salvar   ·   SHIFT+ENTER: nova linha   ·   ESC: cancelar",
+            0.89,COL_MUTED,fa_left);
+    notebook_button(414,540,581,594,"NOVA LINHA",false);
+    notebook_button(986,540,1105,594,"CANCELAR",false);
+    notebook_button(1115,540,1231,594,"SALVAR",true);
+}
+function notebook_draw() {
+    draw_set_alpha(0.94);
+    draw_set_colour(COL_BG);
+    draw_rectangle(0,0,SW,SH,false);
+    draw_set_alpha(1);
+    ui_card(12,12,1268,709,COL_SURFACE,true);
+    ui_text(33,23,"CADERNO DE INVESTIGAÇÃO",1.72,COL_TEXT,fa_left);
+    ui_text(34,62,"Organize evidências e teste suas hipóteses.",0.99,COL_MUTED,fa_left);
+
+    notebook_button(568,28,620,76,"<",false);
+    notebook_button(755,28,807,76,">",false);
+    ui_text(687,41,"FASE " + string(notebook_page + 1) + "/" + string(TOTAL_LEVELS),
+            1.03,COL_ACCENT,fa_center);
+    notebook_button(1082,27,1238,76,"FECHAR [C]",true);
+
+    ui_card(25,102,314,634,COL_SURFACE_2,true);
+    ui_text(40,122,"DADOS DISPONÍVEIS",1.16,COL_TEXT,fa_left);
+    ui_wrap(41,154,"Clique para levar ao caderno.",0.89,COL_MUTED,260);
+    var evidence = notebook_sources(notebook_page);
+    for (var e = 0; e < array_length(evidence); e++) {
+        var y0 = 190 + e * 77;
+        var hover = input_mode == "mouse" && hit(39,y0,295,y0 + 66);
+        ui_card(39,y0,295,y0 + 66,
+                hover ? COL_SURFACE : COL_SURFACE_2,true);
+        ui_text(52,y0 + 7,evidence[e].label,0.87,COL_MUTED,fa_left);
+        ui_text(52,y0 + 34,evidence[e].text,1.04,COL_TEXT,fa_left);
+        ui_text(279,y0 + 20,"+",1.35,COL_CYAN,fa_right);
+    }
+
+    ui_card(328,102,1255,635,COL_SURFACE_2,true);
+    notebook_button(345,110,500,164,"NOVA NOTA",true);
+    notebook_button(511,110,650,164,"DUPLICAR",false);
+    notebook_button(662,110,798,164,"EDITAR",false);
+    notebook_button(809,110,946,164,"EXCLUIR",false);
+    ui_text(1233,120,"Cartões: " + string(array_length(notebook_cards())) + "/40",
+            0.87,COL_MUTED,fa_right);
+
+    // Superfície de investigação: cartões em posições livres e sobrepostos.
+    ui_card(339,180,1242,619,COL_BG,false);
+    var cards = notebook_cards();
+    for (var ci = 0; ci < array_length(cards); ci++) {
+        notebook_draw_card(cards[ci],ci == notebook_selected);
+    }
+    if (array_length(cards) == 0) {
+        ui_text(791,327,"COMECE SUA INVESTIGAÇÃO",1.44,COL_MUTED,fa_center);
+        ui_wrap(548,382,
+            "Clique em um dos dados à esquerda, crie uma anotação "
+            + "e arraste os cartões para organizar seu raciocínio.",
+            1.08,COL_MUTED,528);
+    }
+
+    ui_text(32,659,"ARRASTE: ORGANIZAR  ·  TAB: SELECIONAR  ·  SETAS: MOVER",
+            0.91,COL_MUTED,fa_left);
+    ui_text(32,684,"N: NOVA NOTA  ·  E: EDITAR  ·  D: DUPLICAR  ·  DELETE: EXCLUIR",
+            0.87,COL_MUTED,fa_left);
+    ui_text(1245,669,
+            notebook_last_save_ok ? "Salvo no computador" : "Falha ao salvar",
+            0.90,notebook_last_save_ok ? COL_OK : COL_BAD,fa_right);
+
+    if (notebook_editing) notebook_draw_editor();
+}
+
+// Restaurar APÓS inicializar as funções e o controlador.
+notebook_restore();
