@@ -1,4 +1,4 @@
-# Testes de aceitação — v0.1.4, régua simplificada
+# Testes de aceitação — v0.2.0, Caderno Investigativo
 
 ## Preparação
 
@@ -50,7 +50,7 @@
 
 - [ ] A barra de controle apresenta **valor da grandeza → botão − → régua → botão + → TESTAR**, sem sobreposição.
 - [ ] Os rótulos antigos «SETAS/RODA», «AJUSTE FINO» e «ARRASTE PARA AJUSTAR» não aparecem mais sobrepostos.
-- [ ] O arraste da régua, os botões − e + e a tecla Enter funcionam normalmente na resolução inicial.
+- [ ] O arraste da régua, as setas e a tecla Enter funcionam normalmente na resolução inicial.
 - [ ] Redimensionar para **960×540**, **1280×720**, **1366×768**, **1600×900**, **1920×1080** e **1920×1200**; confirmar que a interface fica inteiramente visível.
 - [ ] Em proporção 4:3 ou 16:10, a simulação permanece sem deformações (margens proporcionais).
 - [ ] Após redimensionar, o clique na régua e nos botões continua coincidindo com a posição visual.
@@ -87,10 +87,34 @@ Os testes automáticos verificam fórmulas de escalonamento, geometria da barra 
 - [ ] Após testar, o valor selecionado permanece legível sem alterar o resultado físico.
 - [ ] Redimensionar e alternar F11 não desloca o marcador da área clicável.
 
+## Caderno Investigativo — v0.2.0
+
+- [ ] Em uma fase oblíqua, clicar em **Velocidade**, **Alvo**, **Gravidade** ou **Sem resistência do ar** cria o cartão correspondente.
+- [ ] Nas fases horizontal e MRUV, os dados usam os valores corretos, sem misturar modalidades.
+- [ ] O botão **CADERNO [C]** e a tecla C abrem e fecham o caderno.
+- [ ] A área lateral apresenta cinco fontes, incluindo a incógnita.
+- [ ] Clicar repetidamente num dado cria cópias independentes.
+- [ ] Um cartão pode ser arrastado, selecionado e colocado à frente dos demais.
+- [ ] Cartões podem ser duplicados, excluídos e selecionados/movidos pelo teclado.
+- [ ] **NOVA NOTA** aceita português com acentos, backspace, múltiplas linhas e cancelamento.
+- [ ] Ao fechar e reabrir o caderno, os cartões continuam nas posições corretas.
+- [ ] As páginas de fases anteriores podem ser consultadas, sem avançar o jogo.
+- [ ] Abrir o caderno durante um lançamento interrompe seu movimento até fechá-lo.
+- [ ] Abrir o caderno não consome tentativas nem muda a pontuação.
+- [ ] Voltar ao menu e selecionar **CONTINUAR EXPEDIÇÃO** preserva os dados.
+- [ ] Fechar e reabrir o aplicativo mantém os mesmos desafios, anotações e tentativas.
+- [ ] Após o desafio 6, **REVISAR EXPEDIÇÃO** dá acesso ao caderno completo.
+- [ ] **NOVA EXPEDIÇÃO** reinicia intencionalmente os dados, sem associá-los aos valores anteriores.
+- [ ] Testar 960×540, 1280×720, 1920×1080 e tela cheia, com mouse ajustado à escala.
+- [ ] O rodapé do caderno indica o estado real do salvamento.
+- [ ] Testar 40 cartões e confirmar que novos cartões não ultrapassam esse limite.
+- [ ] Nenhum erro de referência, formatação ou fonte durante todos os testes.
+
 ## Testes automáticos
 
 - `python tools/check_gamemaker.py`: integridade estrutural GameMaker.
 - `python tools/check_menu_simulator.py`: regras de interface/estado e amostragem matemática.
-- GitHub Actions executa os dois scripts após push/PR.
+- `python tools/check_notebook.py`: coleta, arraste, páginas, entrada de texto, limites e salvamento UTF-8.
+- GitHub Actions executa os três scripts após push/PR.
 
 **Importante:** sem runtime GameMaker instalado no ambiente de desenvolvimento, não é possível alegar compilação ou teste visual real. Reportar erro com linha completa e versão do GameMaker para correção.
