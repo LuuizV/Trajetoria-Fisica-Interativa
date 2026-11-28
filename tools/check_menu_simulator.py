@@ -62,7 +62,7 @@ def test_interface() -> None:
     assert "TOTAL_LEVELS = 6" in CREATE
     assert "MAX_TRIES = 3" in CREATE
     assert "[0, 1, 2, 0, 1, 2]" in CREATE
-    for label in ("CONTINUAR PARTIDA", "NOVA PARTIDA", "COMO JOGAR",
+    for label in ("CONTINUAR EXPEDIÇÃO", "NOVA EXPEDIÇÃO", "COMO JOGAR",
                   "SOBRE O JOGO", "COMEÇAR EXPEDIÇÃO", "SAIR"):
         assert label in CREATE, f"Opção do menu ausente: {label}"
     for pattern in ('if (state == "menu")', "if (paused)", "if (back)",
@@ -73,7 +73,29 @@ def test_interface() -> None:
     assert "if (state == \"menu\")" in DRAW and "draw_menu();" in DRAW
     assert "ui_button(974, 646, 1252, 704" in DRAW
     assert "ui_button(852, 455, 1247, 515" in DRAW
-    assert "draw_set_font(-1)" in DRAW, "Fonte padrão deve existir sem asset externo"
+    assert "draw_set_font(fonte_corpo);" in DRAW, "Fonte principal ausente no Draw"
+    assert "draw_set_font(-1);" in DRAW, "Estado de fonte não restaurado no final"
+    assert "function carregar_fonte_ui(" in CREATE
+    assert 'font_add("Segoe UI"' in CREATE and 'font_add("Arial"' in CREATE
+    assert 'false, 32, 255' in CREATE, "Alfabeto português precisa do intervalo Latin-1"
+    assert "font_delete(" in CREATE, "Fontes dinâmicas devem ser liberadas na saída"
+    assert "draw_set_font(fonte_corpo);" in CREATE, "Texto de ajuda sem fonte selecionada"
+    assert "function ui_step_button(" in CREATE
+    assert "ui_step_button(444, 650, 500, 696" in DRAW
+    assert "ui_step_button(886, 650, 942, 696" in DRAW
+    assert "mouse_clicked && hit(444, 650, 500, 696)" in STEP
+    assert "mouse_clicked && hit(886, 650, 942, 696)" in STEP
+    assert '"SOBRE O TRAJETÓRIA"' not in CREATE
+    assert '"FEEDBACK"' not in CREATE
+    assert '"Passou "' not in CREATE
+    assert "≈" not in CREATE, "Símbolo fora do intervalo Latin-1"
+    # String literal deve conter apenas caracteres cobertos pelas fontes criadas.
+    # Os comentários podem conter outros símbolos sem afetar a UI.
+    for filename, gml in (("Create_0", CREATE), ("Step_0", STEP), ("Draw_64", DRAW)):
+        for literal in re.findall(r'"(?:\\.|[^"\\])*"', gml):
+            assert all(ord(ch) <= 255 for ch in literal[1:-1]), (
+                f"Caractere não coberto pela fonte no evento {filename}: {literal!r}"
+            )
     for gml in (CREATE, STEP, DRAW):
         balanced_gml(gml)
 
