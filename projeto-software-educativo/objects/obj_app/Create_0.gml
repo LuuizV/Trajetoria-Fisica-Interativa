@@ -852,3 +852,147 @@ function notebook_switch_page(_delta) {
     notebook_dragging = false;
     notebook_save();
 }
+
+
+// Persistência local da EXPEDIÇÃO inteira (parâmetros + páginas).
+// Não sobrepõe as anotações com números de uma nova partida.
+function notebook_save() {
+    if (!session_active || array_length(notebook_pages) != TOTAL_LEVELS) return;
+    var saved_state = state == "menu" ? resume_state : state;
+    var data = {
+        version:2, active:true, levels:levels, level:level,
+        pontos:pontos, tries:tries, param:param, sim:sim,
+        trail:trail, old_trails:old_trails, solved:solved,
+        resolved:resolved, level_pts:level_pts, msg:msg,
+        play_state:saved_state, pages:notebook_pages, notebook_page:notebook_page
+    };
+    var handle = -1;
+    try {
+        handle = file_text_open_write(notebook_save_filename);
+        if (handle < 0) { notebook_last_save_ok = false; return; }
+        file_text_write_string(handle, json_stringify(data));
+        file_text_close(handle);
+        notebook_last_save_ok = true;
+        notebook_autosave_tick = 0;
+    } catch (_error) {
+        if (handle >= 0) file_text_close(handle);
+        notebook_last_save_ok = false;
+        show_debug_message("Trajetória: falha ao salvar o Caderno Investigativo.");
+    }
+}
+function notebook_restore() {
+    if (!file_exists(notebook_save_filename)) return;
+    var handle = -1;
+    try {
+        handle = file_text_open_read(notebook_save_filename);
+        if (handle < 0) return;
+        var raw = file_text_read_string(handle);
+        file_text_close(handle);
+        handle = -1;
+        if (string_length(raw) > 1000000) return;
+        var data = json_parse(raw);
+
+        if (!is_struct(data)) return;
+        if (!variable_struct_exists(data,"version") || data.version != 2) return;
+        if (!variable_struct_exists(data,"active") || !data.active) return;
+        if (!variable_struct_exists(data,"levels") || !is_array(data.levels)
+            || array_length(data.levels) != TOTAL_LEVELS) return;
+        if (!variable_struct_exists(data,"pages") || !is_array(data.pages)
+            || array_length(data.pages) != TOTAL_LEVELS) return;
+        if (!variable_struct_exists(data,"level") || !is_real(data.level)) return;
+        if (!variable_struct_exists(data,"sim") || !is_struct(data.sim)) return;
+        if (!variable_struct_exists(data,"play_state")) return;
+        if (!variable_struct_exists(data,"param") || !is_real(data.param)) return;
+
+        // Validar cada etapa e cada cartão ANTES de restaurar.
+        var validated_pages = [];
+        for (var i = 0; i < TOTAL_LEVELS; i++) {
+            var l = data.levels[i];
+            var page = data.pages[i];
+            if (!is_struct(l) || !variable_struct_exists(l,"type")
+                || !variable_struct_exists(l,"objective")
+                || !variable_struct_exists(l,"data4")
+                || !variable_struct_exists(l,"dist")
+                || !variable_struct_exists(l,"pmin")
+                || !variable_struct_exists(l,"pmax")
+                || !variable_struct_exists(l,"pstart")
+                || !variable_struct_exists(l,"ppm")
+                || !is_struct(page)
+                || !variable_struct_exists(page,"cards")
+                || !is_array(page.cards)) return;
+            if (array_length(page.cards) > 40) return;
+            var validated_cards = [];
+            for (var ci = 0; ci < array_length(page.cards); ci++) {
+                var c = page.cards[ci];
+                if (!is_struct(c) || !variable_struct_exists(c,"kind")
+                    || !variable_struct_exists(c,"text")
+                    || !variable_struct_exists(c,"x")
+                    || !variable_struct_exists(c,"y")) continue;
+                if (c.kind != "data" && c.kind != "question" && c.kind != "note") continue;
+                if (!is_string(c.text) || !is_real(c.x) || !is_real(c.y)) continue;
+                var safe = {
+                    id:ci + 1, kind:c.kind,
+                    text:string_copy(c.text,1,400),
+                    label:variable_struct_exists(c,"label") && is_string(c.label)
+                        ? string_copy(c.label,1,50) : "",
+                    x:350, y:211,
+                    w:c.kind == "note" ? 295 : 225,
+                    h:c.kind == "note" ? 138 : 83
+                };
+                notebook_clamp_card(safe,c.x,c.y);
+                array_push(validated_cards,safe);
+            }
+            array_push(validated_pages,{cards:validated_cards,
+                                        next_id:array_length(validated_cards)+1});
+        }
+
+        // Restaurar o mesmo conjunto de questões, nunca sortear novamente.
+        levels = data.levels;
+        level = clamp(floor(data.level),0,TOTAL_LEVELS-1);
+        lv = levels[level];
+        notebook_pages = validated_pages;
+        pontos = variable_struct_exists(data,"pontos") && is_real(data.pontos)
+            ? clamp(data.pontos,0,600) : 0;
+        tries = variable_struct_exists(data,"tries") && is_real(data.tries)
+            ? clamp(floor(data.tries),0,MAX_TRIES) : 0;
+        param = clamp(data.param,lv.pmin,lv.pmax);
+        sim = data.sim;
+        if (!variable_struct_exists(sim,"p") || !variable_struct_exists(sim,"t")
+            || !variable_struct_exists(sim,"t_end") || !variable_struct_exists(sim,"rate")
+            || !variable_struct_exists(sim,"x_end") || !variable_struct_exists(sim,"miss")
+            || !variable_struct_exists(sim,"explain")) {
+            sim = {t:0,t_end:1,rate:1,p:param,x_end:0,miss:0,explain:""};
+            resume_state = "aim";
+        } else resume_state = data.play_state;
+        if (resume_state != "aim" && resume_state != "run"
+            && resume_state != "result" && resume_state != "end") resume_state = "aim";
+        trail = variable_struct_exists(data,"trail") && is_array(data.trail)
+            ? data.trail : [];
+        old_trails = variable_struct_exists(data,"old_trails") && is_array(data.old_trails)
+            ? data.old_trails : [];
+        solved = variable_struct_exists(data,"solved") && is_bool(data.solved)
+            ? data.solved : false;
+        resolved = variable_struct_exists(data,"resolved") && is_bool(data.resolved)
+            ? data.resolved : false;
+        msg = variable_struct_exists(data,"msg") && is_string(data.msg) ? data.msg : "";
+        level_pts = variable_struct_exists(data,"level_pts") && is_real(data.level_pts)
+            ? data.level_pts : 0;
+        notebook_page = variable_struct_exists(data,"notebook_page")
+                && is_real(data.notebook_page)
+            ? clamp(floor(data.notebook_page),0,level) : level;
+
+        state = "menu";
+        menu_view = "home";
+        session_active = true;
+        paused = false;
+        notebook_open = false;
+        notebook_editing = false;
+        notebook_selected = -1;
+        notebook_dragging = false;
+        notebook_last_save_ok = true;
+    } catch (_error) {
+        if (handle >= 0) file_text_close(handle);
+        notebook_last_save_ok = false;
+        show_debug_message("Trajetória: arquivo de caderno inválido ou incompleto.");
+    }
+}
