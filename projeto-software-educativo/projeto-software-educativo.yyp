@@ -62,6 +62,18 @@
         "name": "obj_bandeira",
         "path": "objects/obj_bandeira/obj_bandeira.yy"
       }
+    },
+    {
+      "id": {
+        "name": "spr_dica",
+        "path": "sprites/spr_dica/spr_dica.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "obj_dica",
+        "path": "objects/obj_dica/obj_dica.yy"
+      }
     }
   ],
   "resourceType": "GMProject",
