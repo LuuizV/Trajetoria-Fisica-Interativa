@@ -159,9 +159,9 @@ switch (state) {
     } break;
 
     case "run": {
-        var speed = sim.rate * (keyboard_check(vk_shift) ? 3 : 1);
+        var simulation_speed = sim.rate * (keyboard_check(vk_shift) ? 3 : 1);
         var dt = clamp(delta_time / 1000000, 0, 0.05);
-        sim.t = min(sim.t + speed * dt, sim.t_end);
+        sim.t = min(sim.t + simulation_speed * dt, sim.t_end);
 
         if (lv.type != 2) {
             var particle = state_at(sim.t);
