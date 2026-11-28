@@ -1,4 +1,11 @@
-/// TRAJETORIA - Navegação consistente para mouse e teclado
+/// TRAJETORIA - Navegação consistente e interface redimensionável
+// Sincronizar dimensões antes de consultar o mouse na camada GUI.
+if (keyboard_check_pressed(vk_f11)) {
+    window_set_fullscreen(!window_get_fullscreen());
+    gui_ultima_largura = -1;
+    gui_ultima_altura = -1;
+}
+atualizar_gui_responsiva();
 mouse_gui_x = device_mouse_x_to_gui(0);
 mouse_gui_y = device_mouse_y_to_gui(0);
 mouse_clicked = mouse_check_button_pressed(mb_left);
@@ -146,18 +153,26 @@ switch (state) {
         if (delta != 0) adjust_param(delta);
 
         // Alternativa ao arraste: botões acessíveis de passo fino.
-        if (mouse_clicked && hit(444, 650, 500, 696)) adjust_param(-lv.fine);
-        if (mouse_clicked && hit(886, 650, 942, 696)) adjust_param(lv.fine);
+        if (mouse_clicked && hit(CTRL_DEC_X1, CTRL_BTN_Y1, CTRL_DEC_X2, CTRL_BTN_Y2)) {
+            adjust_param(-lv.fine);
+        }
+        if (mouse_clicked && hit(CTRL_INC_X1, CTRL_BTN_Y1, CTRL_INC_X2, CTRL_BTN_Y2)) {
+            adjust_param(lv.fine);
+        }
 
         // Controle direto por mouse, sem exigir atalhos de teclado.
-        if (mouse_check_button(mb_left) && hit(509, 649, 871, 695)) {
-            var ratio = clamp((mouse_gui_x - 520) / 340, 0, 1);
+        if (mouse_check_button(mb_left)
+            && hit(CTRL_SLIDER_X1, CTRL_SLIDER_HIT_TOP,
+                   CTRL_SLIDER_X2, CTRL_SLIDER_HIT_BOTTOM)) {
+            var ratio = clamp((mouse_gui_x - CTRL_SLIDER_X1)
+                        / (CTRL_SLIDER_X2 - CTRL_SLIDER_X1), 0, 1);
             var value = lv.pmin + ratio * (lv.pmax - lv.pmin);
             param = (lv.dec == 0) ? round(value) : round(value * 10) / 10;
             sim.p = param;
         }
 
-        if (accept || (mouse_clicked && hit(974, 646, 1252, 704))) {
+        if (accept || (mouse_clicked && hit(CTRL_ACTION_X1, CTRL_ACTION_Y1,
+                                              CTRL_ACTION_X2, CTRL_ACTION_Y2))) {
             launch();
         }
     } break;
