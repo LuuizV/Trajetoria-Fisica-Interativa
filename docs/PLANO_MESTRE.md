@@ -5,7 +5,7 @@
 **Plataforma inicial:** Windows / GameMaker 2024.14.x
 **Linguagem:** GML
 **Público-alvo:** estudantes do Ensino Médio
-**Situação:** v0.2.0 — Caderno Investigativo implementado na branch de desenvolvimento; integração e homologação F5 conforme checklist.
+**Situação:** v0.2.0 — Caderno Investigativo implementado e submetido aos testes automatizados; homologação de execução com F5 no GameMaker Windows pendente.
 
 ## Objetivo central
 
