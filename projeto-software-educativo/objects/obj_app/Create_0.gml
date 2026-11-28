@@ -789,6 +789,7 @@ function notebook_add_evidence(_idx) {
     notebook_add_card(src.kind, src.text, src.label);
 }
 function notebook_new_note() {
+    if (array_length(notebook_cards()) >= 40) return;
     notebook_add_card("note", "", "Anotação");
     if (notebook_selected >= 0) notebook_begin_edit();
 }
@@ -814,6 +815,7 @@ function notebook_finish_edit(_confirm) {
 }
 function notebook_duplicate() {
     var a = notebook_cards();
+    if (array_length(a) >= 40) return;
     if (notebook_selected < 0 || notebook_selected >= array_length(a)) return;
     var c = a[notebook_selected];
     notebook_add_card(c.kind, c.text, c.label);
