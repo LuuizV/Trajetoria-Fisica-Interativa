@@ -1,23 +1,35 @@
 # Trajetória — Laboratório Interativo de Física
 
-Projeto educativo criado em **GameMaker (GML)** para ensinar Física por experimentação e simulações.
+**v0.1.0 — Jogo reaproveitado + novo menu de IHC (teste local pendente).**
 
-## Estado atual
+Este projeto GameMaker (GML) recupera os mecanismos úteis de `Simulador_Claude (2).zip` e substitui a apresentação inicial por uma navegação visual orientada a aprendizagem.
 
-**v0.0.1 — Marco 0: base técnica, ainda não validada com F5**.
+## Funcionalidades implementadas
 
-Inclui apenas uma sala, um controlador e duas telas para verificar abertura do projeto e navegação. Não inclui simulação nem leitura de desafios nesta versão.
+- **6 fases por partida** em 3 conteúdos: lançamento oblíquo, lançamento horizontal e frenagem (MRUV).
+- Valores gerados para cada rodada; até **3 tentativas** por fase.
+- Simulações analíticas dos movimentos, alvos e trajetórias anteriores.
+- Resultados com margem de 2 metros, explicações matemáticas e pontuação.
+- **Novo menu** com Começar, Continuar, Nova partida, Como jogar, Sobre e confirmação para sair.
+- **Pausa segura** com Retomar, Menu principal e Reiniciar (mediante confirmação).
+- Navegação por mouse e teclado, botões clicáveis e controle numérico pela régua.
 
-## Como testar a versão publicada
+O jogo original foi utilizado como **referência concreta para as três mecânicas e o fluxo de seis fases**. Não foram importados o diretório `.git` nem os scripts duplicados do ZIP. A implementação permanece no `obj_app` do projeto atual para evitar erros de metadados ao criar novos recursos GameMaker.
 
-1. No GitHub Desktop, mantenha a branch `main` e execute **Fetch origin → Pull origin**.
+## Como testar no Windows
+
+1. No GitHub Desktop, selecione a branch `main` e use **Fetch origin → Pull origin**.
 2. Abra `projeto-software-educativo/projeto-software-educativo.yyp` no GameMaker 2024.14.x.
 3. Pressione **F5**.
-4. No menu, clique em **INICIAR** ou pressione Enter.
-5. Na tela seguinte, clique em **VOLTAR AO MENU** ou pressione Esc.
+4. No menu: mouse ou **↑↓** para selecionar, **Enter/Espaço** para confirmar, **Esc** para voltar.
+5. Durante uma fase: **↑↓** ajustam em passos maiores; **←→** ajustam em passos menores; clique/arraste a régua para alterar; **Enter/Espaço** ou botão **TESTAR** para executar.
+6. Durante uma animação, **Shift** acelera. **Esc** pausa; na pausa é possível retornar ao menu e continuar sem perder a rodada.
+7. Ao final, use os botões **Jogar novamente** ou **Menu principal**.
 
-Não há executável anexado: a compilação deve ser feita no GameMaker local.
+## Limites e validação
 
-Ver: [Plano Mestre](docs/PLANO_MESTRE.md) · [Checklist de testes](docs/TESTES.md).
+**Ainda não validado com F5 nesta máquina.** Os testes do GitHub Actions verificam estrutura, invariantes do fluxo e as fórmulas; não substituem compilação e navegação manual.
 
-As atualizações concluídas são integradas à `main` após as verificações automatizadas. A validação com F5 no GameMaker continua obrigatória e deve ser relatada; ainda não foi executada para esta versão.
+Esta atualização **não integra as 40 questões do JSON**, sprites externos ou as ferramentas de caderno e calculadora. Esses itens continuam no planejamento futuro.
+
+Veja [Plano Mestre](docs/PLANO_MESTRE.md) e [Testes manuais](docs/TESTES.md).
