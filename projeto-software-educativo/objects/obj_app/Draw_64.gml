@@ -134,15 +134,6 @@ if (state == "menu") {
     // Informações separadas em título, objetivo e dados do experimento.
     draw_mission_header();
 
-    // Telemetria é um suporte à compreensão, sem bloquear a cena.
-    if (state == "run" || state == "result") {
-        var tele = state_at(sim.t);
-        ui_card(1012, 160, 1258, 306, COL_SURFACE, true);
-        ui_text(1029, 177, "MOVIMENTO EM TEMPO REAL", 1.0, COL_CYAN, fa_left);
-        ui_text(1030, 216, "t = " + fmt(sim.t, 2) + " s", 1.22, COL_TEXT, fa_left);
-        ui_text(1030, 251, "x = " + fmt(tele.x, 1) + " m", 1.22, COL_TEXT, fa_left);
-    }
-
     // Painel inferior: rótulo | controle contínuo | ação.
     // O número acompanha a bolinha, evitando duplicar a informação à esquerda.
     draw_set_alpha(0.97);
