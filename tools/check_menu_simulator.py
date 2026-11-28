@@ -241,6 +241,11 @@ def test_educational_hud() -> None:
     assert "hint_open = true;" in CREATE
     assert "dica_contextual()" in DRAW
     assert "GROUND_Y = 550;" in CREATE
+    assert "ORIGIN_X = instance_find(obj_canhao, 0).x;" in STEP
+    assert "draw_sprite_ext(canhao_visual.sprite_index" in DRAW
+    assert "draw_sprite_ext(spr_cano, 0" in DRAW
+    assert "draw_sprite_ext(carro_visual.sprite_index" in DRAW
+    assert "instance_exists(obj_carro)" in DRAW
     assert "ui_wrap(192, 382, sim.explain" in DRAW
 
 
