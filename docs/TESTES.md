@@ -87,6 +87,22 @@ Os testes automáticos verificam fórmulas de escalonamento, geometria da barra 
 - [ ] Após testar, o valor selecionado permanece legível sem alterar o resultado físico.
 - [ ] Redimensionar e alternar F11 não desloca o marcador da área clicável.
 
+## Edição visual nativa, solo e dicas — v0.1.5
+
+- [ ] A sala rm_main mostra instâncias de solo, bandeira, dica, carro e canhão.
+- [ ] Os sprites desses elementos abrem no Sprite Editor.
+- [ ] Alterar a posição Y do obj_solo modifica a altura da superfície física ao executar.
+- [ ] Alterar Scale Y do obj_solo aumenta a profundidade visual da terra sem distorcer a Física.
+- [ ] A bandeira segue o alvo calculado e o texto "Margem: ±2 m" não aparece acima dela.
+- [ ] A zona de tolerância permanece ±2 m internamente; teste acerto e erro.
+- [ ] O carro usa sprite nativo na fase de frenagem.
+- [ ] O cano usa sprite nativo e gira de acordo com o ângulo escolhido.
+- [ ] O botão DICA pode ser reposicionado e continua clicável nas novas coordenadas.
+- [ ] Tecla H abre/fecha a dica; após erro, a dica aparece ao voltar a tentar.
+- [ ] As dicas não revelam a resposta e são coerentes com cada tipo de movimento.
+- [ ] Repetir testes com F11 e resolução de janela diferente.
+- [ ] Menu, pontuação, seis desafios e três tentativas não apresentam regressões.
+
 ## Testes automáticos
 
 - `python tools/check_gamemaker.py`: integridade estrutural GameMaker.
