@@ -3,7 +3,7 @@
 
 randomize();
 display_set_gui_size(1280, 720);
-window_set_caption("Trajetoria - Laboratorio Interativo de Fisica");
+window_set_caption("Trajetória - Laboratório Interativo de Física");
 
 SW = 1280;
 SH = 720;
@@ -26,6 +26,30 @@ COL_OK = make_colour_rgb(95, 223, 164);
 COL_BAD = make_colour_rgb(255, 124, 136);
 COL_GROUND = make_colour_rgb(59, 49, 62);
 COL_GRASS = make_colour_rgb(87, 164, 132);
+
+// Fonte de interface Windows com cobertura Latin-1 (U+0020 a U+00FF):
+// acentos, cedilha, sinal de grau, símbolo de quadrado e pontuação.
+// A fonte instalada no Windows é utilizada sem redistribuir arquivos TTF.
+function carregar_fonte_ui(_tamanho, _negrito) {
+    var id_fonte = font_add("Segoe UI", _tamanho, _negrito, false, 32, 255);
+    if (id_fonte == -1) {
+        id_fonte = font_add("Arial", _tamanho, _negrito, false, 32, 255);
+    }
+    return id_fonte; // -1 mantém a fonte padrão como último recurso.
+}
+
+fonte_corpo = carregar_fonte_ui(18, false);
+fonte_destaque = carregar_fonte_ui(22, true);
+fonte_titulo = carregar_fonte_ui(36, true);
+
+function liberar_fontes_ui() {
+    if (fonte_corpo != -1) font_delete(fonte_corpo);
+    if (fonte_destaque != -1) font_delete(fonte_destaque);
+    if (fonte_titulo != -1) font_delete(fonte_titulo);
+    fonte_corpo = -1;
+    fonte_destaque = -1;
+    fonte_titulo = -1;
+}
 
 // Estados: menu | aim | run | result | end
 state = "menu";
@@ -236,21 +260,21 @@ function make_explain() {
             return "Alcance = v0² · sen(2·ângulo) / g\n"
                 + "sen(2·ângulo) = " + fmt(lv.dist, 0) + " · 9,8 / "
                 + fmt(sqr(lv.v0), 0) + " = " + fmt(arg, 3) + "\n"
-                + "Ângulo ≈ " + fmt(a, 1) + "° ou " + fmt(90 - a, 1) + "°.";
+                + "Ângulo aprox. " + fmt(a, 1) + "° ou " + fmt(90 - a, 1) + "°.";
         }
         case 1: {
             var t = sqrt(2 * lv.H / G);
             var horizontal_speed = lv.dist / t;
             return "Queda livre: t = raiz(2 · altura / g) = " + fmt(t, 2) + " s\n"
                 + "Movimento horizontal: distância = velocidade · tempo\n"
-                + "Velocidade ≈ " + fmt(lv.dist, 0) + " / " + fmt(t, 2)
+                + "Velocidade aprox. " + fmt(lv.dist, 0) + " / " + fmt(t, 2)
                 + " = " + fmt(horizontal_speed, 2) + " m/s.";
         }
         case 2: {
             var a = sqr(lv.v0) / (2 * lv.dist);
             return "Equação de Torricelli: v² = v0² - 2 · a · d\n"
                 + "Na parada, v = 0. Logo, a = v0² / (2 · d)\n"
-                + "a ≈ " + fmt(sqr(lv.v0), 0) + " / (2 · "
+                + "a aprox. " + fmt(sqr(lv.v0), 0) + " / (2 · "
                 + fmt(lv.dist, 0) + ") = " + fmt(a, 2) + " m/s².";
         }
     }
@@ -296,8 +320,8 @@ function next_after_result() {
 function menu_label(_index) {
     if (session_active) {
         switch (_index) {
-            case 0: return "CONTINUAR PARTIDA";
-            case 1: return "NOVA PARTIDA";
+            case 0: return "CONTINUAR EXPEDIÇÃO";
+            case 1: return "NOVA EXPEDIÇÃO";
             case 2: return "COMO JOGAR";
             case 3: return "SAIR";
         }
@@ -337,7 +361,10 @@ function menu_select(_index) {
 
 function confirm_menu_action() {
     if (menu_confirm == "restart") start_game();
-    else if (menu_confirm == "exit") game_end();
+    else if (menu_confirm == "exit") {
+        liberar_fontes_ui();
+        game_end();
+    }
 }
 
 function adjust_param(_change) {
@@ -347,17 +374,30 @@ function adjust_param(_change) {
 
 // DESENHO: helpers são métodos de instância declarados no Create, não closures locais.
 function ui_text(_x, _y, _string, _scale, _color, _align) {
+    // Hierarquia visual sem depender de escalar a fonte padrão de 12pt.
+    var fonte = fonte_corpo;
+    var escala = max(0.86, _scale * 0.84);
+    if (_scale >= 2.0) {
+        fonte = fonte_titulo;
+        escala = _scale / 2.8;
+    } else if (_scale >= 1.45) {
+        fonte = fonte_destaque;
+        escala = _scale / 1.65;
+    }
+    draw_set_font(fonte);
     draw_set_halign(_align);
     draw_set_valign(fa_top);
     draw_set_colour(_color);
-    draw_text_transformed(_x, _y, _string, _scale, _scale, 0);
+    draw_text_transformed(_x, _y, _string, escala, escala, 0);
 }
 
 function ui_wrap(_x, _y, _string, _scale, _color, _width) {
+    var escala = max(0.88, _scale * 0.80);
+    draw_set_font(fonte_corpo);
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
     draw_set_colour(_color);
-    draw_text_ext_transformed(_x, _y, _string, 20, _width / _scale, _scale, _scale, 0);
+    draw_text_ext_transformed(_x, _y, _string, 26, _width / escala, escala, escala, 0);
 }
 
 function ui_card(_x1, _y1, _x2, _y2, _fill, _outline) {
@@ -403,8 +443,8 @@ function draw_menu_background() {
     ui_card(66, 31, 106, 69, COL_ACCENT, false);
     ui_text(86, 39, "T", 1.45, COL_BG, fa_center);
     ui_text(121, 39, "TRAJETÓRIA", 1.5, COL_TEXT, fa_left);
-    ui_text(1213, 42, "LABORATÓRIO INTERATIVO   /   v0.1", 0.92, COL_MUTED, fa_right);
-    ui_text(68, 682, "MOUSE + TECLADO     ·     ↑↓ OU TAB NAVEGAR     ·     ENTER CONFIRMAR     ·     ESC VOLTAR", 0.9, COL_MUTED, fa_left);
+    ui_text(1213, 42, "LABORATÓRIO INTERATIVO   /   v0.1.1", 0.92, COL_MUTED, fa_right);
+    ui_text(68, 682, "MOUSE OU TECLADO  ·  SETAS/TAB: NAVEGAR  ·  ENTER: SELECIONAR  ·  ESC: VOLTAR", 0.9, COL_MUTED, fa_left);
 }
 
 function draw_menu_home() {
@@ -452,9 +492,9 @@ function draw_menu_home() {
     ui_card(580, 554, 762, 602, COL_SURFACE_2, false);
     ui_card(776, 554, 957, 602, COL_SURFACE_2, false);
     ui_card(971, 554, 1179, 602, COL_SURFACE_2, false);
-    ui_text(671, 564, "03  FENÔMENOS", 1.0, COL_TEXT, fa_center);
+    ui_text(671, 564, "03  MOVIMENTOS", 1.0, COL_TEXT, fa_center);
     ui_text(866, 564, "06  DESAFIOS", 1.0, COL_TEXT, fa_center);
-    ui_text(1075, 564, "FEEDBACK", 1.0, COL_TEXT, fa_center);
+    ui_text(1075, 564, "EXPLICAÇÕES", 1.0, COL_TEXT, fa_center);
 }
 
 function draw_menu_help() {
@@ -465,9 +505,9 @@ function draw_menu_help() {
                   "03   TESTE SUA HIPÓTESE", "04   ANALISE O RESULTADO"];
     var desc = [
         "Entenda os dados e descubra qual valor precisa encontrar.",
-        "Use as setas ou a régua para controlar ângulo, velocidade ou freio.",
-        "Pressione ENTER ou clique em TESTAR para visualizar a Física.",
-        "Compare a distância alcançada; você tem até 3 tentativas por fase."
+        "Use as setas ou o controle deslizante para ajustar o valor.",
+        "Pressione Enter ou clique em TESTAR para observar o movimento.",
+        "Compare o resultado com o alvo. Você tem até três tentativas por fase."
     ];
     for (var i = 0; i < 4; i++) {
         var xx = 73 + (i mod 2) * 574;
@@ -477,19 +517,19 @@ function draw_menu_help() {
         ui_wrap(xx + 22, yy + 62, desc[i], 1.13, COL_TEXT, 490);
     }
     ui_button(73, 582, 352, 642, "VOLTAR AO MENU", menu_focus == 0, true);
-    ui_text(415, 604, "SHIFT acelera a simulação  ·  ESC pausa a partida", 1.06, COL_MUTED, fa_left);
+    ui_text(415, 604, "SHIFT: acelerar a simulação  ·  ESC: pausar e voltar ao menu", 1.06, COL_MUTED, fa_left);
 }
 
 function draw_menu_about() {
-    ui_text(73, 131, "SOBRE O TRAJETÓRIA", 2.4, COL_TEXT, fa_left);
+    ui_text(73, 131, "SOBRE O JOGO", 2.4, COL_TEXT, fa_left);
     ui_text(74, 199, "Aprender Física é investigar, não apenas decorar fórmulas.", 1.28, COL_CYAN, fa_left);
     ui_card(73, 257, 1206, 549, COL_SURFACE, true);
     ui_text(101, 293, "UM LABORATÓRIO PARA EXPLORAR", 1.42, COL_ACCENT, fa_left);
     ui_wrap(101, 344,
-        "Esta versão reaproveita as seis fases e as três simulações do jogo "
-        + "original enviado: lançamento oblíquo, lançamento horizontal e frenagem. "
-        + "A cada tentativa, você observa o resultado e relaciona as grandezas físicas. "
-        + "Esta é uma versão experimental para avaliação educativa.",
+        "Trajetória é um laboratório de Física com seis desafios de movimento. "
+        + "Em cada etapa, você altera uma grandeza, testa sua hipótese "
+        + "e compara a previsão com a simulação. "
+        + "O importante não é apenas acertar: é compreender o que aconteceu.",
         1.33, COL_TEXT, 1046);
     ui_button(73, 582, 352, 642, "VOLTAR AO MENU", menu_focus == 0, true);
 }
@@ -501,8 +541,8 @@ function draw_menu_confirm() {
             2.0, COL_TEXT, fa_left);
     ui_wrap(332, 300,
         restart
-        ? "Uma nova partida cria seis desafios e zera a pontuação da rodada atual."
-        : "O Trajetória será encerrado. Sua partida atual não é salva em disco.",
+        ? "Uma nova expedição cria seis desafios e zera a pontuação da rodada atual."
+        : "O jogo será fechado. O progresso desta rodada não é salvo em disco.",
         1.35, COL_MUTED, 605);
     ui_button(332, 448, 625, 516,
               restart ? "SIM, RECOMEÇAR" : "SIM, SAIR", menu_focus == 0, false);
