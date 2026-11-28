@@ -54,6 +54,12 @@ RESULT_ACTION_X1 = 755;
 RESULT_ACTION_X2 = 1097;
 RESULT_ACTION_Y1 = 454;
 RESULT_ACTION_Y2 = 512;
+// Entrada do Caderno no cabeçalho da missão.
+NB_BUTTON_X1 = 1070;
+NB_BUTTON_Y1 = 116;
+NB_BUTTON_X2 = 1247;
+NB_BUTTON_Y2 = 157;
+
 
 atualizar_gui_responsiva();
 G = 9.8;
@@ -133,6 +139,23 @@ mouse_moved = false;
 last_mouse_x = -1;
 last_mouse_y = -1;
 input_mode = "keyboard";
+
+// Caderno: páginas independentes por desafio, em coordenadas GUI.
+notebook_open = false;
+notebook_page = 0;
+notebook_pages = [];
+notebook_selected = -1;
+notebook_dragging = false;
+notebook_drag_dx = 0;
+notebook_drag_dy = 0;
+notebook_editing = false;
+notebook_edit_original = "";
+notebook_edit_buffer = "";
+notebook_last_save_ok = true;
+notebook_autosave_tick = 0;
+notebook_save_filename = "trajetoria_caderno_v2.json";
+mission_hitboxes = [];
+
 
 // Fundo determinístico durante uma sessão: evita cintilação aleatória por frame.
 stars = [];
