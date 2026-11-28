@@ -996,3 +996,135 @@ function notebook_restore() {
         show_debug_message("Trajetória: arquivo de caderno inválido ou incompleto.");
     }
 }
+
+
+// INTERAÇÃO - todas as ações do caderno são tratadas antes das teclas do jogo.
+function notebook_input() {
+    var clicked = mouse_clicked;
+    var released = mouse_check_button_released(mb_left);
+
+    // Editor modal: o teclado não dispara atalhos de jogo enquanto digita.
+    if (notebook_editing) {
+        var cards_edit = notebook_cards();
+        if (notebook_selected < 0 || notebook_selected >= array_length(cards_edit)) {
+            notebook_editing = false;
+            keyboard_string = "";
+            return;
+        }
+        notebook_edit_buffer = string_copy(keyboard_string, 1, 400);
+        cards_edit[notebook_selected].text = notebook_edit_buffer;
+        if (keyboard_check_pressed(vk_escape)
+            || (clicked && hit(986, 540, 1105, 594))) {
+            notebook_finish_edit(false);
+            return;
+        }
+        if (clicked && hit(414, 540, 581, 594)) {
+            keyboard_string = string_copy(notebook_edit_buffer + "\n", 1, 400);
+            return;
+        }
+        if ((keyboard_check_pressed(vk_enter) && !keyboard_check(vk_shift))
+            || (clicked && hit(1115, 540, 1231, 594))) {
+            notebook_finish_edit(true);
+            return;
+        }
+        if (keyboard_check_pressed(vk_enter) && keyboard_check(vk_shift)) {
+            keyboard_string = string_copy(notebook_edit_buffer + "\n", 1, 400);
+        }
+        return;
+    }
+
+    if (keyboard_check_pressed(vk_escape) || keyboard_check_pressed(ord("C"))
+        || (clicked && hit(1082, 27, 1238, 76))) {
+        notebook_close();
+        return;
+    }
+
+    if (clicked && hit(568, 28, 620, 76)) {
+        notebook_switch_page(-1);
+        return;
+    }
+    if (clicked && hit(755, 28, 807, 76)) {
+        notebook_switch_page(1);
+        return;
+    }
+    if (clicked && hit(345, 110, 500, 164)
+        || keyboard_check_pressed(ord("N"))) {
+        notebook_new_note();
+        return;
+    }
+    if (clicked && hit(511, 110, 650, 164)
+        || keyboard_check_pressed(ord("D"))) {
+        notebook_duplicate();
+        return;
+    }
+    if (clicked && hit(662, 110, 798, 164)
+        || keyboard_check_pressed(ord("E"))) {
+        notebook_begin_edit();
+        return;
+    }
+    if (clicked && hit(809, 110, 946, 164)
+        || keyboard_check_pressed(vk_delete)) {
+        notebook_delete();
+        return;
+    }
+
+    if (clicked) {
+        // Evidências ficam na lateral e podem ser adicionadas várias vezes.
+        for (var e = 0; e < 5; e++) {
+            var ry = 190 + e * 77;
+            if (hit(39, ry, 295, ry + 66)) {
+                notebook_add_evidence(e);
+                return;
+            }
+        }
+    }
+
+    var cards = notebook_cards();
+    if (clicked) {
+        notebook_selected = -1;
+        notebook_dragging = false;
+        for (var i = array_length(cards) - 1; i >= 0; i--) {
+            var card = cards[i];
+            if (hit(card.x,card.y,card.x + card.w,card.y + card.h)) {
+                notebook_drag_dx = mouse_gui_x - card.x;
+                notebook_drag_dy = mouse_gui_y - card.y;
+                // Elevar o cartão selecionado acima dos demais.
+                array_delete(cards,i,1);
+                array_push(cards,card);
+                notebook_selected = array_length(cards) - 1;
+                notebook_dragging = true;
+                break;
+            }
+        }
+    }
+    if (notebook_dragging) {
+        if (mouse_check_button(mb_left) && notebook_selected >= 0) {
+            var selected = cards[notebook_selected];
+            notebook_clamp_card(selected,
+                mouse_gui_x - notebook_drag_dx, mouse_gui_y - notebook_drag_dy);
+        }
+        if (released || !mouse_check_button(mb_left)) {
+            notebook_dragging = false;
+            notebook_save();
+        }
+        return;
+    }
+
+    // Alternativas de teclado para selecionar/mover cartões.
+    if (keyboard_check_pressed(vk_tab) && array_length(cards) > 0) {
+        notebook_selected = (notebook_selected + 1) mod array_length(cards);
+    }
+    if (notebook_selected >= 0 && notebook_selected < array_length(cards)) {
+        var c = cards[notebook_selected];
+        var dx = 0;
+        var dy = 0;
+        if (keyboard_check_pressed(vk_left)) dx = -12;
+        if (keyboard_check_pressed(vk_right)) dx = 12;
+        if (keyboard_check_pressed(vk_up)) dy = -12;
+        if (keyboard_check_pressed(vk_down)) dy = 12;
+        if (dx != 0 || dy != 0) {
+            notebook_clamp_card(c,c.x + dx,c.y + dy);
+            notebook_save();
+        }
+    }
+}
