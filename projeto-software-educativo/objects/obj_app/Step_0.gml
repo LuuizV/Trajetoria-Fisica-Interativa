@@ -6,6 +6,11 @@ if (keyboard_check_pressed(vk_f11)) {
     gui_ultima_altura = -1;
 }
 atualizar_gui_responsiva();
+// O solo posicionado no Room Editor define onde os objetos tocam o chão.
+if (instance_exists(obj_solo)) {
+    var solo_inst = instance_find(obj_solo, 0);
+    GROUND_Y = solo_inst.y;
+}
 mouse_gui_x = device_mouse_x_to_gui(0);
 mouse_gui_y = device_mouse_y_to_gui(0);
 mouse_clicked = mouse_check_button_pressed(mb_left);
@@ -142,6 +147,20 @@ if (back) {
 
 switch (state) {
     case "aim": {
+        // O botão é um sprite e uma instância reposicionável no Room Editor.
+        if (keyboard_check_pressed(ord("H"))) {
+            hint_open = !hint_open;
+        }
+        if (mouse_clicked && instance_exists(obj_dica)) {
+            var dica_inst = instance_find(obj_dica, 0);
+            var hint_w = sprite_get_width(dica_inst.sprite_index) * dica_inst.image_xscale;
+            var hint_h = sprite_get_height(dica_inst.sprite_index) * dica_inst.image_yscale;
+            if (hit(dica_inst.x, dica_inst.y,
+                    dica_inst.x + hint_w, dica_inst.y + hint_h)) {
+                hint_open = !hint_open;
+                exit;
+            }
+        }
         sim.t = 0;
         var delta = 0;
         if (key_rep(vk_up)) delta = lv.coarse;
