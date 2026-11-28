@@ -5,7 +5,7 @@
 **Plataforma inicial:** Windows / GameMaker 2024.14.x
 **Linguagem:** GML
 **Público-alvo:** estudantes do Ensino Médio
-**Situação:** v0.1.4 simplifica a régua e registra as decisões do futuro Caderno Investigativo (F5 pendente).
+**Situação:** v0.2.0 — Caderno Investigativo implementado na branch de desenvolvimento; integração e homologação F5 conforme checklist.
 
 ## Objetivo central
 
@@ -227,20 +227,30 @@ Esta decisão **substitui apenas o escopo originalmente previsto para a v0.1.0**
 - Criar testes que detectam retorno dos botões removidos e posição incorreta do valor.
 - Atualizar `main` por PR após CI, conforme orientação permanente.
 
-### Marco futuro v0.2.0 — Caderno Investigativo
+### v0.2.0 — Caderno Investigativo (IMPLEMENTADO)
 
-**Conceito:** uma mesa de investigação onde os dados da questão são manipuláveis,
-e não um simples formulário de anotações.
+**Objetivo:** tornar os dados do problema evidências manipuláveis numa mesa de investigação.
 
-1. Os valores relevantes de cada missão (com unidades e rótulos) devem ser clicáveis.
-2. Cada clique adiciona um cartão ao caderno com o mesmo dado, sem digitação manual.
-3. O estudante pode **arrastar e posicionar livremente** cada cartão no espaço do caderno.
-4. O caderno inclui área de anotações próprias e permite organizar hipóteses e cálculos.
-5. O estado dos cartões e anotações deve sobreviver a abrir/fechar o caderno, navegar ao menu e retomar a mesma fase.
-6. O estudante continua responsável pelos cálculos; o caderno não fornece respostas prontas.
-7. Acesso por botão Caderno, painel recolhível; quando a janela for pequena, vista ampliada mantendo retorno claro à simulação.
-8. Evoluções: duplicar, bloquear, apagar itens, fórmulas clicáveis, históricos e rabisco livre.
+- Quatro etiquetas clicáveis no cabeçalho de cada desafio adicionam cartões ao caderno.
+- Cinco evidências por modalidade, incluindo a incógnita; clicar novamente duplica o dado.
+- Área de trabalho livre, cartões arrastáveis e destacáveis, seleção por teclado, duplicar e excluir.
+- Cartões de anotações editáveis, com entrada de texto pt-BR e múltiplas linhas.
+- Páginas individuais por cada uma das seis fases, com navegação somente pelas etapas já alcançadas.
+- O caderno pausa a simulação e não altera a Física, a pontuação ou as tentativas.
+- Salvamento local por buffers UTF-8 e esquema versionado `version:2`, com parâmetros de todas as fases e cartões.
+- Salvar ao criar/editar/mover, ao navegar entre fases e menu e automaticamente durante a sessão.
+- Restaurar a mesma expedição e suas notas ao reabrir o aplicativo; nova expedição substitui os dados anteriores mediante confirmação.
+- Continuar possível após concluir a sexta fase, para revisão do caderno.
+- Sem novos arquivos `.yy` de recurso: funções modulares nomeadas no controlador atual, preservando o projeto GameMaker já validado estruturalmente.
+- Teste independente `tools/check_notebook.py` acrescentado ao GitHub Actions.
+- Merge obrigatório na `main` após validação automatizada, conforme regra permanente do projeto.
 
-**Escopo desta entrega:** somente o ajuste da barra v0.1.4. O caderno está especificado
-para a próxima implementação, ainda não construído. Evitar adicionar arquitetura
-de caderno incompleta antes da criação dos seus recursos e testes de interação.
+**Decisão de IHC:** utilizar a tela de trabalho sobreposta com grande área de arraste, em vez de uma faixa lateral estreita. O espaço lógico 1280×720 continua escalado proporcionalmente para a resolução do usuário.
+
+**Limites da versão:** máximo de 40 cartões por fase e 400 caracteres por nota. Fórmulas interativas, conexões e rabisco ficam para v0.2.1. Nenhum cálculo é resolvido automaticamente.
+
+**Critérios de aceite:** consultar `docs/CADERNO_INVESTIGATIVO.md` e `docs/TESTES.md`. A CI não compila o GML; a homologação final exige abrir o projeto, testar entrada de texto, arraste, restauração e três modelos físicos com F5 no GameMaker Windows.
+
+### Próximas etapas — v0.2.1 e posteriores
+
+Introduzir cartões de fórmulas, ligações entre evidências, editor de rabisco e histórico de anotações. Essas evoluções devem reutilizar a mesma persistência e não alterar os modelos físicos existentes.
