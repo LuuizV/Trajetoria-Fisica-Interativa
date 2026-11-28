@@ -108,10 +108,10 @@ function make_level(_type) {
         } break;
         case 1: {
             var h = choose(20, 25, 30, 35, 40);
-            var speed = irandom_range(8, 22);
+            var horizontal_speed = irandom_range(8, 22);
             L.title = "Lançamento horizontal";
             L.H = h;
-            L.dist = round(speed * sqrt(2 * h / G));
+            L.dist = round(horizontal_speed * sqrt(2 * h / G));
             L.param_name = "Velocidade na borda";
             L.unit = " m/s";
             L.pmin = 1; L.pmax = 30; L.pstart = 10;
@@ -240,11 +240,11 @@ function make_explain() {
         }
         case 1: {
             var t = sqrt(2 * lv.H / G);
-            var speed = lv.dist / t;
+            var horizontal_speed = lv.dist / t;
             return "Queda livre: t = raiz(2 · altura / g) = " + fmt(t, 2) + " s\n"
                 + "Movimento horizontal: distância = velocidade · tempo\n"
                 + "Velocidade ≈ " + fmt(lv.dist, 0) + " / " + fmt(t, 2)
-                + " = " + fmt(speed, 2) + " m/s.";
+                + " = " + fmt(horizontal_speed, 2) + " m/s.";
         }
         case 2: {
             var a = sqr(lv.v0) / (2 * lv.dist);
