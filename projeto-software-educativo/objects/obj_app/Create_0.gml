@@ -1158,8 +1158,9 @@ function notebook_draw_card(_card,_selected) {
     var text_preview = _card.text;
     if (text_preview == "") text_preview = "Selecione EDITAR para escrever...";
     text_preview = string_replace_all(text_preview,"\n"," ");
-    if (string_length(text_preview) > 84) {
-        text_preview = string_copy(text_preview,1,81) + "...";
+    var preview_limit = _card.kind == "note" ? 84 : 42;
+    if (string_length(text_preview) > preview_limit) {
+        text_preview = string_copy(text_preview,1,preview_limit - 3) + "...";
     }
     ui_wrap(_card.x + 28,_card.y + 39,text_preview,0.99,COL_TEXT,_card.w - 47);
     if (_selected) {
