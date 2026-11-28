@@ -145,6 +145,10 @@ switch (state) {
         if (mouse_wheel_down()) delta = -lv.fine;
         if (delta != 0) adjust_param(delta);
 
+        // Alternativa ao arraste: botões acessíveis de passo fino.
+        if (mouse_clicked && hit(444, 650, 500, 696)) adjust_param(-lv.fine);
+        if (mouse_clicked && hit(886, 650, 942, 696)) adjust_param(lv.fine);
+
         // Controle direto por mouse, sem exigir atalhos de teclado.
         if (mouse_check_button(mb_left) && hit(509, 649, 871, 695)) {
             var ratio = clamp((mouse_gui_x - 520) / 340, 0, 1);
