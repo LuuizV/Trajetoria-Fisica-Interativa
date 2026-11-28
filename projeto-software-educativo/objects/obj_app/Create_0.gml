@@ -413,6 +413,17 @@ function ui_card(_x1, _y1, _x2, _y2, _fill, _outline) {
     }
 }
 
+// Botões compactos de precisão: área de clique ampliada e feedback de hover.
+function ui_step_button(_x1, _y1, _x2, _y2, _label) {
+    var em_foco = input_mode == "mouse" && hit(_x1, _y1, _x2, _y2);
+    ui_card(_x1, _y1, _x2, _y2, em_foco ? COL_SURFACE_2 : COL_SURFACE, true);
+    if (em_foco) {
+        draw_set_colour(COL_CYAN);
+        draw_roundrect(_x1 + 2, _y1 + 2, _x2 - 2, _y2 - 2, true);
+    }
+    ui_text((_x1 + _x2) * 0.5, _y1 + 8, _label, 1.52, COL_TEXT, fa_center);
+}
+
 function ui_button(_x1, _y1, _x2, _y2, _label, _selected, _primary) {
     var active = _selected || (input_mode == "mouse" && hit(_x1, _y1, _x2, _y2));
     var fill = _primary ? COL_ACCENT : (active ? COL_SURFACE_2 : COL_SURFACE);
