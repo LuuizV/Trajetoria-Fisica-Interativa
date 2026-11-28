@@ -60,6 +60,28 @@ def check():
     for sprite_name in ("spr_solo", "spr_alvo", "spr_dica", "spr_carro", "spr_cano", "spr_roda"):
         sprite = load(ROOT / f"sprites/{sprite_name}/{sprite_name}.yy")
         assert sprite["resourceType"] == "GMSprite"
+        assert sprite["resourceVersion"] == "2.0"
+        assert sprite["sequence"]["resourceType"] == "GMSequence"
+        assert sprite["sequence"]["resourceVersion"] == "2.0", (
+            f"Campo GMSequence.resourceVersion ausente ou invalido: {sprite_name}"
+        )
+
+        # O GameMaker exige resourceVersion em recursos aninhados. O teste
+        # anterior verificava somente o JSON e nao detectava a falha da IDE.
+        def check_nested_versions(value, location):
+            if isinstance(value, dict):
+                if "resourceType" in value:
+                    assert "resourceVersion" in value, (
+                        f"Campo resourceVersion ausente: {location} "
+                        f"({value['resourceType']})"
+                    )
+                for key, nested in value.items():
+                    check_nested_versions(nested, f"{location}.{key}")
+            elif isinstance(value, list):
+                for index, nested in enumerate(value):
+                    check_nested_versions(nested, f"{location}[{index}]")
+
+        check_nested_versions(sprite, sprite_name)
         assert len(sprite["frames"]) == 1 and len(sprite["layers"]) == 1
         frame = sprite["frames"][0]["name"]
         layer = sprite["layers"][0]["name"]
