@@ -5,7 +5,7 @@
 **Plataforma inicial:** Windows / GameMaker 2024.14.x
 **Linguagem:** GML
 **Público-alvo:** estudantes do Ensino Médio
-**Situação:** execução incremental, iniciando no Marco 0 (v0.0.1)
+**Situação:** Marco 0 concluído; v0.1.0 reaproveita o simulador enviado e introduz um novo menu de IHC (validação F5 pendente).
 
 ## Objetivo central
 
@@ -115,3 +115,39 @@ Na v0.1.0 em diante, acrescentar `scripts/`, `datafiles/` e objetos de cena apen
 Nesta fase não implementar as 40 missões de uma vez, multiplayer, contas, combate espacial, inventário, editor de fases, IA generativa, rankings, órbitas realistas ou efeitos caros.
 
 **Regra final:** uma versão pequena, verificada e funcional vale mais que uma versão extensa e instável.
+
+
+## Decisão de escopo — v0.1.0 (28/11/2026)
+
+**Pedido posterior:** reaproveitar o jogo GameMaker do arquivo `Simulador_Claude (2).zip` e criar um menu mais profissional, com atenção especial à IHC.
+
+Esta decisão **substitui apenas o escopo originalmente previsto para a v0.1.0**. A primeira integração do banco `questoes_fisica_v3.json` (missão Rota de colisão) passa a ser uma etapa futura, após o simulador reaproveitado estar validado no GameMaker.
+
+### Implementação concreta da v0.1.0
+
+- Preservar e adaptar os três modelos matemáticos já existentes (lançamento oblíquo, horizontal, frenagem).
+- Preservar 6 fases, gerador de desafios, 3 tentativas, pontuação e resolução.
+- Redesenhar o menu com hierarquia visual, elementos geométricos, contraste adequado e navegação consistente.
+- Habilitar mouse e teclado para seleção, ajustes e início de simulação.
+- Pausar com Esc, oferecer retomada, retorno ao menu com sessão em memória e reinício mediante confirmação.
+- Evitar importação de scripts redundantes e da pasta `.git` presente no ZIP.
+- Atualizar documentação e acrescentar testes automáticos de integridade e fórmulas.
+
+### Critérios de aceite
+
+1. O GameMaker abre o YYP, compila e executa sem erro.
+2. Menu, ajuda, saída, confirmação, continuar e reiniciar funcionam com mouse e teclado.
+3. As 6 fases são jogáveis, incluindo acertos, erros e conclusão.
+4. A pausa não avança a simulação nem perde o progresso.
+5. Os controles visuais não ocultam o enunciado nem o alvo de forma impeditiva.
+6. O GitHub Actions passa nos testes estruturais e numéricos.
+7. Merge na `main` após testes automatizados, mantendo o resultado do teste manual com F5 identificado como pendente até confirmação do usuário.
+
+**Não incluído:** sprites de terceiros, banco de 40 questões, caderno, calculadora, progressão persistente ou contas de estudantes.
+
+### Próximos incrementos após validar a v0.1.0
+
+- Polimento de textos e escalas com observação direta das telas no GameMaker.
+- Separar progressivamente física, controle de desafios e apresentação sem mudar o funcionamento validado.
+- Integrar a missão Rota de colisão do JSON com um motor de avaliação desacoplado.
+- Acrescentar ferramentas pedagógicas, histórico e evolução por domínio.
