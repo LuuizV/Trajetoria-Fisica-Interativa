@@ -206,7 +206,7 @@ def test_educational_hud() -> None:
     for label in ("DISTÂNCIA ALCANÇADA", "DENTRO DA MARGEM", "FALTOU",
                   "ULTRAPASSOU", "ENTENDA O RESULTADO", "PARA A PRÓXIMA TENTATIVA"):
         assert label in DRAW, f"Feedback educacional ausente: {label}"
-    assert "lv.hint" in DRAW
+    assert "lv.hint" in CREATE and "dica_contextual()" in DRAW
     assert "sim.explain" in DRAW
     assert "fmt(sim.x_end, 1)" in DRAW
     assert "fmt(abs(sim.miss), 1)" in DRAW
