@@ -2,11 +2,19 @@
 mouse_gui_x = device_mouse_x_to_gui(0);
 mouse_gui_y = device_mouse_y_to_gui(0);
 mouse_clicked = mouse_check_button_pressed(mb_left);
+mouse_moved = abs(mouse_gui_x - last_mouse_x) > 1 || abs(mouse_gui_y - last_mouse_y) > 1;
+last_mouse_x = mouse_gui_x;
+last_mouse_y = mouse_gui_y;
+if (mouse_moved || mouse_clicked) input_mode = "mouse";
 
 var accept = keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space);
 var back = keyboard_check_pressed(vk_escape);
-var prev = keyboard_check_pressed(vk_up) || keyboard_check_pressed(vk_left);
-var next = keyboard_check_pressed(vk_down) || keyboard_check_pressed(vk_right);
+var tab_pressed = keyboard_check_pressed(vk_tab);
+var nav_prev = keyboard_check_pressed(vk_up) || keyboard_check_pressed(vk_left)
+             || (tab_pressed && keyboard_check(vk_shift));
+var nav_next = keyboard_check_pressed(vk_down) || keyboard_check_pressed(vk_right)
+             || (tab_pressed && !keyboard_check(vk_shift));
+if (accept || back || nav_prev || nav_next) input_mode = "keyboard";
 
 // Menu principal: opções e confirmações preservam a partida em memória.
 if (state == "menu") {
@@ -25,11 +33,11 @@ if (state == "menu") {
     }
 
     if (menu_view == "home") {
-        if (prev) menu_focus = (menu_focus + 3) mod 4;
-        if (next) menu_focus = (menu_focus + 1) mod 4;
+        if (nav_prev) menu_focus = (menu_focus + 3) mod 4;
+        if (nav_next) menu_focus = (menu_focus + 1) mod 4;
         for (var i = 0; i < 4; i++) {
             var y1 = 384 + i * 66;
-            if (hit(72, y1, 493, y1 + 57)) {
+            if (hit(72, y1, 493, y1 + 57) && (mouse_moved || mouse_clicked)) {
                 menu_focus = i;
                 if (mouse_clicked) {
                     menu_select(i);
@@ -39,7 +47,7 @@ if (state == "menu") {
         }
         if (accept) menu_select(menu_focus);
     } else if (menu_view == "confirm") {
-        if (prev || next) menu_focus = 1 - menu_focus;
+        if (nav_prev || nav_next) menu_focus = 1 - menu_focus;
         if (mouse_clicked && hit(332, 448, 625, 516)) {
             confirm_menu_action();
             exit;
@@ -75,7 +83,7 @@ if (paused) {
             pause_confirm = false;
             exit;
         }
-        if (prev || next) pause_focus = 1 - pause_focus;
+        if (nav_prev || nav_next) pause_focus = 1 - pause_focus;
         if (mouse_clicked && hit(372, 456, 627, 516)) {
             start_game();
             exit;
@@ -94,12 +102,12 @@ if (paused) {
             paused = false;
             exit;
         }
-        if (prev) pause_focus = (pause_focus + 2) mod 3;
-        if (next) pause_focus = (pause_focus + 1) mod 3;
+        if (nav_prev) pause_focus = (pause_focus + 2) mod 3;
+        if (nav_next) pause_focus = (pause_focus + 1) mod 3;
 
         for (var p = 0; p < 3; p++) {
             var py = 258 + p * 78;
-            if (hit(410, py, 865, py + 62)) {
+            if (hit(410, py, 865, py + 62) && (mouse_moved || mouse_clicked)) {
                 pause_focus = p;
                 if (mouse_clicked) accept = true;
             }
