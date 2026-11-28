@@ -23,18 +23,6 @@ var nav_next = keyboard_check_pressed(vk_down) || keyboard_check_pressed(vk_righ
              || (tab_pressed && !keyboard_check(vk_shift));
 if (accept || back || nav_prev || nav_next) input_mode = "keyboard";
 
-// Autosave periódico inclui o instante da simulação e o texto em edição.
-if (session_active) {
-    notebook_autosave_tick += 1;
-    if (notebook_autosave_tick >= 180) notebook_save();
-}
-
-// O caderno tem prioridade de teclado e mouse: o jogo NÃO avança enquanto aberto.
-if (notebook_open) {
-    notebook_input();
-    exit;
-}
-
 // Menu principal: opções e confirmações preservam a partida em memória.
 if (state == "menu") {
     if (back) {
@@ -93,28 +81,6 @@ if (state == "menu") {
         }
     }
     exit;
-}
-
-// Abrir a investigação por C, botão no cabeçalho ou clique numa evidência.
-if (session_active && state != "menu") {
-    if (keyboard_check_pressed(ord("C"))
-        || (state != "end" && mouse_clicked
-            && hit(NB_BUTTON_X1, NB_BUTTON_Y1, NB_BUTTON_X2, NB_BUTTON_Y2))) {
-        notebook_open_view(level);
-        notebook_save();
-        exit;
-    }
-
-    if (!paused && state != "end" && mouse_clicked) {
-        for (var evidence_i = 0; evidence_i < array_length(mission_hitboxes); evidence_i++) {
-            var area = mission_hitboxes[evidence_i];
-            if (hit(area.x1,area.y1,area.x2,area.y2)) {
-                notebook_open_view(level);
-                notebook_add_evidence(area.evidence);
-                exit;
-            }
-        }
-    }
 }
 
 // Ao pausar, o estado físico permanece intacto, inclusive no meio da animação.

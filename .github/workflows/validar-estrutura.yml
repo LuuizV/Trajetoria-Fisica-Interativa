@@ -20,4 +20,3 @@ jobs:
           python-version: "3.12"
       - run: python tools/check_gamemaker.py
       - run: python tools/check_menu_simulator.py
-      - run: python tools/check_notebook.py
