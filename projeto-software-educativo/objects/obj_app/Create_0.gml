@@ -182,8 +182,9 @@ function make_level(_type) {
             L.objective = "Qual ângulo faz o projétil atingir o alvo a "
                 + string(L.dist) + " m?";
             L.data1 = "Velocidade: " + string(v0) + " m/s";
-            L.data2 = "Gravidade: 9,8 m/s²";
-            L.data3 = "Sem resistência do ar";
+            L.data2 = "Alvo: " + string(L.dist) + " m";
+            L.data3 = "Gravidade: 9,8 m/s²";
+            L.data4 = "Sem resistência do ar";
             L.hint = "Observe a distância alcançada e ajuste o ângulo. "
                 + "Ângulos diferentes podem produzir o mesmo alcance.";
         } break;
@@ -203,8 +204,9 @@ function make_level(_type) {
             L.objective = "Qual velocidade horizontal leva a bola ao alvo a "
                 + string(L.dist) + " m da base?";
             L.data1 = "Altura: " + string(h) + " m";
-            L.data2 = "Gravidade: 9,8 m/s²";
-            L.data3 = "Sem resistência do ar";
+            L.data2 = "Alvo: " + string(L.dist) + " m";
+            L.data3 = "Gravidade: 9,8 m/s²";
+            L.data4 = "Sem resistência do ar";
             L.hint = "A altura determina o tempo de queda. "
                 + "A velocidade horizontal muda o ponto de chegada.";
         } break;
@@ -225,8 +227,9 @@ function make_level(_type) {
             L.objective = "Qual desaceleração faz o veículo parar a "
                 + string(L.dist) + " m?";
             L.data1 = "Velocidade inicial: " + string(v) + " m/s";
-            L.data2 = "Distância: " + string(L.dist) + " m";
-            L.data3 = "Frenagem constante";
+            L.data2 = "Alvo: " + string(L.dist) + " m";
+            L.data3 = "Velocidade final: 0 m/s";
+            L.data4 = "Frenagem constante";
             L.hint = "Uma desaceleração maior reduz a distância de parada. "
                 + "Compare a posição final do veículo com o alvo.";
         } break;
@@ -235,6 +238,15 @@ function make_level(_type) {
 }
 
 function start_game() {
+    // Nova expedição: páginas novas, sem misturar dados anteriores.
+    notebook_pages = [];
+    for (var nb_reset = 0; nb_reset < TOTAL_LEVELS; nb_reset++) {
+        array_push(notebook_pages, {cards: [], next_id: 1});
+    }
+    notebook_open = false;
+    notebook_editing = false;
+    notebook_selected = -1;
+    notebook_dragging = false;
     pontos = 0;
     levels = [];
     var order = [0, 1, 2, 0, 1, 2];
@@ -251,6 +263,11 @@ function start_game() {
 
 function load_level(_index) {
     level = _index;
+    notebook_open = false;
+    notebook_page = level;
+    notebook_selected = -1;
+    notebook_dragging = false;
+    notebook_editing = false;
     lv = levels[_index];
     param = lv.pstart;
     tries = 0;
@@ -262,11 +279,14 @@ function load_level(_index) {
     level_pts = 0;
     sim = {t: 0, t_end: 1, rate: 1, p: param, x_end: 0, miss: 0, explain: ""};
     state = "aim";
+    notebook_save();
 }
 
 function go_to_menu() {
+    notebook_close();
     if (state != "menu") resume_state = state;
     state = "menu";
+    notebook_save();
     paused = false;
     pause_confirm = false;
     menu_view = "home";
@@ -310,6 +330,7 @@ function state_at(_t) {
 function launch() {
     if (state != "aim") return;
     tries += 1;
+    notebook_save();
     if (array_length(trail) > 0) array_push(old_trails, trail);
     trail = [];
     sim.p = param;
@@ -375,6 +396,7 @@ function finish_run() {
     resolved = solved || tries >= MAX_TRIES;
     if (resolved) sim.explain = make_explain();
     state = "result";
+    notebook_save();
 }
 
 function next_after_result() {
@@ -382,7 +404,8 @@ function next_after_result() {
     if (resolved) {
         if (level + 1 >= TOTAL_LEVELS) {
             state = "end";
-            session_active = false; // rodada concluída: menu não deve oferecer "continuar"
+            resume_state = "end"; // o aluno pode revisar o caderno ao terminar
+            notebook_save();
         }
         else load_level(level + 1);
     } else {
@@ -395,7 +418,7 @@ function next_after_result() {
 function menu_label(_index) {
     if (session_active) {
         switch (_index) {
-            case 0: return "CONTINUAR EXPEDIÇÃO";
+            case 0: return resume_state == "end" ? "REVISAR EXPEDIÇÃO" : "CONTINUAR EXPEDIÇÃO";
             case 1: return "NOVA EXPEDIÇÃO";
             case 2: return "COMO JOGAR";
             case 3: return "SAIR";
@@ -437,6 +460,7 @@ function menu_select(_index) {
 function confirm_menu_action() {
     if (menu_confirm == "restart") start_game();
     else if (menu_confirm == "exit") {
+        notebook_save();
         liberar_fontes_ui();
         game_end();
     }
@@ -487,10 +511,14 @@ function ui_card(_x1, _y1, _x2, _y2, _fill, _outline) {
 // Campo informativo de largura medida na fonte usada: evita rótulos colidirem.
 function ui_chip(_x, _y, _label) {
     draw_set_font(fonte_corpo);
-    var chip_width = string_width(_label) * 0.86 + 27;
-    ui_card(_x, _y, _x + chip_width, _y + 29, COL_SURFACE_2, false);
-    ui_text(_x + 13, _y + 4, _label, 1.00, COL_MUTED, fa_left);
-    return _x + chip_width + 10;
+    var chip_width = string_width(_label) * 0.86 + 46;
+    var em_foco = !notebook_open && input_mode == "mouse"
+        && hit(_x, _y, _x + chip_width, _y + 31);
+    ui_card(_x, _y, _x + chip_width, _y + 31,
+            em_foco ? COL_SURFACE_2 : COL_SURFACE, true);
+    ui_text(_x + 11, _y + 4, _label, 1.00, COL_TEXT, fa_left);
+    ui_text(_x + chip_width - 12, _y + 4, "+", 1.00, COL_CYAN, fa_right);
+    return _x + chip_width + 9;
 }
 
 // Cabeçalho compacto: missão > pergunta > grandezas físicas.
@@ -509,10 +537,16 @@ function draw_mission_header() {
     draw_line(33, 66, 1247, 66);
     ui_text(33, 78, lv.objective, 1.35, COL_TEXT, fa_left);
 
+    // A hitbox usa exatamente a geometria que foi desenhada.
+    mission_hitboxes = [];
+    var labels = [lv.data1, lv.data2, lv.data3, lv.data4];
     var next_x = 33;
-    next_x = ui_chip(next_x, 121, lv.data1);
-    next_x = ui_chip(next_x, 121, lv.data2);
-    ui_chip(next_x, 121, lv.data3);
+    for (var chip_i = 0; chip_i < array_length(labels); chip_i++) {
+        var chip_start = next_x;
+        next_x = ui_chip(chip_start, 121, labels[chip_i]);
+        array_push(mission_hitboxes, {x1: chip_start, x2: next_x - 9,
+                                     y1: 121, y2: 152, evidence: chip_i});
+    }
 
     // Progresso discreto: seis marcadores não competem com a pergunta.
     for (var progress_index = 0; progress_index < TOTAL_LEVELS; progress_index++) {
@@ -521,7 +555,12 @@ function draw_mission_header() {
         var seg_x = 33 + progress_index * 34;
         draw_roundrect(seg_x, 161, seg_x + 26, 165, false);
     }
-    ui_text(1242, 133, "ESC: PAUSAR", 0.88, COL_MUTED, fa_right);
+    ui_card(NB_BUTTON_X1, NB_BUTTON_Y1, NB_BUTTON_X2, NB_BUTTON_Y2,
+            input_mode == "mouse" && hit(NB_BUTTON_X1, NB_BUTTON_Y1,
+                                         NB_BUTTON_X2, NB_BUTTON_Y2)
+            ? COL_SURFACE_2 : COL_SURFACE, true);
+    ui_text((NB_BUTTON_X1 + NB_BUTTON_X2) * 0.5, NB_BUTTON_Y1 + 8,
+            "CADERNO [C]", 1.03, COL_CYAN, fa_center);
 }
 
 function ui_button(_x1, _y1, _x2, _y2, _label, _selected, _primary) {
@@ -558,7 +597,7 @@ function draw_menu_background() {
     ui_card(66, 31, 106, 69, COL_ACCENT, false);
     ui_text(86, 39, "T", 1.45, COL_BG, fa_center);
     ui_text(121, 39, "TRAJETÓRIA", 1.5, COL_TEXT, fa_left);
-    ui_text(1213, 42, "LABORATÓRIO INTERATIVO   /   v0.1.4", 0.92, COL_MUTED, fa_right);
+    ui_text(1213, 42, "LABORATÓRIO INTERATIVO   /   v0.2.0", 0.92, COL_MUTED, fa_right);
     ui_text(68, 682, "SETAS/TAB: NAVEGAR  ·  ENTER: CONFIRMAR  ·  ESC: VOLTAR  ·  F11: TELA CHEIA", 0.9, COL_MUTED, fa_left);
 }
 
@@ -609,7 +648,7 @@ function draw_menu_home() {
     ui_card(971, 554, 1179, 602, COL_SURFACE_2, false);
     ui_text(671, 564, "03  MOVIMENTOS", 1.0, COL_TEXT, fa_center);
     ui_text(866, 564, "06  DESAFIOS", 1.0, COL_TEXT, fa_center);
-    ui_text(1075, 564, "EXPLICAÇÕES", 1.0, COL_TEXT, fa_center);
+    ui_text(1075, 564, "CADERNO", 1.0, COL_TEXT, fa_center);
 }
 
 function draw_menu_help() {
@@ -619,10 +658,10 @@ function draw_menu_help() {
     var titles = ["01   LEIA O DESAFIO", "02   AJUSTE A GRANDEZA",
                   "03   TESTE SUA HIPÓTESE", "04   ANALISE O RESULTADO"];
     var desc = [
-        "Entenda os dados e descubra qual valor precisa encontrar.",
-        "Use as setas ou o controle deslizante para ajustar o valor.",
-        "Pressione Enter ou clique em TESTAR para observar o movimento.",
-        "Compare o resultado com o alvo. Você tem até três tentativas por fase."
+        "Clique nos dados do desafio para levá-los ao Caderno Investigativo.",
+        "Arraste os cartões, faça anotações e organize suas hipóteses.",
+        "Use a régua ou as setas e clique em TESTAR para observar o movimento.",
+        "Analise o resultado e revise seus cálculos. Você tem três tentativas."
     ];
     for (var i = 0; i < 4; i++) {
         var xx = 73 + (i mod 2) * 574;
@@ -632,7 +671,7 @@ function draw_menu_help() {
         ui_wrap(xx + 22, yy + 62, desc[i], 1.13, COL_TEXT, 490);
     }
     ui_button(73, 582, 352, 642, "VOLTAR AO MENU", menu_focus == 0, true);
-    ui_text(415, 604, "SHIFT: acelerar a simulação  ·  ESC: pausar e voltar ao menu", 1.06, COL_MUTED, fa_left);
+    ui_text(415, 604, "C: abrir caderno  ·  ESC: pausar  ·  SHIFT: acelerar", 1.06, COL_MUTED, fa_left);
 }
 
 function draw_menu_about() {
@@ -657,7 +696,7 @@ function draw_menu_confirm() {
     ui_wrap(332, 300,
         restart
         ? "Uma nova expedição cria seis desafios e zera a pontuação da rodada atual."
-        : "O jogo será fechado. O progresso desta rodada não é salvo em disco.",
+        : "O jogo será fechado. A expedição e o caderno ficam salvos neste computador.",
         1.35, COL_MUTED, 605);
     ui_button(332, 448, 625, 516,
               restart ? "SIM, RECOMEÇAR" : "SIM, SAIR", menu_focus == 0, false);
