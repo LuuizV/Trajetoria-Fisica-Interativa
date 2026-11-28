@@ -22,6 +22,7 @@ if (state == "menu") {
     else if (fraction >= 0.3) rank = "Bom começo! Revise as fórmulas e experimente.";
     ui_wrap(208, 417, rank, 1.35, COL_CYAN, 815);
     ui_text(208, 480, "Você pode iniciar uma nova expedição com outros valores.", 1.2, COL_MUTED, fa_left);
+    ui_text(208, 517, "Pressione C para revisar seu Caderno de Investigação.", 0.98, COL_CYAN, fa_left);
 
     ui_button(195, 549, 594, 615, "NOVA EXPEDIÇÃO", false, true);
     ui_button(690, 549, 1090, 615, "MENU PRINCIPAL", false, false);
@@ -242,6 +243,10 @@ if (state == "menu") {
         }
     }
 }
+
+// O caderno fica acima da simulação e de eventuais painéis de pausa.
+// A atualização física é interrompida no Step enquanto esta camada estiver aberta.
+if (notebook_open) notebook_draw();
 
 // Não deixar alinhamento/alpha/color contaminarem outros objetos.
 draw_set_halign(fa_left);
