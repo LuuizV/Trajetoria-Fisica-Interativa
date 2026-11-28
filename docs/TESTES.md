@@ -1,32 +1,42 @@
-# Testes de aceitação — Marco 0 v0.0.1
+# Testes de aceitação — v0.1.0, menu e simulador reaproveitado
 
-## Passos no GameMaker (Windows)
+## Preparação
 
-1. Usar a branch `main` no GitHub Desktop e executar `Fetch origin → Pull origin`.
-2. Abrir `projeto-software-educativo/projeto-software-educativo.yyp` no GameMaker.
-3. Conferir no Asset Browser a sala `rm_main` e o objeto `obj_app`.
-4. Abrir `rm_main` e conferir que existe **uma única instância** de `obj_app`.
-5. Pressionar **F5** e verificar se abre a tela **TRAJETORIA**.
-6. Clicar em **INICIAR** e verificar que mostra **ESTRUTURA PRONTA**.
-7. Clicar em **VOLTAR AO MENU** e verificar retorno à tela anterior.
-8. Pressionar **ENTER** para iniciar e **ESC** para voltar.
-9. Fechar o jogo e reabri-lo. Não deve haver erros nem travamentos.
+1. No GitHub Desktop, selecione `main` e execute **Fetch origin → Pull origin**.
+2. Abra `projeto-software-educativo/projeto-software-educativo.yyp` no GameMaker 2024.14.x.
+3. Pressione F5. Verifique se não surgem erros de carregamento, compilação ou runtime.
 
-**Esperado:** somente 2 telas estáticas. Não há exercício de Física nesta versão. Nada deve ser confundido com funcionalidade futura.
+## Menu / IHC
 
-## Validações automatizadas
+- [ ] O menu **TRAJETÓRIA** aparece com título, proposta do jogo e quatro opções.
+- [ ] Botões de mouse respondem em toda a área visual, inclusive na borda.
+- [ ] ↑ e ↓ percorrem as opções, Enter/Espaço ativa, a opção selecionada é destacada.
+- [ ] **Como jogar** descreve objetivo, ajustes, simulação, tentativas e pausas.
+- [ ] **Sobre o jogo** abre uma tela legível; Esc e Voltar retornam.
+- [ ] **Sair** exige confirmação e **Cancelar** funciona.
+- [ ] Pressionar Esc no menu não encerra o jogo sem confirmação.
+- [ ] Ao iniciar partida, retornar ao menu não apaga a rodada.
+- [ ] Com partida ativa, o menu oferece **Continuar** e **Nova partida**.
+- [ ] **Nova partida** exige confirmação, permite cancelar e só zera ao confirmar.
 
-- `python tools/check_gamemaker.py` confere metadados e referências.
-- GitHub Actions executa o mesmo script na branch e em PRs.
-- A verificação automatizada **não compila** o projeto GameMaker nem certifica a sua execução.
+## Mecânicas preservadas
 
-## Registro de falhas
+- [ ] Existem **6 fases**, com a sequência **oblíquo → horizontal → MRUV → oblíquo → horizontal → MRUV**.
+- [ ] A tela exibe enunciado, grandeza ajustável, unidades, alvo e progresso.
+- [ ] Ajustes por ↑↓ (passo grande), ←→ (passo pequeno), roda do mouse e clique/arraste na régua.
+- [ ] **TESTAR** e Enter executam a simulação.
+- [ ] Esc durante uma simulação pausa sem avançar o relógio físico.
+- [ ] A pausa permite **Retomar**, **Menu principal** e **Reiniciar**; Reiniciar exige confirmação.
+- [ ] Uma tentativa fora do alvo exibe a diferença e permite até 3 tentativas.
+- [ ] Uma tentativa bem-sucedida pontua e apresenta explicação.
+- [ ] Após 3 tentativas erradas, a explicação é exibida e a próxima fase é acessível.
+- [ ] O placar final exibe a pontuação e oferece jogar novamente ou voltar ao menu.
+- [ ] Nenhum botão, tecla ou fluxo gera erros de variáveis não inicializadas.
 
-Em caso de erro, registrar:
+## Testes automáticos
 
-- versão do GameMaker/IDE e runtime;
-- qual etapa do teste falhou;
-- erro completo e seu número de linha;
-- screenshot opcional.
+- `python tools/check_gamemaker.py`: integridade estrutural GameMaker.
+- `python tools/check_menu_simulator.py`: regras de interface/estado e amostragem matemática.
+- GitHub Actions executa os dois scripts após push/PR.
 
-Integração: fazer merge de toda atualização concluída após revisão e verificações automatizadas. Não integrar com falhas críticas já conhecidas. O teste F5 deve ocorrer depois do merge, com eventual correção imediata e registro explícito do resultado.
+**Importante:** sem runtime GameMaker instalado no ambiente de desenvolvimento, não é possível alegar compilação ou teste visual real. Reportar erro com linha completa e versão do GameMaker para correção.
