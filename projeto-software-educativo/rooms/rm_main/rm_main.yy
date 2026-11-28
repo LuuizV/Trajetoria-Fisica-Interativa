@@ -260,7 +260,8 @@
   "viewSettings": {
     "clearDisplayBuffer": true,
     "clearViewBackground": false,
-    "enableViews": false
+    "enableViews": false,
+    "inheritViewSettings": false
   },
   "volume": 1
 }
