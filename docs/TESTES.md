@@ -1,4 +1,4 @@
-# Testes de aceitação — v0.1.2, interface responsiva e alinhamento
+# Testes de aceitação — v0.1.3, HUD educativo e feedback
 
 ## Preparação
 
@@ -61,6 +61,20 @@
 - [ ] Ao minimizar e restaurar a janela, o GUI continua visível e não gera divisões por zero.
 
 Os testes automáticos verificam fórmulas de escalonamento, geometria da barra e regressões; **não** substituem a execução no GameMaker.
+
+## HUD educativo e resultados — v0.1.3
+
+- [ ] **Oblíquo:** a pergunta apresenta o alvo; as etiquetas mostram velocidade, gravidade e ausência de resistência do ar.
+- [ ] **Horizontal:** a pergunta solicita a velocidade; as etiquetas mostram altura, gravidade e ausência de resistência do ar.
+- [ ] **Frenagem:** a pergunta solicita desaceleração; as etiquetas mostram velocidade inicial, distância e hipótese de frenagem constante.
+- [ ] O cabeçalho mantém título, pontos, tentativas e seis marcadores discretos sem cortar a pergunta.
+- [ ] O alvo exibe **ALVO X m** e **Margem: ±2 m** separadamente.
+- [ ] Um erro mostra **distância alcançada / alvo / diferença** e uma dica que não entrega a resposta numérica.
+- [ ] Ao acertar ou esgotar as tentativas, o jogo apresenta a explicação matemática.
+- [ ] O botão de repetir ou avançar ocupa exatamente a área clicável em resoluções diferentes.
+- [ ] A barra inferior, canhão, alvo e terreno permanecem intactos.
+- [ ] Pausa, Retomar, Menu, Reiniciar e F11 continuam funcionando.
+- [ ] Não há sobreposição entre texto e botões em 960×540, 1280×720 e 1920×1080.
 
 ## Testes automáticos
 

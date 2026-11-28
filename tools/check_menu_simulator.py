@@ -73,7 +73,7 @@ def test_interface() -> None:
     assert "game_end()" not in STEP, "Esc não deve encerrar o jogo sem confirmação"
     assert "if (state == \"menu\")" in DRAW and "draw_menu();" in DRAW
     assert "ui_button(CTRL_ACTION_X1, CTRL_ACTION_Y1" in DRAW
-    assert "ui_button(852, 455, 1247, 515" in DRAW
+    assert "ui_button(RESULT_ACTION_X1, RESULT_ACTION_Y1" in DRAW
     assert "draw_set_font(fonte_corpo);" in DRAW, "Fonte principal ausente no Draw"
     assert "draw_set_font(-1);" in DRAW, "Estado de fonte não restaurado no final"
     assert "function carregar_fonte_ui(" in CREATE
@@ -107,7 +107,7 @@ def test_responsive_layout() -> None:
                          .read_text(encoding="utf-8"))
     assert options["option_windows_resize_window"] is True
     assert options["option_windows_allow_fullscreen_switching"] is True
-    assert options["option_windows_version"] == "0.1.2.0"
+    assert options["option_windows_version"] == "0.1.3.0"
 
     # O tamanho lógico é sempre 1280x720; a janela pode mudar sem distorcer.
     assert "display_set_gui_size(1280, 720)" not in CREATE
@@ -174,6 +174,54 @@ def test_responsive_layout() -> None:
             assert math.isclose(recovered_x, x, abs_tol=1e-6)
 
 
+
+def test_educational_hud() -> None:
+    # O cabeçalho da missão foi refeito com pergunta e três dados objetivos.
+    assert CREATE.count("L.objective = ") == 3
+    assert CREATE.count("L.data1 = ") == 3
+    assert CREATE.count("L.data2 = ") == 3
+    assert CREATE.count("L.data3 = ") == 3
+    assert CREATE.count("L.hint = ") == 3
+    assert "function draw_mission_header()" in CREATE
+    assert "function ui_chip(" in CREATE
+    assert "string_width(_label)" in CREATE, "Chips devem medir a largura do texto"
+    assert "draw_mission_header();" in DRAW
+    assert "lv.objective" in CREATE
+    assert "lv.data1" in CREATE and "lv.data2" in CREATE and "lv.data3" in CREATE
+    assert "lv.question" not in DRAW, "Enunciado longo não deve voltar ao topo"
+    assert "draw_mission_header()" not in STEP, "Desenho não deve ocorrer no Step"
+
+    # Feedback: distância alcançada, alvo e diferença são independentes.
+    for label in ("DISTÂNCIA ALCANÇADA", "DENTRO DA MARGEM", "FALTOU",
+                  "ULTRAPASSOU", "ENTENDA O RESULTADO", "PARA A PRÓXIMA TENTATIVA"):
+        assert label in DRAW, f"Feedback educacional ausente: {label}"
+    assert "lv.hint" in DRAW
+    assert "sim.explain" in DRAW
+    assert "fmt(sim.x_end, 1)" in DRAW
+    assert "fmt(abs(sim.miss), 1)" in DRAW
+    assert '"ALVO " + string(lv.dist)' in DRAW
+    assert '"Margem: ±" + string(lv.tol)' in DRAW
+
+    # O CTA é clicável onde está desenhado; geometria compartilhada.
+    assert "RESULT_ACTION_X1" in DRAW and "RESULT_ACTION_X1" in STEP
+    assert "RESULT_ACTION_Y2" in DRAW and "RESULT_ACTION_Y2" in STEP
+    rect = {}
+    for name in ("RESULT_ACTION_X1", "RESULT_ACTION_X2",
+                 "RESULT_ACTION_Y1", "RESULT_ACTION_Y2"):
+        match = re.search(r"^\s*" + name + r"\s*=\s*(\d+);", CREATE, flags=re.M)
+        assert match, f"Constante de resultado ausente: {name}"
+        rect[name] = int(match.group(1))
+    assert 148 < rect["RESULT_ACTION_X1"] < rect["RESULT_ACTION_X2"] < 1132
+    assert 445 < rect["RESULT_ACTION_Y1"] < rect["RESULT_ACTION_Y2"] < 532
+
+    # Os textos da fase não atravessam a barra de interação inferior (inicia em 629).
+    assert "ui_card(15, 13, 1265, 174" in CREATE
+    assert "ui_chip(next_x, 121, lv.data3)" in CREATE
+    assert "draw_roundrect(seg_x, 161, seg_x + 26, 165" in CREATE
+    assert "ui_card(148, 175, 1132, 532" in DRAW
+    assert "ui_wrap(192, 382, sim.explain" in DRAW
+
+
 def test_physics_regressions() -> None:
     g = 9.8
     # Gerador original de lançamento oblíquo: todas as combinações precisam
@@ -209,5 +257,6 @@ def test_physics_regressions() -> None:
 if __name__ == "__main__":
     test_interface()
     test_responsive_layout()
+    test_educational_hud()
     test_physics_regressions()
     print("OK: GML delimitado, menu, interações, seis fases e modelos físicos.")

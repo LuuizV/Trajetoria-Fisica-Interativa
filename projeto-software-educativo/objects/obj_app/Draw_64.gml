@@ -64,8 +64,10 @@ if (state == "menu") {
     draw_line_width(goal, GROUND_Y - 10, goal, GROUND_Y - 65, 3);
     draw_triangle(goal, GROUND_Y - 64, goal + 29, GROUND_Y - 54,
                   goal, GROUND_Y - 43, false);
-    ui_text(goal, GROUND_Y - 93, string(lv.dist) + " m (±" + string(lv.tol) + ")",
-            1.00, COL_TEXT, fa_center);
+    ui_text(goal, GROUND_Y - 114, "ALVO " + string(lv.dist) + " m",
+            1.04, COL_TEXT, fa_center);
+    ui_text(goal, GROUND_Y - 84, "Margem: ±" + string(lv.tol) + " m",
+            0.89, COL_MUTED, fa_center);
 
     if (lv.type == 0) {
         // Lançamento oblíquo: canhão e posição do projétil.
@@ -129,16 +131,8 @@ if (state == "menu") {
         }
     }
 
-    // HUD de missão: título, progresso e enunciado continuam legíveis.
-    draw_set_alpha(0.93);
-    ui_card(15, 13, 1265, 147, COL_SURFACE, true);
-    draw_set_alpha(1);
-    ui_text(33, 28, "DESAFIO " + string(level + 1) + " / " + string(TOTAL_LEVELS)
-            + "     ·     " + lv.title, 1.42, COL_ACCENT, fa_left);
-    ui_text(1244, 29, "PONTOS: "  + string(pontos)
-            + "      TENTATIVA: " + string(min(tries + (state == "aim" ? 1 : 0), MAX_TRIES))
-            + "/" + string(MAX_TRIES), 1.1, COL_TEXT, fa_right);
-    ui_wrap(34, 72, lv.question, 1.12, COL_TEXT, 1188);
+    // Informações separadas em título, objetivo e dados do experimento.
+    draw_mission_header();
 
     // Telemetria é um suporte à compreensão, sem bloquear a cena.
     if (state == "run" || state == "result") {
@@ -190,29 +184,45 @@ if (state == "menu") {
         ui_text(355, 663, "ENTER: CONTINUAR   ·   ESC: PAUSAR", 0.96, COL_MUTED, fa_left);
     }
 
-    // Resultado com explicação e CTA explícita.
+    // Resultado legível: comparação direta e orientação para a próxima ação.
     if (state == "result") {
-        draw_set_alpha(0.58);
+        draw_set_alpha(0.66);
         draw_set_colour(COL_BG);
-        draw_rectangle(0, 149, SW, 624, false);
+        draw_rectangle(0, 175, SW, 625, false);
         draw_set_alpha(1);
-        ui_card(166, 165, 1262, 532, COL_SURFACE, true);
-        var status = solved ? "OBJETIVO ATINGIDO" :
-                   (resolved ? "TENTATIVAS ENCERRADAS" : "AJUSTE E TENTE NOVAMENTE");
-        ui_text(202, 191, status, 2.05, solved ? COL_OK : COL_ACCENT, fa_left);
-        ui_wrap(204, 245, msg, 1.23, COL_TEXT, 1005);
+
+        ui_card(148, 175, 1132, 532, COL_SURFACE, true);
+        var status = solved ? "ALVO ATINGIDO" :
+                    (resolved ? "TENTATIVAS ENCERRADAS" : "AJUSTE E TENTE NOVAMENTE");
+        ui_text(190, 194, status, 1.82, solved ? COL_OK : COL_ACCENT, fa_left);
+
+        ui_text(192, 256, "DISTÂNCIA ALCANÇADA", 0.94, COL_MUTED, fa_left);
+        ui_text(192, 285, fmt(sim.x_end, 1) + " m", 1.70, COL_TEXT, fa_left);
+
+        ui_text(500, 256, "ALVO", 0.94, COL_MUTED, fa_left);
+        ui_text(500, 285, fmt(lv.dist, 0) + " m", 1.70, COL_TEXT, fa_left);
+
+        var diff_title = solved ? "DENTRO DA MARGEM" :
+                        (sim.miss < 0 ? "FALTOU" : "ULTRAPASSOU");
+        ui_text(787, 256, diff_title, 0.94, COL_MUTED, fa_left);
+        ui_text(787, 285, fmt(abs(sim.miss), 1) + " m", 1.70,
+                solved ? COL_OK : COL_ACCENT, fa_left);
+
+        draw_set_colour(COL_STROKE);
+        draw_line(191, 335, 1099, 335);
+
         if (resolved) {
-            ui_text(204, 305, "ENTENDA A RESOLUÇÃO", 1.15, COL_CYAN, fa_left);
-            ui_wrap(204, 346, sim.explain, 1.10, COL_TEXT, 962);
+            ui_text(192, 352, "ENTENDA O RESULTADO", 1.08, COL_CYAN, fa_left);
+            ui_wrap(192, 382, sim.explain, 1.02, COL_TEXT, 888);
         } else {
-            ui_wrap(204, 323,
-                "Revise os dados e ajuste seu valor. "
-                + "Tentativas restantes: " + string(MAX_TRIES - tries) + ".",
-                1.2, COL_MUTED, 936);
+            ui_text(192, 352, "PARA A PRÓXIMA TENTATIVA", 1.08, COL_CYAN, fa_left);
+            ui_wrap(192, 384, lv.hint, 1.08, COL_TEXT, 860);
         }
         var next_label = !resolved ? "TENTAR NOVAMENTE" :
-                         (level + 1 >= TOTAL_LEVELS ? "VER RESULTADO FINAL" : "PRÓXIMA FASE");
-        ui_button(852, 455, 1247, 515, next_label, false, true);
+                        (level + 1 >= TOTAL_LEVELS ? "VER RESULTADO FINAL" : "PRÓXIMA FASE");
+        ui_button(RESULT_ACTION_X1, RESULT_ACTION_Y1,
+                  RESULT_ACTION_X2, RESULT_ACTION_Y2,
+                  next_label, false, true);
     }
 
     // Pausa e confirmação protegem contra perda acidental da rodada.

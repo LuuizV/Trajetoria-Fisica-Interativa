@@ -51,6 +51,11 @@ CTRL_ACTION_X1 = 975;
 CTRL_ACTION_X2 = 1252;
 CTRL_ACTION_Y1 = 642;
 CTRL_ACTION_Y2 = 701;
+// A área clicável do resultado compartilha valores com o desenho.
+RESULT_ACTION_X1 = 755;
+RESULT_ACTION_X2 = 1097;
+RESULT_ACTION_Y1 = 454;
+RESULT_ACTION_Y2 = 512;
 
 atualizar_gui_responsiva();
 G = 9.8;
@@ -176,6 +181,13 @@ function make_level(_type) {
             L.question = "Um canhão dispara com velocidade de " + string(v0)
                 + " m/s. Qual ângulo permite atingir o alvo a " + string(L.dist)
                 + " m? Gravidade: 9,8 m/s². Despreze o ar.";
+            L.objective = "Qual ângulo faz o projétil atingir o alvo a "
+                + string(L.dist) + " m?";
+            L.data1 = "Velocidade: " + string(v0) + " m/s";
+            L.data2 = "Gravidade: 9,8 m/s²";
+            L.data3 = "Sem resistência do ar";
+            L.hint = "Observe a distância alcançada e ajuste o ângulo. "
+                + "Ângulos diferentes podem produzir o mesmo alcance.";
         } break;
         case 1: {
             var h = choose(20, 25, 30, 35, 40);
@@ -190,6 +202,13 @@ function make_level(_type) {
             L.question = "Uma bola cai de um penhasco de " + string(h)
                 + " m. Com que velocidade horizontal ela deve sair da borda para alcançar o alvo a "
                 + string(L.dist) + " m da base? Gravidade: 9,8 m/s².";
+            L.objective = "Qual velocidade horizontal leva a bola ao alvo a "
+                + string(L.dist) + " m da base?";
+            L.data1 = "Altura: " + string(h) + " m";
+            L.data2 = "Gravidade: 9,8 m/s²";
+            L.data3 = "Sem resistência do ar";
+            L.hint = "A altura determina o tempo de queda. "
+                + "A velocidade horizontal muda o ponto de chegada.";
         } break;
         case 2: {
             var v = choose(15, 20, 25);
@@ -205,6 +224,13 @@ function make_level(_type) {
             L.question = "Um veículo a " + string(v)
                 + " m/s deve parar na faixa a " + string(L.dist)
                 + " m. Qual desaceleração constante deve ser aplicada?";
+            L.objective = "Qual desaceleração faz o veículo parar a "
+                + string(L.dist) + " m?";
+            L.data1 = "Velocidade inicial: " + string(v) + " m/s";
+            L.data2 = "Distância: " + string(L.dist) + " m";
+            L.data3 = "Frenagem constante";
+            L.hint = "Uma desaceleração maior reduz a distância de parada. "
+                + "Compare a posição final do veículo com o alvo.";
         } break;
     }
     return L;
@@ -471,6 +497,46 @@ function ui_step_button(_x1, _y1, _x2, _y2, _label) {
     ui_text((_x1 + _x2) * 0.5, _y1 + 8, _label, 1.52, COL_TEXT, fa_center);
 }
 
+// Campo informativo de largura medida na fonte usada: evita rótulos colidirem.
+function ui_chip(_x, _y, _label) {
+    draw_set_font(fonte_corpo);
+    var chip_width = string_width(_label) * 0.86 + 27;
+    ui_card(_x, _y, _x + chip_width, _y + 29, COL_SURFACE_2, false);
+    ui_text(_x + 13, _y + 4, _label, 1.00, COL_MUTED, fa_left);
+    return _x + chip_width + 10;
+}
+
+// Cabeçalho compacto: missão > pergunta > grandezas físicas.
+// O painel não cresce conforme o texto gerado; os enunciados são curtos.
+function draw_mission_header() {
+    ui_card(15, 13, 1265, 174, COL_SURFACE, true);
+
+    ui_text(33, 26, "DESAFIO " + string(level + 1) + "/" + string(TOTAL_LEVELS),
+            1.08, COL_ACCENT, fa_left);
+    ui_text(246, 23, lv.title, 1.57, COL_TEXT, fa_left);
+    ui_text(1242, 28, "PONTOS: " + string(pontos) +
+            "     TENTATIVA: " + string(min(tries + (state == "aim" ? 1 : 0), MAX_TRIES))
+            + "/" + string(MAX_TRIES), 1.03, COL_MUTED, fa_right);
+
+    draw_set_colour(COL_STROKE);
+    draw_line(33, 66, 1247, 66);
+    ui_text(33, 78, lv.objective, 1.35, COL_TEXT, fa_left);
+
+    var next_x = 33;
+    next_x = ui_chip(next_x, 121, lv.data1);
+    next_x = ui_chip(next_x, 121, lv.data2);
+    ui_chip(next_x, 121, lv.data3);
+
+    // Progresso discreto: seis marcadores não competem com a pergunta.
+    for (var progress_index = 0; progress_index < TOTAL_LEVELS; progress_index++) {
+        draw_set_colour(progress_index < level ? COL_OK :
+                        (progress_index == level ? COL_ACCENT : COL_STROKE));
+        var seg_x = 33 + progress_index * 34;
+        draw_roundrect(seg_x, 161, seg_x + 26, 165, false);
+    }
+    ui_text(1242, 133, "ESC: PAUSAR", 0.88, COL_MUTED, fa_right);
+}
+
 function ui_button(_x1, _y1, _x2, _y2, _label, _selected, _primary) {
     var active = _selected || (input_mode == "mouse" && hit(_x1, _y1, _x2, _y2));
     var fill = _primary ? COL_ACCENT : (active ? COL_SURFACE_2 : COL_SURFACE);
@@ -505,7 +571,7 @@ function draw_menu_background() {
     ui_card(66, 31, 106, 69, COL_ACCENT, false);
     ui_text(86, 39, "T", 1.45, COL_BG, fa_center);
     ui_text(121, 39, "TRAJETÓRIA", 1.5, COL_TEXT, fa_left);
-    ui_text(1213, 42, "LABORATÓRIO INTERATIVO   /   v0.1.2", 0.92, COL_MUTED, fa_right);
+    ui_text(1213, 42, "LABORATÓRIO INTERATIVO   /   v0.1.3", 0.92, COL_MUTED, fa_right);
     ui_text(68, 682, "SETAS/TAB: NAVEGAR  ·  ENTER: CONFIRMAR  ·  ESC: VOLTAR  ·  F11: TELA CHEIA", 0.9, COL_MUTED, fa_left);
 }
 

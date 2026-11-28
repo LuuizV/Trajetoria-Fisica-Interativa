@@ -5,7 +5,7 @@
 **Plataforma inicial:** Windows / GameMaker 2024.14.x
 **Linguagem:** GML
 **Público-alvo:** estudantes do Ensino Médio
-**Situação:** base GameMaker e simulador reaproveitado; v0.1.2 corrige sobreposição de textos e introduz UI proporcional/redimensionável (F5 local pendente).
+**Situação:** v0.1.3 amplia a clareza pedagógica e refina o HUD e o painel de resultados, mantendo a base jogável e responsiva (validação visual F5 pendente).
 
 ## Objetivo central
 
@@ -194,3 +194,24 @@ Esta decisão **substitui apenas o escopo originalmente previsto para a v0.1.0**
 
 **Limitação:** a geometria e a matemática são validadas no CI. A conferência visual, o ajuste do mouse na GPU e a execução no GameMaker Windows dependem do teste F5 local.
 
+
+## Atualização v0.1.3 — Refinamento educativo e visual
+
+**Origem:** análise da captura da interface real após a v0.1.2. Decisão: preservar a estrutura, deixar a pergunta e os controles claros e reduzir a densidade visual, sem refazer o projeto.
+
+### Entregas
+
+1. Separar objetivo da missão e dados de entrada nas três modalidades atuais.
+2. Exibir cabeçalho compacto em três níveis: fase/placar, pergunta e etiquetas de valores físicos.
+3. Adicionar progresso discreto das seis fases com marcadores por etapa.
+4. Melhorar a sinalização do alvo, separando distância de margem de acerto.
+5. Reorganizar o feedback em três comparações: distância obtida, alvo e diferença.
+6. Oferecer uma dica didática contextual após erro; apresentar a resolução quando a fase for concluída.
+7. Centralizar visualmente a janela de resultado e sincronizar o clique com o mesmo layout.
+8. Preservar controles, responsividade proporcional, três fórmulas físicas, seis desafios e pontuação.
+9. Ampliar os testes estáticos para detectar regressão de enunciado longo, geometria e painel de resultados.
+10. Realizar merge na `main` após os testes automáticos e registrar a necessidade de validar F5 localmente.
+
+**Fora do escopo:** integrar o JSON de 40 questões, adicionar novas simulações, alterar os modelos físicos, imagens externas ou persistência.
+
+**Critério de aceitação visual:** na janela padrão e no mínimo 960×540, pergunta e dados ficam legíveis, cabeçalho não invade a simulação e o painel de resultados não cobre a ação de avançar. Testar manualmente cada uma das três modalidades e os três resultados (acerto, erro com nova tentativa e fim das tentativas).
