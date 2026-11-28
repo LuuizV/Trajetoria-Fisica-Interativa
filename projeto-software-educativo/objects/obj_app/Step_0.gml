@@ -152,15 +152,8 @@ switch (state) {
         if (mouse_wheel_down()) delta = -lv.fine;
         if (delta != 0) adjust_param(delta);
 
-        // Alternativa ao arraste: botões acessíveis de passo fino.
-        if (mouse_clicked && hit(CTRL_DEC_X1, CTRL_BTN_Y1, CTRL_DEC_X2, CTRL_BTN_Y2)) {
-            adjust_param(-lv.fine);
-        }
-        if (mouse_clicked && hit(CTRL_INC_X1, CTRL_BTN_Y1, CTRL_INC_X2, CTRL_BTN_Y2)) {
-            adjust_param(lv.fine);
-        }
-
-        // Controle direto por mouse, sem exigir atalhos de teclado.
+        // Ajuste pelo mouse: o cursor acompanha a posição escolhida na régua.
+        // Setas e roda do mouse continuam disponíveis para precisão.
         if (mouse_check_button(mb_left)
             && hit(CTRL_SLIDER_X1, CTRL_SLIDER_HIT_TOP,
                    CTRL_SLIDER_X2, CTRL_SLIDER_HIT_BOTTOM)) {
