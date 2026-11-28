@@ -1,0 +1,17 @@
+# Temporarios do GameMaker
+*.resource_order
+*.old
+*.yyz
+*.yymps
+Build/
+build/
+Cache/
+cache/
+# Temporarios do sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+# IDE/editor
+.vs/
+.idea/
+*.log
