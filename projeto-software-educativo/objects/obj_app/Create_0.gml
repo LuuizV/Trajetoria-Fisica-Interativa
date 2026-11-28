@@ -55,6 +55,10 @@ rep_t = 0;
 mouse_gui_x = -1;
 mouse_gui_y = -1;
 mouse_clicked = false;
+mouse_moved = false;
+last_mouse_x = -1;
+last_mouse_y = -1;
+input_mode = "keyboard";
 
 // Fundo determinístico durante uma sessão: evita cintilação aleatória por frame.
 stars = [];
@@ -363,7 +367,7 @@ function ui_card(_x1, _y1, _x2, _y2, _fill, _outline) {
 }
 
 function ui_button(_x1, _y1, _x2, _y2, _label, _selected, _primary) {
-    var active = _selected || hit(_x1, _y1, _x2, _y2);
+    var active = _selected || (input_mode == "mouse" && hit(_x1, _y1, _x2, _y2));
     var fill = _primary ? COL_ACCENT : (active ? COL_SURFACE_2 : COL_SURFACE);
     var foreground = _primary ? COL_BG : COL_TEXT;
     ui_card(_x1, _y1, _x2, _y2, fill, !_primary);
@@ -397,7 +401,7 @@ function draw_menu_background() {
     ui_text(86, 39, "T", 1.45, COL_BG, fa_center);
     ui_text(121, 39, "TRAJETÓRIA", 1.5, COL_TEXT, fa_left);
     ui_text(1213, 42, "LABORATÓRIO INTERATIVO   /   v0.1", 0.92, COL_MUTED, fa_right);
-    ui_text(68, 682, "MOUSE + TECLADO     ·     ↑↓ NAVEGAR     ·     ENTER CONFIRMAR     ·     ESC VOLTAR", 0.9, COL_MUTED, fa_left);
+    ui_text(68, 682, "MOUSE + TECLADO     ·     ↑↓ OU TAB NAVEGAR     ·     ENTER CONFIRMAR     ·     ESC VOLTAR", 0.9, COL_MUTED, fa_left);
 }
 
 function draw_menu_home() {
