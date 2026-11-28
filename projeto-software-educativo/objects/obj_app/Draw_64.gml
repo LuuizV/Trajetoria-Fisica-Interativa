@@ -1,5 +1,5 @@
 /// TRAJETORIA - Cena, HUD, menu e resultados no mesmo canvas GUI 1280x720
-draw_set_font(-1);
+draw_set_font(fonte_corpo);
 draw_set_halign(fa_left);
 draw_set_valign(fa_top);
 draw_set_alpha(1);
@@ -11,19 +11,19 @@ if (state == "menu") {
     draw_menu_background();
     ui_card(164, 148, 1117, 637, COL_SURFACE, true);
     ui_text(205, 191, "EXPEDIÇÃO CONCLUÍDA", 2.45, COL_ACCENT, fa_left);
-    ui_text(208, 271, "SUA PONTUAÇÃO", 1.12, COL_MUTED, fa_left);
+    ui_text(208, 271, "PONTUAÇÃO DA EXPEDIÇÃO", 1.12, COL_MUTED, fa_left);
     ui_text(206, 310, string(pontos) + " / " + string(TOTAL_LEVELS * 100),
             3.25, COL_TEXT, fa_left);
 
     var fraction = pontos / (TOTAL_LEVELS * 100);
-    var rank = "Continue praticando: cada tentativa ensina algo.";
+    var rank = "Cada tentativa ajuda a entender os movimentos. Continue praticando!";
     if (fraction >= 0.9) rank = "Excelente! Você demonstrou grande precisão.";
-    else if (fraction >= 0.6) rank = "Muito bem! Continue explorando os movimentos.";
+    else if (fraction >= 0.6) rank = "Muito bem! Continue investigando os movimentos.";
     else if (fraction >= 0.3) rank = "Bom começo! Revise as fórmulas e experimente.";
     ui_wrap(208, 417, rank, 1.35, COL_CYAN, 815);
-    ui_text(208, 480, "Você pode iniciar outra rodada com novos valores.", 1.2, COL_MUTED, fa_left);
+    ui_text(208, 480, "Você pode iniciar uma nova expedição com outros valores.", 1.2, COL_MUTED, fa_left);
 
-    ui_button(195, 549, 594, 615, "JOGAR NOVAMENTE", false, true);
+    ui_button(195, 549, 594, 615, "NOVA EXPEDIÇÃO", false, true);
     ui_button(690, 549, 1090, 615, "MENU PRINCIPAL", false, false);
 
 } else {
@@ -133,10 +133,10 @@ if (state == "menu") {
     draw_set_alpha(0.93);
     ui_card(15, 13, 1265, 147, COL_SURFACE, true);
     draw_set_alpha(1);
-    ui_text(33, 28, "FASE " + string(level + 1) + " / " + string(TOTAL_LEVELS)
+    ui_text(33, 28, "DESAFIO " + string(level + 1) + " / " + string(TOTAL_LEVELS)
             + "     ·     " + lv.title, 1.42, COL_ACCENT, fa_left);
-    ui_text(1244, 29, "PONTOS  " + string(pontos)
-            + "      TENTATIVA  " + string(min(tries + (state == "aim" ? 1 : 0), MAX_TRIES))
+    ui_text(1244, 29, "PONTOS: "  + string(pontos)
+            + "      TENTATIVA: " + string(min(tries + (state == "aim" ? 1 : 0), MAX_TRIES))
             + "/" + string(MAX_TRIES), 1.1, COL_TEXT, fa_right);
     ui_wrap(34, 72, lv.question, 1.12, COL_TEXT, 1188);
 
@@ -144,7 +144,7 @@ if (state == "menu") {
     if (state == "run" || state == "result") {
         var tele = state_at(sim.t);
         ui_card(1012, 160, 1258, 306, COL_SURFACE, true);
-        ui_text(1029, 177, "DADOS DA SIMULAÇÃO", 1.0, COL_CYAN, fa_left);
+        ui_text(1029, 177, "MOVIMENTO EM TEMPO REAL", 1.0, COL_CYAN, fa_left);
         ui_text(1030, 216, "t = " + fmt(sim.t, 2) + " s", 1.22, COL_TEXT, fa_left);
         ui_text(1030, 251, "x = " + fmt(tele.x, 1) + " m", 1.22, COL_TEXT, fa_left);
     }
@@ -184,7 +184,7 @@ if (state == "menu") {
         draw_set_alpha(1);
         ui_card(166, 165, 1262, 532, COL_SURFACE, true);
         var status = solved ? "OBJETIVO ATINGIDO" :
-                   (resolved ? "TENTATIVAS ENCERRADAS" : "TENTE NOVAMENTE");
+                   (resolved ? "TENTATIVAS ENCERRADAS" : "AJUSTE E TENTE NOVAMENTE");
         ui_text(202, 191, status, 2.05, solved ? COL_OK : COL_ACCENT, fa_left);
         ui_wrap(204, 245, msg, 1.23, COL_TEXT, 1005);
         if (resolved) {
@@ -212,14 +212,14 @@ if (state == "menu") {
             ui_card(340, 155, 940, 554, COL_SURFACE, true);
             ui_text(375, 214, "REINICIAR PARTIDA?", 1.95, COL_TEXT, fa_left);
             ui_wrap(375, 282,
-                "Você perderá os pontos e o progresso desta rodada.",
+                "A expedição atual será reiniciada, com nova pontuação e novos desafios.",
                 1.2, COL_MUTED, 530);
             ui_button(372, 456, 627, 516, "REINICIAR", pause_focus == 0, false);
             ui_button(650, 456, 900, 516, "CANCELAR", pause_focus == 1, true);
         } else {
             ui_card(340, 147, 941, 571, COL_SURFACE, true);
             ui_text(385, 188, "JOGO PAUSADO", 2.15, COL_TEXT, fa_left);
-            ui_text(386, 231, "A simulação e suas tentativas estão preservadas.",
+            ui_text(386, 231, "Sua rodada está pausada. Continue de onde parou.",
                     1.08, COL_MUTED, fa_left);
             ui_button(410, 258, 865, 320, "RETOMAR", pause_focus == 0, true);
             ui_button(410, 336, 865, 398, "MENU PRINCIPAL", pause_focus == 1, false);
@@ -234,3 +234,4 @@ draw_set_halign(fa_left);
 draw_set_valign(fa_top);
 draw_set_alpha(1);
 draw_set_colour(c_white);
+draw_set_font(-1);
