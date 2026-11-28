@@ -1,4 +1,4 @@
-# Testes de aceitação — v0.1.3, HUD educativo e feedback
+# Testes de aceitação — v0.1.4, régua simplificada
 
 ## Preparação
 
@@ -42,7 +42,7 @@
 - [ ] As mensagens de erro são compreensíveis e usam português correto.
 - [ ] A fonte é visualmente consistente no menu, no HUD e nas explicações.
 - [ ] O tamanho de fonte não provoca sobreposição ou corte de linhas.
-- [ ] Botões **-** e **+** ajustam o valor pelo passo fino, de acordo com a grandeza.
+- [ ] A régua, a roda e as setas ajustam pelo passo fino; os botões −/+ foram removidos.
 - [ ] Arraste do controle deslizante, setas, roda e botão TESTAR continuam funcionando.
 - [ ] Foco do teclado e destaque ao passar o mouse permanecem distinguíveis.
 
@@ -75,6 +75,17 @@ Os testes automáticos verificam fórmulas de escalonamento, geometria da barra 
 - [ ] A barra inferior, canhão, alvo e terreno permanecem intactos.
 - [ ] Pausa, Retomar, Menu, Reiniciar e F11 continuam funcionando.
 - [ ] Não há sobreposição entre texto e botões em 960×540, 1280×720 e 1920×1080.
+
+## Régua sem botões redundantes — v0.1.4
+
+- [ ] Não há botões **+ ou −** na barra inferior em nenhuma modalidade.
+- [ ] O **valor atual** aparece diretamente **abaixo do marcador móvel** da régua.
+- [ ] Ao alterar o ângulo/velocidade/desaceleração, o valor acompanha horizontalmente a bolinha.
+- [ ] As extremidades mínima e máxima permanecem identificadas acima da régua.
+- [ ] O valor não colide com os rótulos nem com o botão TESTAR nas extremidades.
+- [ ] Arraste, clique, roda do mouse e setas continuam ajustando a grandeza.
+- [ ] Após testar, o valor selecionado permanece legível sem alterar o resultado físico.
+- [ ] Redimensionar e alternar F11 não desloca o marcador da área clicável.
 
 ## Testes automáticos
 

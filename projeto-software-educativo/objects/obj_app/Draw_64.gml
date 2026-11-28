@@ -143,22 +143,20 @@ if (state == "menu") {
         ui_text(1030, 251, "x = " + fmt(tele.x, 1) + " m", 1.22, COL_TEXT, fa_left);
     }
 
-    // Barra inferior em três regiões estáveis: valor | régua adjacente | ação.
-    // Rótulos ficam em faixas distintas para não sobrepor a régua nem os botões.
+    // Painel inferior: rótulo | controle contínuo | ação.
+    // O número acompanha a bolinha, evitando duplicar a informação à esquerda.
     draw_set_alpha(0.97);
     ui_card(15, 629, 1265, 711, COL_SURFACE, true);
     draw_set_alpha(1);
 
-    ui_text(31, 641, lv.param_name, 1.00, COL_MUTED, fa_left);
-    ui_text(31, 667, fmt((state == "aim" ? param : sim.p), lv.dec)
-            + lv.unit, 1.63, COL_ACCENT, fa_left);
+    ui_text(31, 643, lv.param_name, 1.00, COL_MUTED, fa_left);
 
     if (state == "aim") {
-        ui_text(355, 634, "ARRASTE OU USE AS SETAS", 0.86, COL_MUTED, fa_left);
-        ui_step_button(CTRL_DEC_X1, CTRL_BTN_Y1,
-                       CTRL_DEC_X2, CTRL_BTN_Y2, "-");
-        ui_step_button(CTRL_INC_X1, CTRL_BTN_Y1,
-                       CTRL_INC_X2, CTRL_BTN_Y2, "+");
+        ui_text(31, 674, "Arraste ou use as setas", 0.86, COL_MUTED, fa_left);
+        ui_text(CTRL_SLIDER_X1, CTRL_SLIDER_LIMITS_Y,
+                fmt(lv.pmin, lv.dec) + lv.unit, 0.86, COL_MUTED, fa_left);
+        ui_text(CTRL_SLIDER_X2, CTRL_SLIDER_LIMITS_Y,
+                fmt(lv.pmax, lv.dec) + lv.unit, 0.86, COL_MUTED, fa_right);
 
         var ratio = clamp((param - lv.pmin) / (lv.pmax - lv.pmin), 0, 1);
         var marker_x = CTRL_SLIDER_X1 + (CTRL_SLIDER_X2 - CTRL_SLIDER_X1) * ratio;
@@ -170,17 +168,18 @@ if (state == "menu") {
                        marker_x, CTRL_SLIDER_Y + 6, false);
         draw_circle(marker_x, CTRL_SLIDER_Y, 10, false);
 
-        ui_text(CTRL_SLIDER_X1, 690, fmt(lv.pmin, lv.dec) + lv.unit,
-                0.86, COL_MUTED, fa_left);
-        ui_text(CTRL_SLIDER_X2, 690, fmt(lv.pmax, lv.dec) + lv.unit,
-                0.86, COL_MUTED, fa_right);
+        // Posição sempre ligada à bolinha: funciona para grau, m/s e m/s².
+        ui_text(marker_x, CTRL_SLIDER_VALUE_Y, fmt(param, lv.dec) + lv.unit,
+                1.02, COL_ACCENT, fa_center);
 
         ui_button(CTRL_ACTION_X1, CTRL_ACTION_Y1,
                   CTRL_ACTION_X2, CTRL_ACTION_Y2, "TESTAR", false, true);
     } else if (state == "run") {
+        ui_text(31, 674, fmt(sim.p, lv.dec) + lv.unit, 1.37, COL_ACCENT, fa_left);
         ui_text(355, 662, "SIMULAÇÃO EM ANDAMENTO", 1.10, COL_CYAN, fa_left);
         ui_text(941, 663, "SHIFT: ACELERAR", 0.96, COL_MUTED, fa_right);
     } else {
+        ui_text(31, 674, fmt(sim.p, lv.dec) + lv.unit, 1.37, COL_ACCENT, fa_left);
         ui_text(355, 663, "ENTER: CONTINUAR   ·   ESC: PAUSAR", 0.96, COL_MUTED, fa_left);
     }
 

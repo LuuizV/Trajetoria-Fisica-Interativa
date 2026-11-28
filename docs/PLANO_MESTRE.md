@@ -5,7 +5,7 @@
 **Plataforma inicial:** Windows / GameMaker 2024.14.x
 **Linguagem:** GML
 **Público-alvo:** estudantes do Ensino Médio
-**Situação:** v0.1.3 amplia a clareza pedagógica e refina o HUD e o painel de resultados, mantendo a base jogável e responsiva (validação visual F5 pendente).
+**Situação:** v0.1.4 simplifica a régua e registra as decisões do futuro Caderno Investigativo (F5 pendente).
 
 ## Objetivo central
 
@@ -215,3 +215,32 @@ Esta decisão **substitui apenas o escopo originalmente previsto para a v0.1.0**
 **Fora do escopo:** integrar o JSON de 40 questões, adicionar novas simulações, alterar os modelos físicos, imagens externas ou persistência.
 
 **Critério de aceitação visual:** na janela padrão e no mínimo 960×540, pergunta e dados ficam legíveis, cabeçalho não invade a simulação e o painel de resultados não cobre a ação de avançar. Testar manualmente cada uma das três modalidades e os três resultados (acerto, erro com nova tentativa e fim das tentativas).
+
+## Atualização v0.1.4 — Barra simplificada (solicitação de IHC)
+
+- Remover completamente botões `+` e `−` do desenho, do código de cliques e do helper.
+- Ampliar a régua utilizando o espaço liberado, sem mudar os modelos físicos.
+- Mostrar o **valor da grandeza selecionada abaixo da bolinha**, acompanhando a posição em tempo real.
+- Manter limites mínimos e máximos acima das extremidades, sem sobreposições.
+- Preservar ajustes por clique/arraste, roda e teclado.
+- Verificar sincronização entre área clicável, rótulo e marcador em resoluções distintas.
+- Criar testes que detectam retorno dos botões removidos e posição incorreta do valor.
+- Atualizar `main` por PR após CI, conforme orientação permanente.
+
+### Marco futuro v0.2.0 — Caderno Investigativo
+
+**Conceito:** uma mesa de investigação onde os dados da questão são manipuláveis,
+e não um simples formulário de anotações.
+
+1. Os valores relevantes de cada missão (com unidades e rótulos) devem ser clicáveis.
+2. Cada clique adiciona um cartão ao caderno com o mesmo dado, sem digitação manual.
+3. O estudante pode **arrastar e posicionar livremente** cada cartão no espaço do caderno.
+4. O caderno inclui área de anotações próprias e permite organizar hipóteses e cálculos.
+5. O estado dos cartões e anotações deve sobreviver a abrir/fechar o caderno, navegar ao menu e retomar a mesma fase.
+6. O estudante continua responsável pelos cálculos; o caderno não fornece respostas prontas.
+7. Acesso por botão Caderno, painel recolhível; quando a janela for pequena, vista ampliada mantendo retorno claro à simulação.
+8. Evoluções: duplicar, bloquear, apagar itens, fórmulas clicáveis, históricos e rabisco livre.
+
+**Escopo desta entrega:** somente o ajuste da barra v0.1.4. O caderno está especificado
+para a próxima implementação, ainda não construído. Evitar adicionar arquitetura
+de caderno incompleta antes da criação dos seus recursos e testes de interação.

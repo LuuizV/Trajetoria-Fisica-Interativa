@@ -36,17 +36,15 @@ function atualizar_gui_responsiva() {
 }
 
 // Um único mapa de geometria garante equivalência entre desenho e clique.
-CTRL_DEC_X1 = 282;
-CTRL_DEC_X2 = 329;
-CTRL_INC_X1 = 850;
-CTRL_INC_X2 = 897;
-CTRL_BTN_Y1 = 644;
-CTRL_BTN_Y2 = 697;
-CTRL_SLIDER_X1 = 355;
-CTRL_SLIDER_X2 = 823;
-CTRL_SLIDER_Y = 670;
+// A barra começa imediatamente após o nome da grandeza e ocupa a área
+// liberada pelos botões +/- removidos. Desenho e mouse usam estes valores.
+CTRL_SLIDER_X1 = 320;
+CTRL_SLIDER_X2 = 917;
+CTRL_SLIDER_Y = 665;
 CTRL_SLIDER_HIT_TOP = 649;
-CTRL_SLIDER_HIT_BOTTOM = 690;
+CTRL_SLIDER_HIT_BOTTOM = 701;
+CTRL_SLIDER_VALUE_Y = 687;
+CTRL_SLIDER_LIMITS_Y = 635;
 CTRL_ACTION_X1 = 975;
 CTRL_ACTION_X2 = 1252;
 CTRL_ACTION_Y1 = 642;
@@ -486,17 +484,6 @@ function ui_card(_x1, _y1, _x2, _y2, _fill, _outline) {
     }
 }
 
-// Botões compactos de precisão: área de clique ampliada e feedback de hover.
-function ui_step_button(_x1, _y1, _x2, _y2, _label) {
-    var em_foco = input_mode == "mouse" && hit(_x1, _y1, _x2, _y2);
-    ui_card(_x1, _y1, _x2, _y2, em_foco ? COL_SURFACE_2 : COL_SURFACE, true);
-    if (em_foco) {
-        draw_set_colour(COL_CYAN);
-        draw_roundrect(_x1 + 2, _y1 + 2, _x2 - 2, _y2 - 2, true);
-    }
-    ui_text((_x1 + _x2) * 0.5, _y1 + 8, _label, 1.52, COL_TEXT, fa_center);
-}
-
 // Campo informativo de largura medida na fonte usada: evita rótulos colidirem.
 function ui_chip(_x, _y, _label) {
     draw_set_font(fonte_corpo);
@@ -571,7 +558,7 @@ function draw_menu_background() {
     ui_card(66, 31, 106, 69, COL_ACCENT, false);
     ui_text(86, 39, "T", 1.45, COL_BG, fa_center);
     ui_text(121, 39, "TRAJETÓRIA", 1.5, COL_TEXT, fa_left);
-    ui_text(1213, 42, "LABORATÓRIO INTERATIVO   /   v0.1.3", 0.92, COL_MUTED, fa_right);
+    ui_text(1213, 42, "LABORATÓRIO INTERATIVO   /   v0.1.4", 0.92, COL_MUTED, fa_right);
     ui_text(68, 682, "SETAS/TAB: NAVEGAR  ·  ENTER: CONFIRMAR  ·  ESC: VOLTAR  ·  F11: TELA CHEIA", 0.9, COL_MUTED, fa_left);
 }
 
