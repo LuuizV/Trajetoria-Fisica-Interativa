@@ -72,6 +72,8 @@ def test_interface() -> None:
         assert pattern in STEP, f"Navegação/tempo ausente: {pattern}"
     assert "game_end()" not in STEP, "Esc não deve encerrar o jogo sem confirmação"
     assert "if (state == \"menu\")" in DRAW and "draw_menu();" in DRAW
+    assert '"MOVIMENTO EM TEMPO REAL"' not in DRAW, "Painel de telemetria nao deve ser exibido"
+    assert "var tele = state_at(sim.t);" not in DRAW, "Bloco de telemetria antigo retornou"
     assert "ui_button(CTRL_ACTION_X1, CTRL_ACTION_Y1" in DRAW
     assert "ui_button(RESULT_ACTION_X1, RESULT_ACTION_Y1" in DRAW
     assert "draw_set_font(fonte_corpo);" in DRAW, "Fonte principal ausente no Draw"
