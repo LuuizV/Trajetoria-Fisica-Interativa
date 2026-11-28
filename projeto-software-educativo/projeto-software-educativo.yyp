@@ -74,6 +74,36 @@
         "name": "obj_dica",
         "path": "objects/obj_dica/obj_dica.yy"
       }
+    },
+    {
+      "id": {
+        "name": "spr_carro",
+        "path": "sprites/spr_carro/spr_carro.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "spr_cano",
+        "path": "sprites/spr_cano/spr_cano.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "spr_roda",
+        "path": "sprites/spr_roda/spr_roda.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "obj_carro",
+        "path": "objects/obj_carro/obj_carro.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "obj_canhao",
+        "path": "objects/obj_canhao/obj_canhao.yy"
+      }
     }
   ],
   "resourceType": "GMProject",
