@@ -93,13 +93,22 @@ if (state == "menu") {
         // Lançamento oblíquo: canhão e posição do projétil.
         var cx = to_x(0);
         var cy = GROUND_Y - BALL_R;
-        draw_set_colour(make_colour_rgb(138, 153, 179));
-        draw_line_width(cx, cy, cx + lengthdir_x(47, param),
-                        cy + lengthdir_y(47, param), 13);
-        draw_set_colour(COL_SURFACE);
-        draw_circle(cx, cy, 19, false);
-        draw_set_colour(COL_MUTED);
-        draw_circle(cx, cy, 9, false);
+        if (instance_exists(obj_canhao)) {
+            var canhao_visual = instance_find(obj_canhao, 0);
+            var cy_visual = cy + (canhao_visual.y - 542);
+            // Sprites nativos: o cano gira com o ângulo escolhido.
+            draw_sprite_ext(spr_cano, 0, cx, cy_visual, 1, 1,
+                            param, c_white, 1);
+            draw_sprite_ext(canhao_visual.sprite_index, 0, cx, cy_visual,
+                            canhao_visual.image_xscale, canhao_visual.image_yscale,
+                            canhao_visual.image_angle, c_white, 1);
+        } else {
+            draw_set_colour(COL_STROKE);
+            draw_line_width(cx, cy, cx + lengthdir_x(47, param),
+                            cy + lengthdir_y(47, param), 13);
+            draw_set_colour(COL_SURFACE);
+            draw_circle(cx, cy, 19, false);
+        }
 
     } else if (lv.type == 1) {
         // Lançamento horizontal: plataforma com altura H.
@@ -116,15 +125,17 @@ if (state == "menu") {
         // Frenagem MRUV: carro representado diretamente pela solução analítica.
         var cs = state_at(sim.t);
         var front = to_x(cs.x);
-        var w = 4 * lv.ppm;
-        draw_set_colour(make_colour_rgb(243, 104, 104));
-        draw_roundrect(front - w, GROUND_Y - 30, front, GROUND_Y - 10, false);
-        draw_set_colour(make_colour_rgb(147, 214, 236));
-        draw_rectangle(front - w * 0.7, GROUND_Y - 42,
-                       front - w * 0.2, GROUND_Y - 30, false);
-        draw_set_colour(COL_BG);
-        draw_circle(front - w * 0.8, GROUND_Y - 8, 8, false);
-        draw_circle(front - w * 0.2, GROUND_Y - 8, 8, false);
+        if (instance_exists(obj_carro)) {
+            var carro_visual = instance_find(obj_carro, 0);
+            draw_sprite_ext(carro_visual.sprite_index, 0,
+                front + (carro_visual.x - 100),
+                GROUND_Y + (carro_visual.y - 550),
+                carro_visual.image_xscale, carro_visual.image_yscale,
+                carro_visual.image_angle, c_white, 1);
+        } else {
+            draw_set_colour(COL_BAD);
+            draw_roundrect(front - 48, GROUND_Y - 33, front, GROUND_Y, false);
+        }
         ui_text(to_x(0), GROUND_Y - 74,
                 "v0 = " + string(lv.v0) + " m/s", 0.97, COL_TEXT, fa_center);
     } else {
