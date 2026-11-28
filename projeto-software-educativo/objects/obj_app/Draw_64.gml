@@ -193,7 +193,7 @@ if (state == "menu") {
 
         ui_card(148, 175, 1132, 532, COL_SURFACE, true);
         var status = solved ? "ALVO ATINGIDO" :
-                    (resolved ? "TENTATIVAS ENCERRADAS" : "QUASE LÁ! AJUSTE O VALOR");
+                    (resolved ? "TENTATIVAS ENCERRADAS" : "AJUSTE E TENTE NOVAMENTE");
         ui_text(190, 194, status, 1.82, solved ? COL_OK : COL_ACCENT, fa_left);
 
         ui_text(192, 256, "DISTÂNCIA ALCANÇADA", 0.94, COL_MUTED, fa_left);
@@ -217,8 +217,6 @@ if (state == "menu") {
         } else {
             ui_text(192, 352, "PARA A PRÓXIMA TENTATIVA", 1.08, COL_CYAN, fa_left);
             ui_wrap(192, 384, lv.hint, 1.08, COL_TEXT, 860);
-            ui_text(192, 432, "Restantes: " + string(MAX_TRIES - tries),
-                    0.95, COL_MUTED, fa_left);
         }
         var next_label = !resolved ? "TENTAR NOVAMENTE" :
                         (level + 1 >= TOTAL_LEVELS ? "VER RESULTADO FINAL" : "PRÓXIMA FASE");
