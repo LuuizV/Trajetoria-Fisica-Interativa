@@ -158,6 +158,12 @@ if (state == "menu") {
             + lv.unit, 1.63, COL_ACCENT, fa_left);
 
     if (state == "aim") {
+        ui_text(309, 658, "SETAS/RODA:", 0.9, COL_MUTED, fa_left);
+        ui_text(309, 679, "AJUSTAR", 0.9, COL_MUTED, fa_left);
+        ui_step_button(444, 650, 500, 696, "-");
+        ui_step_button(886, 650, 942, 696, "+");
+        ui_text(520, 634, "AJUSTE FINO", 0.89, COL_MUTED, fa_left);
+        ui_text(860, 634, "ARRASTE PARA AJUSTAR", 0.89, COL_MUTED, fa_right);
         var ratio = clamp((param - lv.pmin) / (lv.pmax - lv.pmin), 0, 1);
         draw_set_colour(COL_STROKE);
         draw_roundrect(520, 664, 860, 676, false);
