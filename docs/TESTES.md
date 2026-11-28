@@ -110,3 +110,12 @@ Os testes automáticos verificam fórmulas de escalonamento, geometria da barra 
 - GitHub Actions executa os dois scripts após push/PR.
 
 **Importante:** sem runtime GameMaker instalado no ambiente de desenvolvimento, não é possível alegar compilação ou teste visual real. Reportar erro com linha completa e versão do GameMaker para correção.
+
+## Correção de carregamento dos sprites — GameMaker 2024.14
+
+- [ ] O projeto `.yyp` abre sem erros de JSON nos sprites `spr_alvo`, `spr_cano`, `spr_carro`, `spr_dica`, `spr_roda` e `spr_solo`.
+- [ ] Cada recurso de sprite possui `sequence.resourceVersion = "2.0"`, conforme a estrutura nativa do GameMaker.
+- [ ] Conferir visualmente os sprites no Asset Browser e executar F5 após atualizar a main.
+- [ ] A alteração dos metadados não muda a aparência dos sprites, a Física, os controles ou as fases.
+
+O teste `tools/check_gamemaker.py` agora inspeciona recursos aninhados que tenham `resourceType`, impedindo omissões de `resourceVersion` como a que bloqueou o carregamento. Ele não substitui a importação real na IDE.
