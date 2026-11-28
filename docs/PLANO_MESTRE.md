@@ -238,3 +238,22 @@ O código do caderno, suas dependências, os arquivos de documentação exclusiv
 **Não reintroduzir o caderno ou recursos relacionados sem um novo pedido explícito.** O registro Git anterior permanece disponível para auditoria ou recuperação, se desejada.
 
 O projeto não apaga automaticamente arquivos locais de salvamento criados pela versão descontinuada, para evitar exclusão inesperada de dados do usuário.
+
+## Atualização v0.1.5 — Início da migração para recursos visuais nativos
+
+**Requisito:** o usuário quer alterar elementos do jogo diretamente pelos editores visuais do GameMaker, em vez de depender de mudanças em scripts GML.
+
+Entregas:
+- Recursos de sprite e objetos nativos para solo, bandeira, carro, canhão/cano e botão de dica.
+- Instâncias na sala `rm_main`, permitindo reposicionamento e escala visual no Room Editor.
+- Posição vertical física do solo derivada da instância `obj_solo` e origem horizontal do lançamento derivada de `obj_canhao`.
+- Solo mais alto, com faixa de grama e faixa de terra editáveis no Sprite Editor.
+- Remoção somente do texto visual de margem acima do alvo; tolerância de 2 metros preservada.
+- Dicas contextuais antes e depois de erro, com botão editável por sprite e posição da instância.
+- Preservação de resolução proporcional, seis fases, três motores físicos, animações e pontuação.
+
+**Limite importante:** esta entrega migra os elementos visuais do cenário. Não declarar que a interface inteira é arrastável no Room Editor: cabeçalhos, menus, textos dinâmicos, régua e resultados ainda dependem de `Draw GUI`.
+
+**Próxima etapa antes de afirmar edição visual integral:** reconstruir painéis e controles com objetos/componentes ou UI Layers editáveis no GameMaker, mantendo a lógica de entrada e escala. Confirmar o suporte exato da IDE 2024.14 usada pelo usuário, testar visualmente cada cena e evitar arquivos `.yy` inválidos.
+
+Guia: `docs/EDICAO_VISUAL_GAMEMAKER.md`. A compilação e a execução com F5 no GameMaker Windows permanecem pendentes até verificação local.
