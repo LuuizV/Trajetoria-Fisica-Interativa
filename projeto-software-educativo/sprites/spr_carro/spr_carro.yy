@@ -132,7 +132,8 @@
     "visibleRange": null,
     "volume": 1,
     "xorigin": 53,
-    "yorigin": 47
+    "yorigin": 47,
+    "resourceVersion": "2.0"
   },
   "swatchColours": null,
   "swfPrecision": 2.525,
