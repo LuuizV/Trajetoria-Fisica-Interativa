@@ -40,7 +40,7 @@
   ],
   "name": "spr_cano",
   "nineSlice": null,
-  "origin": 0,
+  "origin": 9,
   "parent": {
     "name": "projeto-software-educativo",
     "path": "projeto-software-educativo.yyp"
