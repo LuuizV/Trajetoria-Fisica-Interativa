@@ -21,6 +21,14 @@
     {
       "name": "inst_D1CAD1CA",
       "path": "rooms/rm_main/rm_main.yy"
+    },
+    {
+      "name": "inst_C4R00001",
+      "path": "rooms/rm_main/rm_main.yy"
+    },
+    {
+      "name": "inst_C4N00001",
+      "path": "rooms/rm_main/rm_main.yy"
     }
   ],
   "isDnd": false,
@@ -146,6 +154,60 @@
           "scaleY": 1,
           "x": 1096,
           "y": 191
+        },
+        {
+          "$GMRInstance": "v4",
+          "%Name": "inst_C4R00001",
+          "colour": 4294967295,
+          "frozen": false,
+          "hasCreationCode": false,
+          "ignore": false,
+          "imageIndex": 0,
+          "imageSpeed": 1,
+          "inheritCode": false,
+          "inheritedItemId": null,
+          "inheritItemSettings": false,
+          "isDnd": false,
+          "name": "inst_C4R00001",
+          "objectId": {
+            "name": "obj_carro",
+            "path": "objects/obj_carro/obj_carro.yy"
+          },
+          "properties": [],
+          "resourceType": "GMRInstance",
+          "resourceVersion": "2.0",
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "x": 100,
+          "y": 550
+        },
+        {
+          "$GMRInstance": "v4",
+          "%Name": "inst_C4N00001",
+          "colour": 4294967295,
+          "frozen": false,
+          "hasCreationCode": false,
+          "ignore": false,
+          "imageIndex": 0,
+          "imageSpeed": 1,
+          "inheritCode": false,
+          "inheritedItemId": null,
+          "inheritItemSettings": false,
+          "isDnd": false,
+          "name": "inst_C4N00001",
+          "objectId": {
+            "name": "obj_canhao",
+            "path": "objects/obj_canhao/obj_canhao.yy"
+          },
+          "properties": [],
+          "resourceType": "GMRInstance",
+          "resourceVersion": "2.0",
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "x": 100,
+          "y": 542
         }
       ],
       "layers": [],
