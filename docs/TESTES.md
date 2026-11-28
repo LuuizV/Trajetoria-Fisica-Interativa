@@ -1,4 +1,4 @@
-# Testes de aceitação — v0.1.1, fontes e IHC
+# Testes de aceitação — v0.1.2, interface responsiva e alinhamento
 
 ## Preparação
 
@@ -45,6 +45,22 @@
 - [ ] Botões **-** e **+** ajustam o valor pelo passo fino, de acordo com a grandeza.
 - [ ] Arraste do controle deslizante, setas, roda e botão TESTAR continuam funcionando.
 - [ ] Foco do teclado e destaque ao passar o mouse permanecem distinguíveis.
+
+## Correção de layout e redimensionamento — v0.1.2
+
+- [ ] A barra de controle apresenta **valor da grandeza → botão − → régua → botão + → TESTAR**, sem sobreposição.
+- [ ] Os rótulos antigos «SETAS/RODA», «AJUSTE FINO» e «ARRASTE PARA AJUSTAR» não aparecem mais sobrepostos.
+- [ ] O arraste da régua, os botões − e + e a tecla Enter funcionam normalmente na resolução inicial.
+- [ ] Redimensionar para **960×540**, **1280×720**, **1366×768**, **1600×900**, **1920×1080** e **1920×1200**; confirmar que a interface fica inteiramente visível.
+- [ ] Em proporção 4:3 ou 16:10, a simulação permanece sem deformações (margens proporcionais).
+- [ ] Após redimensionar, o clique na régua e nos botões continua coincidindo com a posição visual.
+- [ ] **F11** alterna tela cheia/janela sem perder a missão e sem desalinhar o mouse.
+- [ ] As telas **Menu, Como jogar, Sobre, Pausa, Resultado e Final** mantêm texto legível sem cortes nas resoluções testadas.
+- [ ] O alvo, a régua de distância no solo e o HUD não ficam ocultos ao usar tela cheia.
+- [ ] Durante uma simulação, redimensionar a janela não altera tempo físico, pontuação nem tentativas.
+- [ ] Ao minimizar e restaurar a janela, o GUI continua visível e não gera divisões por zero.
+
+Os testes automáticos verificam fórmulas de escalonamento, geometria da barra e regressões; **não** substituem a execução no GameMaker.
 
 ## Testes automáticos
 
