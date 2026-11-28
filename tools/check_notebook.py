@@ -121,11 +121,11 @@ def test_save_restore():
         "buffer_delete(buff)", "json_parse(raw)",
         "levels = data.levels", "notebook_pages = validated_pages",
         "session_active = true", 'state = "menu"',
-        "notebook_autosave_tick >= 180",
-    ), "salvar/restaurar")
+            ), "salvar/restaurar")
     assert "file_text_open_write" not in CREATE, "Arquivos ANSI podem corromper acentos"
     assert "file_text_open_read" not in CREATE
     assert "notebook_save();" in STEP, "autosave ausente"
+    assert "notebook_autosave_tick >= 180" in STEP
     assert "notebook_save();" in CREATE[CREATE.index("function go_to_menu()"):CREATE.index("function resume_game()")]
     assert "notebook_save();" in CREATE[CREATE.index('else if (menu_confirm == "exit")'):]
 
