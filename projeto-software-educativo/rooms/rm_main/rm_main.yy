@@ -23,11 +23,11 @@
       "path": "rooms/rm_main/rm_main.yy"
     },
     {
-      "name": "inst_C4R00001",
+      "name": "inst_C4A00001",
       "path": "rooms/rm_main/rm_main.yy"
     },
     {
-      "name": "inst_C4N00001",
+      "name": "inst_C4B00001",
       "path": "rooms/rm_main/rm_main.yy"
     }
   ],
@@ -157,7 +157,7 @@
         },
         {
           "$GMRInstance": "v4",
-          "%Name": "inst_C4R00001",
+          "%Name": "inst_C4A00001",
           "colour": 4294967295,
           "frozen": false,
           "hasCreationCode": false,
@@ -168,7 +168,7 @@
           "inheritedItemId": null,
           "inheritItemSettings": false,
           "isDnd": false,
-          "name": "inst_C4R00001",
+          "name": "inst_C4A00001",
           "objectId": {
             "name": "obj_carro",
             "path": "objects/obj_carro/obj_carro.yy"
@@ -184,7 +184,7 @@
         },
         {
           "$GMRInstance": "v4",
-          "%Name": "inst_C4N00001",
+          "%Name": "inst_C4B00001",
           "colour": 4294967295,
           "frozen": false,
           "hasCreationCode": false,
@@ -195,7 +195,7 @@
           "inheritedItemId": null,
           "inheritItemSettings": false,
           "isDnd": false,
-          "name": "inst_C4N00001",
+          "name": "inst_C4B00001",
           "objectId": {
             "name": "obj_canhao",
             "path": "objects/obj_canhao/obj_canhao.yy"
