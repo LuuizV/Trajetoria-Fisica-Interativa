@@ -2,7 +2,7 @@
 
 ## Passos no GameMaker (Windows)
 
-1. Abrir a branch `feature/v0.0.1-base-gamemaker` no GitHub Desktop e executar `Fetch origin → Pull origin`.
+1. Usar a branch `main` no GitHub Desktop e executar `Fetch origin → Pull origin`.
 2. Abrir `projeto-software-educativo/projeto-software-educativo.yyp` no GameMaker.
 3. Conferir no Asset Browser a sala `rm_main` e o objeto `obj_app`.
 4. Abrir `rm_main` e conferir que existe **uma única instância** de `obj_app`.
@@ -29,4 +29,4 @@ Em caso de erro, registrar:
 - erro completo e seu número de linha;
 - screenshot opcional.
 
-Não fazer merge para `main` com qualquer falha crítica no checklist acima.
+Integração: fazer merge de toda atualização concluída após revisão e verificações automatizadas. Não integrar com falhas críticas já conhecidas. O teste F5 deve ocorrer depois do merge, com eventual correção imediata e registro explícito do resultado.
