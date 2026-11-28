@@ -211,7 +211,8 @@ def test_educational_hud() -> None:
     assert "fmt(sim.x_end, 1)" in DRAW
     assert "fmt(abs(sim.miss), 1)" in DRAW
     assert '"ALVO " + string(lv.dist)' in DRAW
-    assert '"Margem: ±" + string(lv.tol)' in DRAW
+    assert '"Margem: ±" + string(lv.tol)' not in DRAW, "Texto da margem deve sair"
+    assert "abs(sim.miss) <= lv.tol" in CREATE, "Tolerancia de 2 m deve continuar"
 
     # O CTA é clicável onde está desenhado; geometria compartilhada.
     assert "RESULT_ACTION_X1" in DRAW and "RESULT_ACTION_X1" in STEP
@@ -230,6 +231,16 @@ def test_educational_hud() -> None:
     assert "ui_chip(next_x, 121, lv.data3)" in CREATE
     assert "draw_roundrect(seg_x, 161, seg_x + 26, 165" in CREATE
     assert "ui_card(148, 175, 1132, 532" in DRAW
+    assert "draw_sprite_ext(solo_visual.sprite_index" in DRAW
+    assert "draw_sprite_ext(bandeira_visual.sprite_index" in DRAW
+    assert "draw_sprite_ext(hint_visual.sprite_index" in DRAW
+    assert "instance_exists(obj_solo)" in STEP
+    assert "GROUND_Y = solo_inst.y;" in STEP
+    assert "instance_exists(obj_dica)" in STEP
+    assert "function dica_contextual()" in CREATE
+    assert "hint_open = true;" in CREATE
+    assert "dica_contextual()" in DRAW
+    assert "GROUND_Y = 550;" in CREATE
     assert "ui_wrap(192, 382, sim.explain" in DRAW
 
 
