@@ -18,7 +18,8 @@ def check():
     resources = project["resources"]
     assert {r["id"]["name"] for r in resources} == {
         "rm_main", "obj_app", "obj_solo", "obj_bandeira", "obj_dica",
-        "spr_solo", "spr_alvo", "spr_dica",
+        "obj_carro", "obj_canhao",
+        "spr_solo", "spr_alvo", "spr_dica", "spr_carro", "spr_cano", "spr_roda",
     }
     for item in resources:
         path = ROOT / item["id"]["path"]
@@ -40,9 +41,11 @@ def check():
         assert field in room["viewSettings"], f"Campo obrigatorio ausente em viewSettings: {field}"
         assert type(room["viewSettings"][field]) is expected_type, f"Tipo invalido em viewSettings: {field}"
     instances = [i for layer in room["layers"] for i in layer.get("instances", [])]
-    assert len(instances) == 4, "Sala deve conter controlador, solo, bandeira e dica"
+    assert len(instances) == 6, "Sala deve conter controlador e cinco objetos visuais"
     instance_by_object = {i["objectId"]["name"]: i for i in instances}
-    assert set(instance_by_object) == {"obj_app", "obj_solo", "obj_bandeira", "obj_dica"}
+    assert set(instance_by_object) == {
+        "obj_app", "obj_solo", "obj_bandeira", "obj_dica", "obj_carro", "obj_canhao",
+    }
     for obj_name, inst in instance_by_object.items():
         assert inst["$GMRInstance"] == "v4", f"Versao de instancia invalida: {obj_name}"
         assert type(inst["frozen"]) is bool, f"Campo frozen ausente: {obj_name}"
@@ -54,7 +57,7 @@ def check():
     assert len(room["instanceCreationOrder"]) == len(instances)
 
     # Sprites editáveis possuem quadro de imagem e camada originais válidos.
-    for sprite_name in ("spr_solo", "spr_alvo", "spr_dica"):
+    for sprite_name in ("spr_solo", "spr_alvo", "spr_dica", "spr_carro", "spr_cano", "spr_roda"):
         sprite = load(ROOT / f"sprites/{sprite_name}/{sprite_name}.yy")
         assert sprite["resourceType"] == "GMSprite"
         assert len(sprite["frames"]) == 1 and len(sprite["layers"]) == 1
@@ -63,7 +66,9 @@ def check():
         assert (ROOT / f"sprites/{sprite_name}/{frame}.png").is_file()
         assert (ROOT / f"sprites/{sprite_name}/layers/{frame}/{layer}.png").is_file()
     for obj_name, spr_name in (
-        ("obj_solo", "spr_solo"), ("obj_bandeira", "spr_alvo"), ("obj_dica", "spr_dica"),
+        ("obj_solo", "spr_solo"), ("obj_bandeira", "spr_alvo"),
+        ("obj_dica", "spr_dica"), ("obj_carro", "spr_carro"),
+        ("obj_canhao", "spr_roda"),
     ):
         item = load(ROOT / f"objects/{obj_name}/{obj_name}.yy")
         assert item["spriteId"]["name"] == spr_name
