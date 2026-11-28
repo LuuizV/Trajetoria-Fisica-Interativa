@@ -69,7 +69,7 @@ def check():
         assert layer_path.is_file(), f"Sprite sem camada editavel: {sprite_name}"
         import struct
         png = image_path.read_bytes()
-        assert png.startswith(b"\\x89PNG\\r\\n\\x1a\\n"), "Imagem PNG invalida"
+        assert png.startswith(b"\x89PNG\r\n\x1a\n"), "Imagem PNG invalida"
         width, height = struct.unpack(">II", png[16:24])
         assert (width, height) == (sprite["width"], sprite["height"])
         assert layer_path.read_bytes() == png
