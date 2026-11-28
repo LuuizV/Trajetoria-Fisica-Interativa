@@ -1,4 +1,4 @@
-# Testes de aceitação — v0.1.0, menu e simulador reaproveitado
+# Testes de aceitação — v0.1.1, fontes e IHC
 
 ## Preparação
 
@@ -32,6 +32,19 @@
 - [ ] Após 3 tentativas erradas, a explicação é exibida e a próxima fase é acessível.
 - [ ] O placar final exibe a pontuação e oferece jogar novamente ou voltar ao menu.
 - [ ] Nenhum botão, tecla ou fluxo gera erros de variáveis não inicializadas.
+
+## Texto, fonte e acessibilidade — v0.1.1
+
+- [ ] O título **TRAJETÓRIA** e os textos com acentos aparecem corretamente.
+- [ ] Nenhum caractere é substituído por quadrado ou aparece faltando.
+- [ ] Conferir especialmente: **á, à, ã, â, é, ê, í, ó, ô, õ, ú, ç, °, ² e ±**.
+- [ ] Textos do menu, Como jogar, Sobre, pausa e resultados estão legíveis.
+- [ ] As mensagens de erro são compreensíveis e usam português correto.
+- [ ] A fonte é visualmente consistente no menu, no HUD e nas explicações.
+- [ ] O tamanho de fonte não provoca sobreposição ou corte de linhas.
+- [ ] Botões **-** e **+** ajustam o valor pelo passo fino, de acordo com a grandeza.
+- [ ] Arraste do controle deslizante, setas, roda e botão TESTAR continuam funcionando.
+- [ ] Foco do teclado e destaque ao passar o mouse permanecem distinguíveis.
 
 ## Testes automáticos
 
