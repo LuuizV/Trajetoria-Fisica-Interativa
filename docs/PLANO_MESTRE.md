@@ -20,9 +20,9 @@ O foco é compreensão física; pontuação e efeitos visuais são secundários.
 3. Separar interface, dados, motor físico e avaliação conforme o projeto crescer.
 4. Usar `questoes_fisica_v3.json` como fonte de desafios, após validar cada fórmula e parâmetro.
 5. Não executar expressões arbitrárias vindas do JSON. Associar o desafio a funções próprias testadas.
-6. Trabalhar em branch de desenvolvimento e preservar `main` estável.
+6. Trabalhar em branch de desenvolvimento e integrar cada atualização concluída à `main` por pull request; não manter entregas prontas apenas em branches.
 7. Rodar verificação estrutural e matemática; **não confundir CI com compilação GML**.
-8. Somente integrar na `main` após o projeto abrir, compilar e executar com **F5 no GameMaker**.
+8. Após revisão e aprovação dos testes automatizados disponíveis, **fazer merge na `main` sempre ao concluir cada atualização**, conforme preferência do responsável. A compilação com **F5 no GameMaker** é uma validação posterior obrigatória a registrar; não afirmar que foi testado enquanto estiver pendente.
 9. Corrigir todos os erros críticos antes de avançar ao próximo marco.
 10. Registrar testes, bugs e decisões no repositório.
 11. Não reutilizar os objetos nem scripts defeituosos do protótipo antigo.
@@ -108,7 +108,7 @@ Na v0.1.0 em diante, acrescentar `scripts/`, `datafiles/` e objetos de cena apen
 - Existência de cada evento mencionado em `obj_app.yy`.
 - GML simples, sem referências indevidas a funções locais em outro escopo.
 - Verificação automática de estrutura + teste manual de compilação em Windows.
-- Não publicar novas versões na `main` antes da aprovação local do marco.
+- Publicar atualizações concluídas na `main` após verificações automatizadas e revisão; registrar expressamente quando faltar a validação local com F5. Se houver falha crítica conhecida, corrigir antes de integrar. A aprovação do marco continua dependendo dos testes reais no GameMaker.
 
 ## Limites e escopo
 
