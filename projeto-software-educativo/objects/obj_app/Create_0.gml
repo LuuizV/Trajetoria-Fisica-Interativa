@@ -736,3 +736,119 @@ function draw_menu() {
         case "confirm": draw_menu_confirm(); break;
     }
 }
+
+
+// CADERNO INVESTIGATIVO: modelo de evidências e manipulação de cartões.
+// O dado numérico vem do objeto da fase, nunca de interpretar a frase da UI.
+function notebook_sources(_phase) {
+    var n = levels[_phase];
+    var a = [];
+    if (n.type == 0) {
+        array_push(a, {label:"Velocidade inicial", text:"v0 = " + string(n.v0) + " m/s", kind:"data"});
+        array_push(a, {label:"Alvo", text:"R = " + string(n.dist) + " m", kind:"data"});
+        array_push(a, {label:"Gravidade", text:"g = 9,8 m/s²", kind:"data"});
+        array_push(a, {label:"Hipótese", text:"Sem resistência do ar", kind:"data"});
+        array_push(a, {label:"Incógnita", text:"Ângulo = ?", kind:"question"});
+    } else if (n.type == 1) {
+        array_push(a, {label:"Altura", text:"h = " + string(n.H) + " m", kind:"data"});
+        array_push(a, {label:"Alvo", text:"d = " + string(n.dist) + " m", kind:"data"});
+        array_push(a, {label:"Gravidade", text:"g = 9,8 m/s²", kind:"data"});
+        array_push(a, {label:"Hipótese", text:"Sem resistência do ar", kind:"data"});
+        array_push(a, {label:"Incógnita", text:"vx = ?", kind:"question"});
+    } else {
+        array_push(a, {label:"Velocidade inicial", text:"v0 = " + string(n.v0) + " m/s", kind:"data"});
+        array_push(a, {label:"Alvo", text:"d = " + string(n.dist) + " m", kind:"data"});
+        array_push(a, {label:"Velocidade final", text:"v = 0 m/s", kind:"data"});
+        array_push(a, {label:"Hipótese", text:"Frenagem constante", kind:"data"});
+        array_push(a, {label:"Incógnita", text:"a = ?", kind:"question"});
+    }
+    return a;
+}
+function notebook_cards() { return notebook_pages[notebook_page].cards; }
+function notebook_clamp_card(_c, _x, _y) {
+    _c.x = clamp(_x, 349, 1230 - _c.w);
+    _c.y = clamp(_y, 211, 612 - _c.h);
+}
+function notebook_add_card(_kind, _text, _label) {
+    var p = notebook_pages[notebook_page];
+    var n = array_length(p.cards);
+    if (n >= 40) return;
+    var c = {id:p.next_id, kind:_kind, text:_text, label:_label,
+             w:_kind == "note" ? 295 : 225,
+             h:_kind == "note" ? 138 : 83, x:350, y:220};
+    p.next_id += 1;
+    notebook_clamp_card(c, 354 + (n mod 3) * 275, 230 + (floor(n / 3) mod 4) * 95);
+    array_push(p.cards, c);
+    notebook_selected = array_length(p.cards) - 1;
+    notebook_save();
+}
+function notebook_add_evidence(_idx) {
+    var sources = notebook_sources(notebook_page);
+    if (_idx < 0 || _idx >= array_length(sources)) return;
+    var src = sources[_idx];
+    notebook_add_card(src.kind, src.text, src.label);
+}
+function notebook_new_note() {
+    notebook_add_card("note", "", "Anotação");
+    if (notebook_selected >= 0) notebook_begin_edit();
+}
+function notebook_begin_edit() {
+    var a = notebook_cards();
+    if (notebook_selected < 0 || notebook_selected >= array_length(a)) return;
+    if (a[notebook_selected].kind != "note") return;
+    notebook_editing = true;
+    notebook_edit_original = a[notebook_selected].text;
+    notebook_edit_buffer = notebook_edit_original;
+    keyboard_string = notebook_edit_original;
+}
+function notebook_finish_edit(_confirm) {
+    if (!notebook_editing) return;
+    var a = notebook_cards();
+    if (notebook_selected >= 0 && notebook_selected < array_length(a)) {
+        a[notebook_selected].text = _confirm
+            ? string_copy(notebook_edit_buffer, 1, 400) : notebook_edit_original;
+    }
+    keyboard_string = "";
+    notebook_editing = false;
+    notebook_save();
+}
+function notebook_duplicate() {
+    var a = notebook_cards();
+    if (notebook_selected < 0 || notebook_selected >= array_length(a)) return;
+    var c = a[notebook_selected];
+    notebook_add_card(c.kind, c.text, c.label);
+    var duplicate = notebook_cards()[notebook_selected];
+    notebook_clamp_card(duplicate, c.x + 28, c.y + 24);
+    notebook_save();
+}
+function notebook_delete() {
+    var a = notebook_cards();
+    if (notebook_selected < 0 || notebook_selected >= array_length(a)) return;
+    array_delete(a, notebook_selected, 1);
+    notebook_selected = -1;
+    notebook_dragging = false;
+    notebook_save();
+}
+function notebook_open_view(_page) {
+    if (array_length(notebook_pages) != TOTAL_LEVELS) return;
+    notebook_page = clamp(_page, 0, level);
+    notebook_open = true;
+    notebook_editing = false;
+    notebook_selected = -1;
+    notebook_dragging = false;
+}
+function notebook_close() {
+    if (!notebook_open) return;
+    if (notebook_editing) notebook_finish_edit(true);
+    notebook_open = false;
+    notebook_dragging = false;
+    notebook_selected = -1;
+    notebook_save();
+}
+function notebook_switch_page(_delta) {
+    if (notebook_editing) notebook_finish_edit(true);
+    notebook_page = clamp(notebook_page + _delta, 0, level);
+    notebook_selected = -1;
+    notebook_dragging = false;
+    notebook_save();
+}
