@@ -1,6 +1,6 @@
 # Trajetória — Laboratório Interativo de Física
 
-**v0.1.1 — Legibilidade, português brasileiro e controles aprimorados (teste local pendente).**
+**v0.1.2 — Interface responsiva, correção da barra inferior e controle de ângulo adjacente.**
 
 Este projeto GameMaker (GML) recupera os mecanismos úteis de `Simulador_Claude (2).zip` e substitui a apresentação inicial por uma navegação visual orientada a aprendizagem.
 
@@ -12,7 +12,8 @@ Este projeto GameMaker (GML) recupera os mecanismos úteis de `Simulador_Claude 
 - Resultados com margem de 2 metros, explicações matemáticas e pontuação.
 - **Menu redesenhado** com Iniciar/Continuar expedição, Nova expedição, Como jogar, Sobre o jogo e confirmação para sair.
 - **Pausa segura** com Retomar, Menu principal e Reiniciar (mediante confirmação).
-- Navegação por mouse e teclado, régua com arraste e botões **- / +** para ajuste fino.
+- Navegação por mouse e teclado; ângulo/valor, régua de ajuste e botões **- / +** no mesmo conjunto, sem sobreposição.
+- Janela redimensionável, **F11 para tela cheia** e preservação proporcional da cena (16:9) com margens laterais/superiores quando necessário.
 
 O jogo original foi utilizado como **referência concreta para as três mecânicas e o fluxo de seis fases**. Não foram importados o diretório `.git` nem os scripts duplicados do ZIP. A implementação permanece no `obj_app` do projeto atual para evitar erros de metadados ao criar novos recursos GameMaker.
 
@@ -29,15 +30,24 @@ A interface utiliza **Segoe UI** no Windows, em tamanhos diferentes para corpo, 
 
 **Verificação importante:** rodar no GameMaker e conferir se á, ã, é, ç, ° e ² são exibidos corretamente. Os testes automatizados checam os caracteres das strings e a presença das funções, mas não geram a textura real da fonte.
 
+## Layout responsivo
+
+- A interface usa um espaço lógico de **1280×720**, ajustado proporcionalmente à janela real com `display_set_gui_maximise`.
+- O jogo não distorce o cenário em resoluções 4:3, 16:10 ou ultrawide. O espaço excedente aparece como margens da mesma cor do fundo.
+- A janela pode ser redimensionada arrastando a borda; o limite mínimo é **960×540** para manter os textos legíveis.
+- O atalho **F11** alterna tela cheia. Os cliques são lidos nas coordenadas do GUI, compatíveis com a escala.
+- No painel inferior, o **valor**, os botões **- e +**, o **controle deslizante** e **TESTAR** estão organizados em três regiões, sem rótulos sobrepostos.
+
 ## Como testar no Windows
 
 1. No GitHub Desktop, selecione a branch `main` e use **Fetch origin → Pull origin**.
 2. Abra `projeto-software-educativo/projeto-software-educativo.yyp` no GameMaker 2024.14.x.
 3. Pressione **F5**.
 4. No menu: mouse ou **setas/Tab** para selecionar, **Enter/Espaço** para confirmar, **Esc** para voltar.
-5. Durante uma fase: **↑↓** ajustam em passos maiores; **←→** ajustam em passos menores; clique/arraste a régua para alterar; **Enter/Espaço** ou botão **TESTAR** para executar.
+5. Durante uma fase: **↑↓** ajustam em passos maiores; **←→** em passos menores; clique/arraste a régua que fica ao lado do valor; **Enter/Espaço** ou **TESTAR** para executar.
 6. Durante uma animação, **Shift** acelera. **Esc** pausa; na pausa é possível retornar ao menu e continuar sem perder a rodada.
-7. Ao final, use os botões **Nova expedição** ou **Menu principal**.
+7. Redimensione a janela e pressione **F11** para verificar o ajuste proporcional. Teste o mouse novamente após mudar o tamanho.
+8. Ao final, use **Nova expedição** ou **Menu principal**.
 
 ## Limites e validação
 

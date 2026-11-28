@@ -5,7 +5,7 @@
 **Plataforma inicial:** Windows / GameMaker 2024.14.x
 **Linguagem:** GML
 **Público-alvo:** estudantes do Ensino Médio
-**Situação:** Marco 0 concluído; v0.1.0 reaproveita o simulador enviado e introduz um novo menu de IHC (validação F5 pendente).
+**Situação:** base GameMaker e simulador reaproveitado; v0.1.2 corrige sobreposição de textos e introduz UI proporcional/redimensionável (F5 local pendente).
 
 ## Objetivo central
 
@@ -173,3 +173,24 @@ Esta decisão **substitui apenas o escopo originalmente previsto para a v0.1.0**
 **Validação visual pendente:** verificar no GameMaker que a fonte carrega, todos os acentos são exibidos, textos não se sobrepõem e controles funcionam com F5. Fontes de sistema são adequadas ao alvo Windows atual, mas, para outras plataformas, deverão ser migradas para recursos embutidos do GameMaker.
 
 **Próximas prioridades:** validar capturas reais de todas as telas, depois separar scripts e avançar para integração de novos desafios educativos.
+
+## Atualização v0.1.2 — Redimensionamento e legibilidade dos controles
+
+**Origem:** captura real enviada com múltiplos rótulos sobrepostos na barra inferior e solicitação de resolução dinâmica.
+
+### Escopo
+
+1. Manter o **espaço lógico de 1280×720** e permitir redimensionamento da janela.
+2. Escalar uniformemente por `min(largura/1280, altura/720)`, centralizando com margens para preservar proporção.
+3. Ajustar `display_set_gui_maximise` quando o tamanho da janela mudar, sem recarregar a sala.
+4. Usar as coordenadas da camada GUI para o mouse, com controles sincronizados a uma única geometria.
+5. Habilitar alternância para tela cheia via **F11** e pelo Windows.
+6. Definir tamanho mínimo de 960×540 para proteger legibilidade.
+7. Substituir rótulos conflitantes por instrução única e reposicionar o controle ao lado do ângulo/valor exibido.
+8. Preservar as seis fases, os três modelos de Física, a pontuação e o menu.
+9. Testar geometria em proporções 4:3, 16:9, 16:10 e ultrawide; executar CI e integrar na `main`.
+
+**Critério de qualidade:** nenhuma sobreposição conhecida no painel de entrada e nenhum desalinhamento entre desenho e área clicável após redimensionamento.
+
+**Limitação:** a geometria e a matemática são validadas no CI. A conferência visual, o ajuste do mouse na GPU e a execução no GameMaker Windows dependem do teste F5 local.
+

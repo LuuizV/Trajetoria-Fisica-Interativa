@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import re
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,7 +72,7 @@ def test_interface() -> None:
         assert pattern in STEP, f"Navegação/tempo ausente: {pattern}"
     assert "game_end()" not in STEP, "Esc não deve encerrar o jogo sem confirmação"
     assert "if (state == \"menu\")" in DRAW and "draw_menu();" in DRAW
-    assert "ui_button(974, 646, 1252, 704" in DRAW
+    assert "ui_button(CTRL_ACTION_X1, CTRL_ACTION_Y1" in DRAW
     assert "ui_button(852, 455, 1247, 515" in DRAW
     assert "draw_set_font(fonte_corpo);" in DRAW, "Fonte principal ausente no Draw"
     assert "draw_set_font(-1);" in DRAW, "Estado de fonte não restaurado no final"
@@ -81,10 +82,10 @@ def test_interface() -> None:
     assert "font_delete(" in CREATE, "Fontes dinâmicas devem ser liberadas na saída"
     assert "draw_set_font(fonte_corpo);" in CREATE, "Texto de ajuda sem fonte selecionada"
     assert "function ui_step_button(" in CREATE
-    assert "ui_step_button(444, 650, 500, 696" in DRAW
-    assert "ui_step_button(886, 650, 942, 696" in DRAW
-    assert "mouse_clicked && hit(444, 650, 500, 696)" in STEP
-    assert "mouse_clicked && hit(886, 650, 942, 696)" in STEP
+    assert "ui_step_button(CTRL_DEC_X1, CTRL_BTN_Y1" in DRAW
+    assert "ui_step_button(CTRL_INC_X1, CTRL_BTN_Y1" in DRAW
+    assert "mouse_clicked && hit(CTRL_DEC_X1, CTRL_BTN_Y1" in STEP
+    assert "mouse_clicked && hit(CTRL_INC_X1, CTRL_BTN_Y1" in STEP
     assert '"SOBRE O TRAJETÓRIA"' not in CREATE
     assert '"FEEDBACK"' not in CREATE
     assert '"Passou "' not in CREATE
@@ -98,6 +99,79 @@ def test_interface() -> None:
             )
     for gml in (CREATE, STEP, DRAW):
         balanced_gml(gml)
+
+
+
+def test_responsive_layout() -> None:
+    options = json.loads((ROOT / "projeto-software-educativo/options/windows/options_windows.yy")
+                         .read_text(encoding="utf-8"))
+    assert options["option_windows_resize_window"] is True
+    assert options["option_windows_allow_fullscreen_switching"] is True
+    assert options["option_windows_version"] == "0.1.2.0"
+
+    # O tamanho lógico é sempre 1280x720; a janela pode mudar sem distorcer.
+    assert "display_set_gui_size(1280, 720)" not in CREATE
+    assert "function atualizar_gui_responsiva()" in CREATE
+    assert "display_set_gui_maximise(gui_escala, gui_escala, gui_margem_x, gui_margem_y);" in CREATE
+    assert "gui_escala = min(largura / SW, altura / SH)" in CREATE
+    assert "gui_margem_x = (largura - SW * gui_escala) * 0.5" in CREATE
+    assert "gui_margem_y = (altura - SH * gui_escala) * 0.5" in CREATE
+    assert "window_set_min_width(960)" in CREATE
+    assert "window_set_min_height(540)" in CREATE
+    assert "atualizar_gui_responsiva();" in STEP
+    assert STEP.index("atualizar_gui_responsiva();") < STEP.index("device_mouse_x_to_gui(0)")
+    assert "window_set_fullscreen(!window_get_fullscreen())" in STEP
+    assert "CTRL_SLIDER_X1" in DRAW and "CTRL_SLIDER_X1" in STEP
+    assert "CTRL_SLIDER_X2" in DRAW and "CTRL_SLIDER_X2" in STEP
+
+    values: dict[str, int] = {}
+    for name in ("SW", "SH", "CTRL_DEC_X1", "CTRL_DEC_X2",
+                 "CTRL_INC_X1", "CTRL_INC_X2", "CTRL_BTN_Y1",
+                 "CTRL_BTN_Y2", "CTRL_SLIDER_X1", "CTRL_SLIDER_X2",
+                 "CTRL_SLIDER_Y", "CTRL_SLIDER_HIT_TOP",
+                 "CTRL_SLIDER_HIT_BOTTOM", "CTRL_ACTION_X1",
+                 "CTRL_ACTION_X2", "CTRL_ACTION_Y1", "CTRL_ACTION_Y2"):
+        match = re.search(r"^\s*" + name + r"\s*=\s*(\d+);", CREATE, flags=re.M)
+        assert match, f"Constante do layout ausente: {name}"
+        values[name] = int(match.group(1))
+
+    def v(key: str) -> int:
+        return values[key]
+
+    assert v("SW") == 1280 and v("SH") == 720
+    # Regra IHC: valor à esquerda, controle adjacente, ação à direita.
+    assert 250 < v("CTRL_DEC_X1") < v("CTRL_DEC_X2") < v("CTRL_SLIDER_X1")
+    assert v("CTRL_SLIDER_X1") < v("CTRL_SLIDER_X2") < v("CTRL_INC_X1")
+    assert v("CTRL_INC_X1") < v("CTRL_INC_X2") < v("CTRL_ACTION_X1")
+    assert v("CTRL_ACTION_X1") < v("CTRL_ACTION_X2") < v("SW")
+    assert 629 < v("CTRL_BTN_Y1") < v("CTRL_SLIDER_Y") < v("CTRL_BTN_Y2") < 712
+    assert v("CTRL_SLIDER_HIT_TOP") <= v("CTRL_SLIDER_Y") <= v("CTRL_SLIDER_HIT_BOTTOM")
+    assert 629 < v("CTRL_ACTION_Y1") < v("CTRL_ACTION_Y2") < 712
+
+    # O problema visto na captura anterior: rótulos duplicados colidindo.
+    for stale in ("SETAS/RODA:", "AJUSTE FINO", "ARRASTE PARA AJUSTAR"):
+        assert f'"{stale}"' not in DRAW, f"Rótulo antigo sobreposto: {stale}"
+    assert '"ARRASTE OU USE AS SETAS"' in DRAW
+    assert "ui_text(31, 641, lv.param_name" in DRAW
+
+    # Todos os pontos do canvas permanecem dentro da área segura, inclusive
+    # em janelas 4:3, 16:10, ultrawide e tela cheia.
+    for width, height in (
+        (960, 540), (1280, 720), (1366, 768), (1920, 1080),
+        (1920, 1200), (1024, 768), (2560, 1440), (3440, 1440),
+    ):
+        scale = min(width / v("SW"), height / v("SH"))
+        offset_x = (width - v("SW") * scale) / 2
+        offset_y = (height - v("SH") * scale) / 2
+        assert scale > 0
+        assert offset_x >= -1e-6 and offset_y >= -1e-6
+        assert offset_x + v("SW") * scale <= width + 1e-6
+        assert offset_y + v("SH") * scale <= height + 1e-6
+        for x in (v("CTRL_SLIDER_X1"), v("CTRL_SLIDER_X2"), v("CTRL_ACTION_X2")):
+            window_x = offset_x + x * scale
+            assert 0 <= window_x <= width
+            recovered_x = (window_x - offset_x) / scale
+            assert math.isclose(recovered_x, x, abs_tol=1e-6)
 
 
 def test_physics_regressions() -> None:
@@ -134,5 +208,6 @@ def test_physics_regressions() -> None:
 
 if __name__ == "__main__":
     test_interface()
+    test_responsive_layout()
     test_physics_regressions()
     print("OK: GML delimitado, menu, interações, seis fases e modelos físicos.")
