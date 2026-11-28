@@ -9,6 +9,26 @@
     {
       "name": "inst_2AF915C0",
       "path": "rooms/rm_main/rm_main.yy"
+    },
+    {
+      "name": "inst_E20E2020",
+      "path": "rooms/rm_main/rm_main.yy"
+    },
+    {
+      "name": "inst_A10A2020",
+      "path": "rooms/rm_main/rm_main.yy"
+    },
+    {
+      "name": "inst_D1CAD1CA",
+      "path": "rooms/rm_main/rm_main.yy"
+    },
+    {
+      "name": "inst_C4A00001",
+      "path": "rooms/rm_main/rm_main.yy"
+    },
+    {
+      "name": "inst_C4B00001",
+      "path": "rooms/rm_main/rm_main.yy"
     }
   ],
   "isDnd": false,
@@ -53,6 +73,141 @@
           "scaleY": 1,
           "x": 0,
           "y": 0
+        },
+        {
+          "$GMRInstance": "v4",
+          "%Name": "inst_E20E2020",
+          "colour": 4294967295,
+          "frozen": false,
+          "hasCreationCode": false,
+          "ignore": false,
+          "imageIndex": 0,
+          "imageSpeed": 1,
+          "inheritCode": false,
+          "inheritedItemId": null,
+          "inheritItemSettings": false,
+          "isDnd": false,
+          "name": "inst_E20E2020",
+          "objectId": {
+            "name": "obj_solo",
+            "path": "objects/obj_solo/obj_solo.yy"
+          },
+          "properties": [],
+          "resourceType": "GMRInstance",
+          "resourceVersion": "2.0",
+          "rotation": 0,
+          "scaleX": 320,
+          "scaleY": 10,
+          "x": 0,
+          "y": 550
+        },
+        {
+          "$GMRInstance": "v4",
+          "%Name": "inst_A10A2020",
+          "colour": 4294967295,
+          "frozen": false,
+          "hasCreationCode": false,
+          "ignore": false,
+          "imageIndex": 0,
+          "imageSpeed": 1,
+          "inheritCode": false,
+          "inheritedItemId": null,
+          "inheritItemSettings": false,
+          "isDnd": false,
+          "name": "inst_A10A2020",
+          "objectId": {
+            "name": "obj_bandeira",
+            "path": "objects/obj_bandeira/obj_bandeira.yy"
+          },
+          "properties": [],
+          "resourceType": "GMRInstance",
+          "resourceVersion": "2.0",
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "x": 600,
+          "y": 550
+        },
+        {
+          "$GMRInstance": "v4",
+          "%Name": "inst_D1CAD1CA",
+          "colour": 4294967295,
+          "frozen": false,
+          "hasCreationCode": false,
+          "ignore": false,
+          "imageIndex": 0,
+          "imageSpeed": 1,
+          "inheritCode": false,
+          "inheritedItemId": null,
+          "inheritItemSettings": false,
+          "isDnd": false,
+          "name": "inst_D1CAD1CA",
+          "objectId": {
+            "name": "obj_dica",
+            "path": "objects/obj_dica/obj_dica.yy"
+          },
+          "properties": [],
+          "resourceType": "GMRInstance",
+          "resourceVersion": "2.0",
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "x": 1096,
+          "y": 191
+        },
+        {
+          "$GMRInstance": "v4",
+          "%Name": "inst_C4A00001",
+          "colour": 4294967295,
+          "frozen": false,
+          "hasCreationCode": false,
+          "ignore": false,
+          "imageIndex": 0,
+          "imageSpeed": 1,
+          "inheritCode": false,
+          "inheritedItemId": null,
+          "inheritItemSettings": false,
+          "isDnd": false,
+          "name": "inst_C4A00001",
+          "objectId": {
+            "name": "obj_carro",
+            "path": "objects/obj_carro/obj_carro.yy"
+          },
+          "properties": [],
+          "resourceType": "GMRInstance",
+          "resourceVersion": "2.0",
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "x": 100,
+          "y": 550
+        },
+        {
+          "$GMRInstance": "v4",
+          "%Name": "inst_C4B00001",
+          "colour": 4294967295,
+          "frozen": false,
+          "hasCreationCode": false,
+          "ignore": false,
+          "imageIndex": 0,
+          "imageSpeed": 1,
+          "inheritCode": false,
+          "inheritedItemId": null,
+          "inheritItemSettings": false,
+          "isDnd": false,
+          "name": "inst_C4B00001",
+          "objectId": {
+            "name": "obj_canhao",
+            "path": "objects/obj_canhao/obj_canhao.yy"
+          },
+          "properties": [],
+          "resourceType": "GMRInstance",
+          "resourceVersion": "2.0",
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "x": 100,
+          "y": 542
         }
       ],
       "layers": [],

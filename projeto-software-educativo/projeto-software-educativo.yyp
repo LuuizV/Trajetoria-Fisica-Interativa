@@ -38,6 +38,72 @@
         "name": "rm_main",
         "path": "rooms/rm_main/rm_main.yy"
       }
+    },
+    {
+      "id": {
+        "name": "spr_solo",
+        "path": "sprites/spr_solo/spr_solo.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "spr_alvo",
+        "path": "sprites/spr_alvo/spr_alvo.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "obj_solo",
+        "path": "objects/obj_solo/obj_solo.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "obj_bandeira",
+        "path": "objects/obj_bandeira/obj_bandeira.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "spr_dica",
+        "path": "sprites/spr_dica/spr_dica.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "obj_dica",
+        "path": "objects/obj_dica/obj_dica.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "spr_carro",
+        "path": "sprites/spr_carro/spr_carro.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "spr_cano",
+        "path": "sprites/spr_cano/spr_cano.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "spr_roda",
+        "path": "sprites/spr_roda/spr_roda.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "obj_carro",
+        "path": "objects/obj_carro/obj_carro.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "obj_canhao",
+        "path": "objects/obj_canhao/obj_canhao.yy"
+      }
     }
   ],
   "resourceType": "GMProject",

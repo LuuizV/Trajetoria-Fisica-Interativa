@@ -1,6 +1,6 @@
 # Trajetória — Laboratório Interativo de Física
 
-**v0.1.4 — Controle deslizante simplificado, com valor sob o marcador.**
+**v0.1.5 — Cenário editável visualmente, solo mais alto e dicas interativas.**
 
 Este projeto GameMaker (GML) recupera os mecanismos úteis de `Simulador_Claude (2).zip` e substitui a apresentação inicial por uma navegação visual orientada a aprendizagem.
 
@@ -25,7 +25,7 @@ A interface utiliza **Segoe UI** no Windows, em tamanhos diferentes para corpo, 
 - As fontes são obtidas do Windows em tempo de execução, sem distribuir arquivos TTF.
 - A interface usa português brasileiro consistente, inclusive nos feedbacks matemáticos.
 - O tamanho mínimo foi aumentado para melhorar leitura, com hierarquia tipográfica mais clara.
-- O controle deslizante tem alternativas de clique, teclado e botões **- / +**.
+- O controle deslizante funciona por clique, arraste, teclado e roda do mouse; sem botões + e −.
 - No futuro, para exportar para outras plataformas, substituir as fontes de sistema por recursos de fonte específicos do GameMaker com os mesmos glifos.
 
 **Verificação importante:** rodar no GameMaker e conferir se á, ã, é, ç, ° e ² são exibidos corretamente. Os testes automatizados checam os caracteres das strings e a presença das funções, mas não geram a textura real da fonte.
@@ -47,6 +47,18 @@ A interface utiliza **Segoe UI** no Windows, em tamanhos diferentes para corpo, 
 - A janela pode ser redimensionada arrastando a borda; o limite mínimo é **960×540** para manter os textos legíveis.
 - O atalho **F11** alterna tela cheia. Os cliques são lidos nas coordenadas do GUI, compatíveis com a escala.
 - No painel inferior, o nome da grandeza fica à esquerda, a **régua com o valor móvel sob o marcador** ao centro e **TESTAR** à direita.
+
+## Primeira etapa de edição visual nativa
+
+O cenário agora utiliza **Sprites** e **Objects** nativos: solo, bandeira, carro, roda/corpo do canhão, cano giratório e botão DICA. Esses recursos podem ser modificados diretamente no **Sprite Editor**; as instâncias podem ser movidas e escaladas na sala **rm_main** pelo **Room Editor**.
+
+O solo foi elevado de Y=590 para Y=550 e sua espessura agora é determinada pela escala do sprite na sala. A bandeira não exibe mais o rótulo de margem, embora o cálculo de tolerância continue ativo.
+
+O botão **DICA** também é um sprite reposicionável. Ele explica o conceito físico sem apresentar a solução numérica, inclusive após erro.
+
+**Limite atual:** o jogo ainda possui textos e painéis dinâmicos desenhados por `Draw GUI`; eles **ainda não são editáveis por arraste** na sala. Converter toda a UI requer uma etapa adicional com UI Layers/objetos e revisão dos cliques responsivos.
+
+[Manual de edição visual no GameMaker](docs/EDICAO_VISUAL_GAMEMAKER.md).
 
 ## Como testar no Windows
 

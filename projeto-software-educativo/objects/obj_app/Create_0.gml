@@ -57,7 +57,7 @@ RESULT_ACTION_Y2 = 512;
 
 atualizar_gui_responsiva();
 G = 9.8;
-GROUND_Y = 590;
+GROUND_Y = 550; // referência de fallback; obj_solo na sala define a altura
 ORIGIN_X = 100;
 BALL_R = 8;
 MAX_TRIES = 3;
@@ -111,6 +111,7 @@ pause_focus = 0;
 pause_confirm = false;
 session_active = false;
 resume_state = "aim";
+hint_open = false;
 
 level = 0;
 pontos = 0;
@@ -235,6 +236,7 @@ function make_level(_type) {
 }
 
 function start_game() {
+    hint_open = false;
     pontos = 0;
     levels = [];
     var order = [0, 1, 2, 0, 1, 2];
@@ -250,6 +252,7 @@ function start_game() {
 }
 
 function load_level(_index) {
+    hint_open = false;
     level = _index;
     lv = levels[_index];
     param = lv.pstart;
@@ -265,6 +268,7 @@ function load_level(_index) {
 }
 
 function go_to_menu() {
+    hint_open = false;
     if (state != "menu") resume_state = state;
     state = "menu";
     paused = false;
@@ -279,6 +283,21 @@ function resume_game() {
         paused = false;
         pause_confirm = false;
     } else start_game();
+}
+
+// Dicas relacionadas ao resultado, sem revelar o valor da incógnita.
+function dica_contextual() {
+    if (tries == 0 || solved) return lv.hint;
+    if (lv.type == 0) {
+        return "No lançamento oblíquo, o alcance depende de sen(2 × ângulo). "
+             + "Aumentar o ângulo nem sempre aumenta a distância. Compare a trajetória.";
+    }
+    if (lv.type == 1) {
+        if (sim.miss < 0) return "A bola caiu antes do alvo: tente uma velocidade horizontal maior.";
+        return "A bola ultrapassou o alvo: tente uma velocidade horizontal menor.";
+    }
+    if (sim.miss < 0) return "O veículo parou antes do alvo: reduza a desaceleração.";
+    return "O veículo passou do alvo: aumente a desaceleração.";
 }
 
 // Posição e velocidade analíticas; não dependem de sprites nem da UI.
@@ -309,6 +328,7 @@ function state_at(_t) {
 
 function launch() {
     if (state != "aim") return;
+    hint_open = false;
     tries += 1;
     if (array_length(trail) > 0) array_push(old_trails, trail);
     trail = [];
@@ -388,6 +408,7 @@ function next_after_result() {
     } else {
         sim.t = 0;
         state = "aim";
+        hint_open = true; // retorno de uma tentativa errada: mostrar orientação
     }
 }
 

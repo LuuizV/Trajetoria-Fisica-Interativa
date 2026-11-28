@@ -16,7 +16,11 @@ def check():
     project = load(YYP)
     assert project["resourceType"] == "GMProject"
     resources = project["resources"]
-    assert {r["id"]["name"] for r in resources} == {"rm_main", "obj_app"}
+    assert {r["id"]["name"] for r in resources} == {
+        "rm_main", "obj_app", "obj_solo", "obj_bandeira", "obj_dica",
+        "obj_carro", "obj_canhao",
+        "spr_solo", "spr_alvo", "spr_dica", "spr_carro", "spr_cano", "spr_roda",
+    }
     for item in resources:
         path = ROOT / item["id"]["path"]
         assert path.is_file(), f"Recurso nao encontrado: {path}"
@@ -37,12 +41,48 @@ def check():
         assert field in room["viewSettings"], f"Campo obrigatorio ausente em viewSettings: {field}"
         assert type(room["viewSettings"][field]) is expected_type, f"Tipo invalido em viewSettings: {field}"
     instances = [i for layer in room["layers"] for i in layer.get("instances", [])]
-    assert len(instances) == 1, "Deve existir exatamente um obj_app na sala"
-    inst = instances[0]
-    assert inst["$GMRInstance"] == "v4", "Versao da instancia invalida"
-    assert type(inst["frozen"]) is bool, "Campo obrigatorio frozen ausente"
-    assert inst["objectId"] == {"name": "obj_app", "path": "objects/obj_app/obj_app.yy"}
-    assert inst["name"] in {i["name"] for i in room["instanceCreationOrder"]}
+    assert len(instances) == 6, "Sala deve conter controlador e cinco objetos visuais"
+    instance_by_object = {i["objectId"]["name"]: i for i in instances}
+    assert set(instance_by_object) == {
+        "obj_app", "obj_solo", "obj_bandeira", "obj_dica", "obj_carro", "obj_canhao",
+    }
+    for obj_name, inst in instance_by_object.items():
+        assert inst["$GMRInstance"] == "v4", f"Versao de instancia invalida: {obj_name}"
+        assert type(inst["frozen"]) is bool, f"Campo frozen ausente: {obj_name}"
+        assert inst["objectId"] == {"name": obj_name, "path": f"objects/{obj_name}/{obj_name}.yy"}
+        assert inst["name"] in {i["name"] for i in room["instanceCreationOrder"]}
+    solo = instance_by_object["obj_solo"]
+    assert solo["y"] == 550 and solo["scaleX"] == 320 and solo["scaleY"] == 10
+    assert instance_by_object["obj_dica"]["y"] > 174
+    assert len(room["instanceCreationOrder"]) == len(instances)
+
+    # Sprites editáveis possuem quadro de imagem e camada originais válidos.
+    for sprite_name in ("spr_solo", "spr_alvo", "spr_dica", "spr_carro", "spr_cano", "spr_roda"):
+        sprite = load(ROOT / f"sprites/{sprite_name}/{sprite_name}.yy")
+        assert sprite["resourceType"] == "GMSprite"
+        assert len(sprite["frames"]) == 1 and len(sprite["layers"]) == 1
+        frame = sprite["frames"][0]["name"]
+        layer = sprite["layers"][0]["name"]
+        image_path = ROOT / f"sprites/{sprite_name}/{frame}.png"
+        layer_path = ROOT / f"sprites/{sprite_name}/layers/{frame}/{layer}.png"
+        assert image_path.is_file(), f"Sprite sem imagem: {sprite_name}"
+        assert layer_path.is_file(), f"Sprite sem camada editavel: {sprite_name}"
+        import struct
+        png = image_path.read_bytes()
+        assert png.startswith(b"\x89PNG\r\n\x1a\n"), "Imagem PNG invalida"
+        width, height = struct.unpack(">II", png[16:24])
+        assert (width, height) == (sprite["width"], sprite["height"])
+        assert layer_path.read_bytes() == png
+        sequence_frame = (sprite["sequence"]["tracks"][0]["keyframes"]["Keyframes"][0]
+                          ["Channels"]["0"]["Id"])
+        assert sequence_frame["name"] == frame
+    for obj_name, spr_name in (
+        ("obj_solo", "spr_solo"), ("obj_bandeira", "spr_alvo"),
+        ("obj_dica", "spr_dica"), ("obj_carro", "spr_carro"),
+        ("obj_canhao", "spr_roda"),
+    ):
+        item = load(ROOT / f"objects/{obj_name}/{obj_name}.yy")
+        assert item["spriteId"]["name"] == spr_name
 
     obj = load(ROOT / "objects/obj_app/obj_app.yy")
     assert obj["resourceType"] == "GMObject"
@@ -55,7 +95,7 @@ def check():
 
     options = load(ROOT / "options/main/options_main.yy")
     assert options["option_game_speed"] == 60
-    print("OK: recursos, sala, instancia, eventos e opcoes GameMaker.")
+    print("OK: recursos, sala, instancias visuais, sprites, eventos e opcoes.")
 
 if __name__ == "__main__":
     check()

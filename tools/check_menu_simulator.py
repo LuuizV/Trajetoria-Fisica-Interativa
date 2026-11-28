@@ -114,7 +114,7 @@ def test_responsive_layout() -> None:
                          .read_text(encoding="utf-8"))
     assert options["option_windows_resize_window"] is True
     assert options["option_windows_allow_fullscreen_switching"] is True
-    assert options["option_windows_version"] == "0.1.4.0"
+    assert options["option_windows_version"] == "0.1.5.0"
 
     # O tamanho lógico é sempre 1280x720; a janela pode mudar sem distorcer.
     assert "display_set_gui_size(1280, 720)" not in CREATE
@@ -206,12 +206,13 @@ def test_educational_hud() -> None:
     for label in ("DISTÂNCIA ALCANÇADA", "DENTRO DA MARGEM", "FALTOU",
                   "ULTRAPASSOU", "ENTENDA O RESULTADO", "PARA A PRÓXIMA TENTATIVA"):
         assert label in DRAW, f"Feedback educacional ausente: {label}"
-    assert "lv.hint" in DRAW
+    assert "lv.hint" in CREATE and "dica_contextual()" in DRAW
     assert "sim.explain" in DRAW
     assert "fmt(sim.x_end, 1)" in DRAW
     assert "fmt(abs(sim.miss), 1)" in DRAW
     assert '"ALVO " + string(lv.dist)' in DRAW
-    assert '"Margem: ±" + string(lv.tol)' in DRAW
+    assert '"Margem: ±" + string(lv.tol)' not in DRAW, "Texto da margem deve sair"
+    assert "abs(sim.miss) <= lv.tol" in CREATE, "Tolerancia de 2 m deve continuar"
 
     # O CTA é clicável onde está desenhado; geometria compartilhada.
     assert "RESULT_ACTION_X1" in DRAW and "RESULT_ACTION_X1" in STEP
@@ -230,6 +231,21 @@ def test_educational_hud() -> None:
     assert "ui_chip(next_x, 121, lv.data3)" in CREATE
     assert "draw_roundrect(seg_x, 161, seg_x + 26, 165" in CREATE
     assert "ui_card(148, 175, 1132, 532" in DRAW
+    assert "draw_sprite_ext(solo_visual.sprite_index" in DRAW
+    assert "draw_sprite_ext(bandeira_visual.sprite_index" in DRAW
+    assert "draw_sprite_ext(hint_visual.sprite_index" in DRAW
+    assert "instance_exists(obj_solo)" in STEP
+    assert "GROUND_Y = solo_inst.y;" in STEP
+    assert "instance_exists(obj_dica)" in STEP
+    assert "function dica_contextual()" in CREATE
+    assert "hint_open = true;" in CREATE
+    assert "dica_contextual()" in DRAW
+    assert "GROUND_Y = 550;" in CREATE
+    assert "ORIGIN_X = instance_find(obj_canhao, 0).x;" in STEP
+    assert "draw_sprite_ext(canhao_visual.sprite_index" in DRAW
+    assert "draw_sprite_ext(spr_cano, 0" in DRAW
+    assert "draw_sprite_ext(carro_visual.sprite_index" in DRAW
+    assert "instance_exists(obj_carro)" in DRAW
     assert "ui_wrap(192, 382, sim.explain" in DRAW
 
 
