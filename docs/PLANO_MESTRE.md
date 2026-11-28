@@ -5,7 +5,7 @@
 **Plataforma inicial:** Windows / GameMaker 2024.14.x
 **Linguagem:** GML
 **Público-alvo:** estudantes do Ensino Médio
-**Situação:** v0.1.4 simplifica a régua e registra as decisões do futuro Caderno Investigativo (F5 pendente).
+**Situação:** interface da v0.1.4 restaurada após a remoção integral do Caderno Investigativo v0.2.0; execução local com F5 deve ser confirmada.
 
 ## Objetivo central
 
@@ -227,20 +227,14 @@ Esta decisão **substitui apenas o escopo originalmente previsto para a v0.1.0**
 - Criar testes que detectam retorno dos botões removidos e posição incorreta do valor.
 - Atualizar `main` por PR após CI, conforme orientação permanente.
 
-### Marco futuro v0.2.0 — Caderno Investigativo
+## Decisão posterior — remoção do Caderno Investigativo
 
-**Conceito:** uma mesa de investigação onde os dados da questão são manipuláveis,
-e não um simples formulário de anotações.
+A implementação do Caderno Investigativo v0.2.0 foi **retirada integralmente** após o teste e a avaliação negativa do responsável pelo projeto.
 
-1. Os valores relevantes de cada missão (com unidades e rótulos) devem ser clicáveis.
-2. Cada clique adiciona um cartão ao caderno com o mesmo dado, sem digitação manual.
-3. O estudante pode **arrastar e posicionar livremente** cada cartão no espaço do caderno.
-4. O caderno inclui área de anotações próprias e permite organizar hipóteses e cálculos.
-5. O estado dos cartões e anotações deve sobreviver a abrir/fechar o caderno, navegar ao menu e retomar a mesma fase.
-6. O estudante continua responsável pelos cálculos; o caderno não fornece respostas prontas.
-7. Acesso por botão Caderno, painel recolhível; quando a janela for pequena, vista ampliada mantendo retorno claro à simulação.
-8. Evoluções: duplicar, bloquear, apagar itens, fórmulas clicáveis, históricos e rabisco livre.
+A aplicação retorna à interface e às mecânicas anteriores à implementação do caderno, preservando as seis fases, os três modelos de Física, os controles de ângulo/velocidade/frenagem, a responsividade e a remoção do painel de telemetria.
 
-**Escopo desta entrega:** somente o ajuste da barra v0.1.4. O caderno está especificado
-para a próxima implementação, ainda não construído. Evitar adicionar arquitetura
-de caderno incompleta antes da criação dos seus recursos e testes de interação.
+O código do caderno, suas dependências, os arquivos de documentação exclusivos, os testes de caderno e seu fluxo de persistência foram removidos da versão atual.
+
+**Não reintroduzir o caderno ou recursos relacionados sem um novo pedido explícito.** O registro Git anterior permanece disponível para auditoria ou recuperação, se desejada.
+
+O projeto não apaga automaticamente arquivos locais de salvamento criados pela versão descontinuada, para evitar exclusão inesperada de dados do usuário.
