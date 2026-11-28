@@ -2,11 +2,57 @@
 /// Um controlador único: estado de jogo, física e interface separados por funções.
 
 randomize();
-display_set_gui_size(1280, 720);
 window_set_caption("Trajetória - Laboratório Interativo de Física");
 
+// Sistema de coordenadas lógico: o cenário mantém 16:9, sem esticar a arte.
 SW = 1280;
 SH = 720;
+
+// Limites mínimos mantêm as letras legíveis mesmo com janela redimensionável.
+window_set_min_width(960);
+window_set_min_height(540);
+
+gui_ultima_largura = -1;
+gui_ultima_altura = -1;
+gui_escala = 1;
+gui_margem_x = 0;
+gui_margem_y = 0;
+
+function atualizar_gui_responsiva() {
+    var largura = window_get_width();
+    var altura = window_get_height();
+    // Ao minimizar a janela, nunca calcular escala com altura zero.
+    if (largura <= 0 || altura <= 0) return;
+    if (largura == gui_ultima_largura && altura == gui_ultima_altura) return;
+
+    gui_ultima_largura = largura;
+    gui_ultima_altura = altura;
+    gui_escala = min(largura / SW, altura / SH);
+    gui_margem_x = (largura - SW * gui_escala) * 0.5;
+    gui_margem_y = (altura - SH * gui_escala) * 0.5;
+
+    // Dimensões do GUI e mouse compartilham as mesmas coordenadas lógicas.
+    display_set_gui_maximise(gui_escala, gui_escala, gui_margem_x, gui_margem_y);
+}
+
+// Um único mapa de geometria garante equivalência entre desenho e clique.
+CTRL_DEC_X1 = 282;
+CTRL_DEC_X2 = 329;
+CTRL_INC_X1 = 850;
+CTRL_INC_X2 = 897;
+CTRL_BTN_Y1 = 644;
+CTRL_BTN_Y2 = 697;
+CTRL_SLIDER_X1 = 355;
+CTRL_SLIDER_X2 = 823;
+CTRL_SLIDER_Y = 670;
+CTRL_SLIDER_HIT_TOP = 649;
+CTRL_SLIDER_HIT_BOTTOM = 690;
+CTRL_ACTION_X1 = 975;
+CTRL_ACTION_X2 = 1252;
+CTRL_ACTION_Y1 = 642;
+CTRL_ACTION_Y2 = 701;
+
+atualizar_gui_responsiva();
 G = 9.8;
 GROUND_Y = 590;
 ORIGIN_X = 100;
@@ -26,6 +72,7 @@ COL_OK = make_colour_rgb(95, 223, 164);
 COL_BAD = make_colour_rgb(255, 124, 136);
 COL_GROUND = make_colour_rgb(59, 49, 62);
 COL_GRASS = make_colour_rgb(87, 164, 132);
+window_set_colour(COL_BG);
 
 // Fonte de interface Windows com cobertura Latin-1 (U+0020 a U+00FF):
 // acentos, cedilha, sinal de grau, símbolo de quadrado e pontuação.
@@ -458,8 +505,8 @@ function draw_menu_background() {
     ui_card(66, 31, 106, 69, COL_ACCENT, false);
     ui_text(86, 39, "T", 1.45, COL_BG, fa_center);
     ui_text(121, 39, "TRAJETÓRIA", 1.5, COL_TEXT, fa_left);
-    ui_text(1213, 42, "LABORATÓRIO INTERATIVO   /   v0.1.1", 0.92, COL_MUTED, fa_right);
-    ui_text(68, 682, "MOUSE OU TECLADO  ·  SETAS/TAB: NAVEGAR  ·  ENTER: SELECIONAR  ·  ESC: VOLTAR", 0.9, COL_MUTED, fa_left);
+    ui_text(1213, 42, "LABORATÓRIO INTERATIVO   /   v0.1.2", 0.92, COL_MUTED, fa_right);
+    ui_text(68, 682, "SETAS/TAB: NAVEGAR  ·  ENTER: CONFIRMAR  ·  ESC: VOLTAR  ·  F11: TELA CHEIA", 0.9, COL_MUTED, fa_left);
 }
 
 function draw_menu_home() {
