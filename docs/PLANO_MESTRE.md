@@ -151,3 +151,25 @@ Esta decisão **substitui apenas o escopo originalmente previsto para a v0.1.0**
 - Separar progressivamente física, controle de desafios e apresentação sem mudar o funcionamento validado.
 - Integrar a missão Rota de colisão do JSON com um motor de avaliação desacoplado.
 - Acrescentar ferramentas pedagógicas, histórico e evolução por domínio.
+
+## Atualização v0.1.1 — Fonte e aprimoramento de IHC
+
+**Motivação:** relato de caracteres com renderização incorreta e inconsistências de idioma durante a execução.
+
+### Entregas do marco
+
+1. Adotar Segoe UI como fonte de sistema no Windows, com alternativa Arial.
+2. Carregar caracteres de U+0020 até U+00FF para português, símbolo °, ² e ±.
+3. Definir três tamanhos de fonte para corpo, destaque e título, sem novos recursos .yy.
+4. Padronizar os textos de botões, instruções e feedbacks em português brasileiro.
+5. Corrigir as mensagens de erro por distância antes ou além do alvo.
+6. Melhorar legibilidade, hierarquia tipográfica, rótulos e espaçamentos.
+7. Acrescentar botões de ajuste fino - e + ao controle deslizante.
+8. Criar verificações automatizadas que detectem caracteres sem glifo na faixa adotada.
+9. Integrar o PR na main após testes, conforme regra permanente.
+
+**Critério técnico:** arquivos continuam válidos, ações e fórmulas não regrediram e testes automatizados passaram.
+
+**Validação visual pendente:** verificar no GameMaker que a fonte carrega, todos os acentos são exibidos, textos não se sobrepõem e controles funcionam com F5. Fontes de sistema são adequadas ao alvo Windows atual, mas, para outras plataformas, deverão ser migradas para recursos embutidos do GameMaker.
+
+**Próximas prioridades:** validar capturas reais de todas as telas, depois separar scripts e avançar para integração de novos desafios educativos.
