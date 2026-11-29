@@ -119,3 +119,17 @@ Os testes automáticos verificam fórmulas de escalonamento, geometria da barra 
 - [ ] A alteração dos metadados não muda a aparência dos sprites, a Física, os controles ou as fases.
 
 O teste `tools/check_gamemaker.py` agora inspeciona recursos aninhados que tenham `resourceType`, impedindo omissões de `resourceVersion` como a que bloqueou o carregamento. Ele não substitui a importação real na IDE.
+
+## Sprites ilustrados — v0.1.6
+
+- [ ] Abrir `rm_main` e os sprites `spr_carro`, `spr_alvo`, `spr_roda` e `spr_cano` sem erros de parsing.
+- [ ] Os desenhos são os aprovados: carro vermelho, bandeira amarela e canhão metálico.
+- [ ] Todos os sprites podem ser modificados pelo Sprite Editor, inclusive camadas.
+- [ ] O carro anda com a simulação de MRUV e permanece apoiado no terreno.
+- [ ] A bandeira acompanha a distância variável do alvo e mantém a margem somente no cálculo.
+- [ ] A base do canhão fica no chão e o cano gira conforme o valor da régua sem deslocar o suporte.
+- [ ] As trajetórias, as três modalidades, o menu, a tela cheia e o feedback continuam funcionando.
+- [ ] Os PNGs das camadas têm o mesmo conteúdo dos quadros, dimensões corretas e origens coerentes.
+- [ ] O teste de regressão rejeita imagens trocadas ou campos `sequence.resourceVersion` ausentes.
+
+Os testes automatizados conferem os arquivos e a ligação da arte com o GML. O teste visual e a compilação **F5 no GameMaker Windows ainda são necessários**.
