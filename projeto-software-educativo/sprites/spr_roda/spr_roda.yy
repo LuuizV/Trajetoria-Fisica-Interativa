@@ -2,9 +2,9 @@
   "$GMSprite": "v2",
   "%Name": "spr_roda",
   "bboxMode": 0,
-  "bbox_bottom": 109,
+  "bbox_bottom": 97,
   "bbox_left": 0,
-  "bbox_right": 136,
+  "bbox_right": 99,
   "bbox_top": 0,
   "collisionKind": 1,
   "collisionTolerance": 0,
@@ -22,7 +22,7 @@
   ],
   "gridX": 0,
   "gridY": 0,
-  "height": 110,
+  "height": 98,
   "HTile": false,
   "layers": [
     {
@@ -131,8 +131,8 @@
     ],
     "visibleRange": null,
     "volume": 1,
-    "xorigin": 53,
-    "yorigin": 86,
+    "xorigin": 50,
+    "yorigin": 31,
     "resourceVersion": "2.0"
   },
   "swatchColours": null,
@@ -143,5 +143,5 @@
   },
   "type": 0,
   "VTile": false,
-  "width": 137
+  "width": 100
 }

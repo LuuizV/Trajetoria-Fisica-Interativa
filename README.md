@@ -1,6 +1,6 @@
 # Trajetória — Laboratório Interativo de Física
 
-**v0.1.6 — Sprites ilustrados do canhão, carro e bandeira integrados ao projeto atual.**
+**v0.1.7 — Canhão articulado corrigido: base fixa e projétil disparado pela boca do cano.**
 
 Este projeto GameMaker (GML) recupera os mecanismos úteis de `Simulador_Claude (2).zip` e substitui a apresentação inicial por uma navegação visual orientada a aprendizagem.
 
@@ -47,6 +47,16 @@ A interface utiliza **Segoe UI** no Windows, em tamanhos diferentes para corpo, 
 - A janela pode ser redimensionada arrastando a borda; o limite mínimo é **960×540** para manter os textos legíveis.
 - O atalho **F11** alterna tela cheia. Os cliques são lidos nas coordenadas do GUI, compatíveis com a escala.
 - No painel inferior, o nome da grandeza fica à esquerda, a **régua com o valor móvel sob o marcador** ao centro e **TESTAR** à direita.
+
+## Correção do canhão articulado — v0.1.7
+
+O canhão usa dois sprites independentes no GameMaker: `spr_roda` (**base fixa**) e `spr_cano` (**peça móvel**). A base fica apoiada no chão; o cano gira ao ajustar o ângulo. O pivô dos dois sprites é comum.
+
+A **bolinha nasce na boca do cano** — não no centro da roda — e a trilha começa exatamente na mesma posição. O cálculo do lançamento oblíquo também foi atualizado: altura de saída, tempo de voo, alvo gerado, distância final e explicação didática utilizam a nova origem, preservando respostas corretas e a tolerância de ±2 m. A base deixou de ser desenhada duas vezes.
+
+As duas imagens permanecem editáveis no Sprite Editor. Para modificar o pivô, as origens ou a boca do canhão, consulte o [manual de edição visual](docs/EDICAO_VISUAL_GAMEMAKER.md) antes de mudar as coordenadas.
+
+**Fonte oficial do código: a branch `main` deste repositório.** Não há dependência de projetos ZIP separados.
 
 ## Artes ilustradas integradas — v0.1.6
 

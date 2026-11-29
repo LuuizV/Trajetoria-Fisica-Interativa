@@ -271,3 +271,20 @@ Guia: `docs/EDICAO_VISUAL_GAMEMAKER.md`. A compilação e a execução com F5 no
 7. Não declarar a compilação visual concluída sem F5 no GameMaker real.
 
 **Limitação mantida:** painel e textos são dinâmicos em Draw GUI, portanto nem todos os controles da interface são arrastáveis no Room Editor. Os sprites ilustrados são recursos nativos editáveis pelo Sprite Editor.
+
+## Correção v0.1.7 — Canhão articulado com boca física
+
+**Origem:** o teste visual do GameMaker mostrou a base e o cano sobrepostos de forma incorreta e o projétil saindo da base.
+
+**Entregas:**
+- Substituir as imagens dos sprites nativos existentes `spr_roda` e `spr_cano`, com base fixa e cano móvel gerados especificamente para o jogo.
+- Preservar recursos e caminhos no `.yyp` e `.yy`, alterando somente o PNG do quadro, a camada correspondente, dimensões e origens.
+- Construir um pivô compartilhado e calcular a boca a partir do mesmo sprite e da mesma rotação usados pelo desenho.
+- Iniciar bolinha e trilha na boca do cano, sem salto visual.
+- Corrigir lançamento oblíquo com altura de saída real: `t = [vy + sqrt(vy² + 2*g*h)] / g`; distância final `x0 + vx*t`.
+- Gerar os alvos com o modelo corrigido e atualizar explicação didática, mantendo ±2 m de margem de acerto.
+- Evitar renderizar a instância do canhão duas vezes.
+- Preservar menu, barra de ângulo, responsividade, carro, bandeira, dicas e as seis fases.
+- Testar geometria de imagens, assinatura/hash PNG, ângulos e velocidades na CI; exigir teste F5 para validar a imagem e o compilador GameMaker.
+
+**Fonte única:** desenvolver diretamente na `main` do repositório GitHub via branches de trabalho e PRs. Não integrar projetos ZIP paralelos.
