@@ -12,8 +12,11 @@ if (instance_exists(obj_solo)) {
     GROUND_Y = solo_inst.y;
 }
 if (instance_exists(obj_canhao)) {
-    // Mover a instância no Room Editor atualiza também a origem da simulação.
-    ORIGIN_X = instance_find(obj_canhao, 0).x;
+    // A instância guarda posição e escala; somente Draw GUI pinta as duas peças.
+    // Evita a cópia automática sobreposta ao desenho articulado do canhão.
+    var canhao_inst = instance_find(obj_canhao, 0);
+    ORIGIN_X = canhao_inst.x;
+    canhao_inst.visible = false;
 }
 mouse_gui_x = device_mouse_x_to_gui(0);
 mouse_gui_y = device_mouse_y_to_gui(0);
