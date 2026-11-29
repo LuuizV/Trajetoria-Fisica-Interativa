@@ -409,8 +409,8 @@ function make_explain() {
             var x0 = (muzzle.x - ORIGIN_X) / lv.ppm;
             return "O projétil sai da boca do canhão, a " + fmt(h, 1)
                 + " m de altura.\n"
-                + "t = (v0·senθ + raiz[(v0·senθ)² + 2·g·h]) / g.\n"
-                + "Alcance = " + fmt(x0, 1) + " + v0·cosθ·t; "
+                + "t = (v0·sen(a) + raiz[(v0·sen(a))² + 2·g·h]) / g.\n"
+                + "Alcance = " + fmt(x0, 1) + " + v0·cos(a)·t; "
                 + "ângulo de referência: " + fmt(lv.solution, 0) + "°.";
         }
         case 1: {
