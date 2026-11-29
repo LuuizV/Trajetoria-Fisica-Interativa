@@ -17,22 +17,33 @@ A partir da v0.1.5, os elementos do cenário deixam de depender inteiramente de 
 | Canhão | `obj_canhao` | `spr_roda` | Sprite Editor muda a base; mover X altera a origem física de disparo |
 | Cano do canhão | — | `spr_cano` | Sprite Editor muda o cano, cuja rotação acompanha o ângulo selecionado |
 
-## Artes ilustradas aplicadas (v0.1.6)
+## Canhão articulado e origem da bolinha (v0.1.7)
 
-Foram substituídos os desenhos provisórios por três artes geradas para o projeto:
-um carro vermelho, uma bandeira amarela e um canhão metálico. O canhão foi
-recortado em duas camadas compatíveis para continuar girando ao ajustar o ângulo.
+A implementação usa duas peças com arquivos de imagem e origens próprias:
 
-- `spr_carro`: 86 × 56, origem **85,55** (base dianteira), alinhada ao solo.
-- `spr_alvo`: 46 × 95, origem **14,94** (base da haste), alinhada ao alvo.
-- `spr_roda`: 137 × 110, origem **53,86** (apoio do canhão).
-- `spr_cano`: 137 × 110, origem **53,47** (pivô de giro do cano).
+| Componente | Recurso | Tamanho | Origem personalizada |
+| --- | --- | --- | --- |
+| Base e roda (fixa) | `spr_roda` | 100×98 | (50, 31) |
+| Cano e suporte móvel | `spr_cano` | 124×113 | (57, 64) |
 
-As imagens estão disponíveis tanto na moldura da animação quanto na camada de
-edição dos sprites, para permitir modificações no Sprite Editor. **Se mudar a
-origem do canhão ou o desenho do cano**, confira com F5 se o giro continua
-alinhado à base e ao lançamento. Os desenhos nativos do solo e do botão DICA
-continuam os mesmos nesta atualização.
+Ambas são desenhadas no **mesmo pivô de mundo** em `obj_app`. A base encosta no `GROUND_Y`; a posição X do pivô segue `obj_canhao`, que pode ser movido pela sala `rm_main`.
+
+A boca da peça móvel fica aproximadamente no ponto local **(114, 34)**. Relativamente à origem `(57,64)`, isso corresponde a `(+57, −30)` pixels. A orientação natural da arte é **27,7585°**. O código rotaciona o cano por `angulo − 27,7585°` e calcula a posição de saída aplicando a mesma rotação ao vetor da boca.
+
+**Física:** em vez de projetar uma bolinha a partir da roda, o lançamento usa o ponto real da boca para definir posição inicial. Sua altura acima do solo entra no cálculo do tempo de voo, a distância gerada para o alvo e a verificação de acerto. Assim, a bola permanece na boca em `t=0` e pousa no chão conforme o modelo de lançamento a partir de altura positiva.
+
+Para editar no GameMaker:
+
+1. Abra `spr_roda` para modificar somente a base; não inclua nela o cano.
+2. Abra `spr_cano` para modificar somente a peça que gira; não inclua a roda fixa.
+3. Use a ferramenta de origem personalizada para manter o encaixe do cano na base.
+4. Se mudar a posição da abertura ou a origem de `spr_cano`, atualize **`CANNON_MUZZLE_DX`**, **`CANNON_MUZZLE_DY`** e **`CANNON_ART_ANGLE`** em `Create_0.gml`.
+5. Se mudar o ponto de encaixe da base, ajuste sua origem no Sprite Editor.
+6. Ao alterar a escala na sala, prefira **X e Y iguais** para preservar a orientação visual e física do cano.
+
+A instância do canhão funciona como controlador de posição e escala; seu desenho automático é ocultado em execução para evitar uma segunda base. O desenho final dos dois sprites ocorre na camada GUI.
+
+As outras artes permanecem: `spr_carro` é o carro vermelho; `spr_alvo` é a bandeira amarela. Solo e botão DICA continuam editáveis.
 
 ## Passo a passo no GameMaker
 
