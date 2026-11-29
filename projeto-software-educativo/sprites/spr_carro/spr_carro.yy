@@ -2,9 +2,9 @@
   "$GMSprite": "v2",
   "%Name": "spr_carro",
   "bboxMode": 0,
-  "bbox_bottom": 47,
+  "bbox_bottom": 55,
   "bbox_left": 0,
-  "bbox_right": 53,
+  "bbox_right": 85,
   "bbox_top": 0,
   "collisionKind": 1,
   "collisionTolerance": 0,
@@ -22,7 +22,7 @@
   ],
   "gridX": 0,
   "gridY": 0,
-  "height": 48,
+  "height": 56,
   "HTile": false,
   "layers": [
     {
@@ -131,8 +131,8 @@
     ],
     "visibleRange": null,
     "volume": 1,
-    "xorigin": 53,
-    "yorigin": 47,
+    "xorigin": 85,
+    "yorigin": 55,
     "resourceVersion": "2.0"
   },
   "swatchColours": null,
@@ -143,5 +143,5 @@
   },
   "type": 0,
   "VTile": false,
-  "width": 54
+  "width": 86
 }

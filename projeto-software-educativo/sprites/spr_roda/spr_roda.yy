@@ -2,9 +2,9 @@
   "$GMSprite": "v2",
   "%Name": "spr_roda",
   "bboxMode": 0,
-  "bbox_bottom": 41,
+  "bbox_bottom": 109,
   "bbox_left": 0,
-  "bbox_right": 41,
+  "bbox_right": 136,
   "bbox_top": 0,
   "collisionKind": 1,
   "collisionTolerance": 0,
@@ -22,7 +22,7 @@
   ],
   "gridX": 0,
   "gridY": 0,
-  "height": 42,
+  "height": 110,
   "HTile": false,
   "layers": [
     {
@@ -40,7 +40,7 @@
   ],
   "name": "spr_roda",
   "nineSlice": null,
-  "origin": 4,
+  "origin": 9,
   "parent": {
     "name": "projeto-software-educativo",
     "path": "projeto-software-educativo.yyp"
@@ -131,8 +131,8 @@
     ],
     "visibleRange": null,
     "volume": 1,
-    "xorigin": 21,
-    "yorigin": 21,
+    "xorigin": 53,
+    "yorigin": 86,
     "resourceVersion": "2.0"
   },
   "swatchColours": null,
@@ -143,5 +143,5 @@
   },
   "type": 0,
   "VTile": false,
-  "width": 42
+  "width": 137
 }
