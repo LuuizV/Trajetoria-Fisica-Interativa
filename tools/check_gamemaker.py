@@ -60,8 +60,8 @@ def check():
     illustrated = {
         "spr_carro": (86, 56, 85, 55, "941a84461cef5156975f0bed5107703f8bc8ce37db7d7746e55983de32b5e458"),
         "spr_alvo": (46, 95, 14, 94, "a428791a310eff8b1997bacdbf99b37f482f1465318d2f4d83bbd9d70e70e55e"),
-        "spr_roda": (137, 110, 53, 86, "d2fc57baf920940c8c930235f73933ea176866cc6e283d801849fbc3f39397ba"),
-        "spr_cano": (137, 110, 53, 47, "6642bf2d75ac0152f747b621248a9b477bb040b0ef55642d51ef9cf83a3e704b"),
+        "spr_roda": (100, 98, 50, 31, "395ef966d2e6091c8c8ec59b1ef1627833be27d0d94e2db68f56017c53ad592c"),
+        "spr_cano": (124, 113, 57, 64, "9d9637c7c7dd78d98d3fed84e08765ce5da2b00eb5f45d958242104b7c3b9217"),
     }
     import hashlib
 
