@@ -114,7 +114,7 @@ def test_responsive_layout() -> None:
                          .read_text(encoding="utf-8"))
     assert options["option_windows_resize_window"] is True
     assert options["option_windows_allow_fullscreen_switching"] is True
-    assert options["option_windows_version"] == "0.1.5.0"
+    assert options["option_windows_version"] == "0.1.6.0"
 
     # O tamanho lógico é sempre 1280x720; a janela pode mudar sem distorcer.
     assert "display_set_gui_size(1280, 720)" not in CREATE
