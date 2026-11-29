@@ -91,29 +91,13 @@ if (state == "menu") {
 
     if (lv.type == 0) {
         // Lançamento oblíquo: canhão e posição do projétil.
-        var cx = to_x(0);
-        var cy = GROUND_Y - BALL_R;
-        if (instance_exists(obj_canhao)) {
-            var canhao_visual = instance_find(obj_canhao, 0);
-            var cy_visual = cy + (canhao_visual.y - 542);
-            // Ilustracao gerada para o jogo, separada em cano e suporte.
-            // O suporte fica apoiado no chao; o cano gira em torno do eixo.
-            // A arte original foi desenhada cerca de 20 graus acima da horizontal.
-            var cannon_ground = cy_visual + BALL_R;
-            var pivot_offset_y = sprite_get_yoffset(spr_cano) - sprite_get_yoffset(spr_roda);
-            draw_sprite_ext(spr_cano, 0, cx, cannon_ground + pivot_offset_y,
-                            canhao_visual.image_xscale, canhao_visual.image_yscale,
-                            param - 20, c_white, 1);
-            draw_sprite_ext(canhao_visual.sprite_index, 0, cx, cannon_ground,
-                            canhao_visual.image_xscale, canhao_visual.image_yscale,
-                            canhao_visual.image_angle, c_white, 1);
-        } else {
-            draw_set_colour(COL_STROKE);
-            draw_line_width(cx, cy, cx + lengthdir_x(47, param),
-                            cy + lengthdir_y(47, param), 13);
-            draw_set_colour(COL_SURFACE);
-            draw_circle(cx, cy, 19, false);
-        }
+        // Sprites independentes. Base apoiada no chão, cano no MESMO pivô.
+        var cannon = cannon_pivot();
+        draw_sprite_ext(spr_roda, 0, cannon.x, cannon.y,
+                        cannon.sx, cannon.sy, 0, c_white, 1);
+        draw_sprite_ext(spr_cano, 0, cannon.x, cannon.y,
+                        cannon.sx, cannon.sy, param - CANNON_ART_ANGLE,
+                        c_white, 1);
 
     } else if (lv.type == 1) {
         // Lançamento horizontal: plataforma com altura H.
@@ -159,11 +143,14 @@ if (state == "menu") {
         }
         draw_set_alpha(1);
         if (state != "aim" || lv.type != 0) {
+            // Para o oblíquo, state_at(0) é a boca do cano, não o centro da base.
             var body = state_at(sim.t);
+            var body_x = to_x(body.x);
+            var body_y = to_y(body.y);
             draw_set_colour(COL_ACCENT);
-            draw_circle(to_x(body.x), to_y(body.y), BALL_R, false);
+            draw_circle(body_x, body_y, BALL_R, false);
             draw_set_colour(c_white);
-            draw_circle(to_x(body.x) - 2, to_y(body.y) - 2, 2, false);
+            draw_circle(body_x - 2, body_y - 2, 2, false);
         }
     }
 
