@@ -114,7 +114,7 @@ def test_responsive_layout() -> None:
                          .read_text(encoding="utf-8"))
     assert options["option_windows_resize_window"] is True
     assert options["option_windows_allow_fullscreen_switching"] is True
-    assert options["option_windows_version"] == "0.1.6.0"
+    assert options["option_windows_version"] == "0.1.7.0"
 
     # O tamanho lógico é sempre 1280x720; a janela pode mudar sem distorcer.
     assert "display_set_gui_size(1280, 720)" not in CREATE
@@ -241,13 +241,21 @@ def test_educational_hud() -> None:
     assert "hint_open = true;" in CREATE
     assert "dica_contextual()" in DRAW
     assert "GROUND_Y = 550;" in CREATE
-    assert "ORIGIN_X = instance_find(obj_canhao, 0).x;" in STEP
-    assert "draw_sprite_ext(canhao_visual.sprite_index" in DRAW
-    assert "draw_sprite_ext(spr_cano, 0" in DRAW
-    assert "sprite_get_yoffset(spr_cano) - sprite_get_yoffset(spr_roda)" in DRAW
-    assert "var cannon_ground = cy_visual + BALL_R;" in DRAW
-    assert "param - 20, c_white, 1" in DRAW, "Cano deve girar com o angulo, compensando a arte"
-    assert "draw_sprite_ext(canhao_visual.sprite_index, 0, cx, cannon_ground" in DRAW
+    assert "ORIGIN_X = canhao_inst.x;" in STEP
+    assert "canhao_inst.visible = false;" in STEP, "Evita desenho duplicado da base"
+    assert "var cannon = cannon_pivot();" in DRAW
+    assert "draw_sprite_ext(spr_roda, 0, cannon.x, cannon.y" in DRAW
+    assert "draw_sprite_ext(spr_cano, 0, cannon.x, cannon.y" in DRAW
+    assert "param - CANNON_ART_ANGLE" in DRAW, "Rotacao deve compensar o angulo original"
+    assert "function cannon_muzzle(" in CREATE
+    assert "CANNON_MUZZLE_DX = 57;" in CREATE
+    assert "CANNON_MUZZLE_DY = -30;" in CREATE
+    assert "L.dist = round(cannon_range(angle, v0, L.ppm));" in CREATE
+    assert "sim.t_end = cannon_flight_time(param, lv.v0, lv.ppm);" in CREATE
+    assert "array_push(trail, [muzzle.x, muzzle.y]);" in CREATE
+    assert "var muzzle = cannon_muzzle(sim.p);" in CREATE
+    assert "s.x = muzzle_x + vx0 * _t;" in CREATE
+    assert "s.y = max(0, muzzle_h + vy0 * _t - 0.5 * G * _t * _t);" in CREATE
     assert "front + (carro_visual.x - 100)" in DRAW
     assert "GROUND_Y + (carro_visual.y - 550)" in DRAW
     assert "draw_sprite_ext(carro_visual.sprite_index" in DRAW
@@ -257,14 +265,44 @@ def test_educational_hud() -> None:
 
 def test_physics_regressions() -> None:
     g = 9.8
-    # Gerador original de lançamento oblíquo: todas as combinações precisam
-    # aceitar um ângulo inteiro na faixa do controle com margem de 2 metros.
-    for v in (20, 22, 25, 28, 30):
-        for angle in range(20, 71):
-            target = round(v * v * math.sin(math.radians(2 * angle)) / g)
-            dif = min(abs(v*v*math.sin(math.radians(2*theta))/g - target)
-                      for theta in range(5, 86))
-            assert dif <= 2, ("Oblíquo sem solução", v, angle, dif)
+    # Gerar a distância a partir da boca real do sprite em cada ângulo.
+    # A primeira amostra da trajetória deve ser o centro da boca.
+    pivot_x, pivot_y = 100.0, 550.0 - (98 - 31)
+    image_dx, image_dy = 57.0, -30.0
+    art_angle = math.degrees(math.atan2(-image_dy, image_dx))
+    assert math.isclose(art_angle, 27.7585, abs_tol=0.001)
+
+    def launch_geometry(degrees: float, speed: float):
+        r = math.radians(degrees - art_angle)
+        muzzle_x = pivot_x + image_dx*math.cos(r) + image_dy*math.sin(r)
+        muzzle_y = pivot_y - image_dx*math.sin(r) + image_dy*math.cos(r)
+        height = (550 - 8 - muzzle_y) / 11
+        x0 = (muzzle_x - pivot_x) / 11
+        vy = speed * math.sin(math.radians(degrees))
+        vx = speed * math.cos(math.radians(degrees))
+        t = (vy + math.sqrt(vy*vy + 2*g*height)) / g
+        landing = x0 + vx*t
+        return muzzle_x, muzzle_y, height, x0, vx, vy, t, landing
+
+    for speed in (20, 22, 25, 28, 30):
+        for angle in range(5, 86):
+            mx, my, h, x0, vx, vy, t, landing = launch_geometry(angle, speed)
+            # Coordenada world no tempo zero === origem da boca, sem salto.
+            assert math.isclose(100 + 11*x0, mx, abs_tol=1e-8)
+            assert math.isclose(550 - 8 - 11*h, my, abs_tol=1e-8)
+            assert h > 0 and t > 0
+            assert abs(h + vy*t - 0.5*g*t*t) < 1e-8
+            assert math.isclose(x0 + vx*t, landing, abs_tol=1e-8)
+            if 20 <= angle <= 70:
+                target = round(landing)
+                assert abs(landing-target) <= 0.5
+                assert abs(landing-target) <= 2, ("Oblíquo sem solução", speed, angle)
+
+    # Checar o pivô visual e a boca para ângulos extremos e intermediários.
+    for angle in (5, 20, 30, 45, 60, 70, 85):
+        mx, my, *_ = launch_geometry(angle, 25)
+        assert mx > pivot_x
+        assert my < pivot_y
 
     # Lançamento horizontal, parâmetro com casas decimais.
     for h in (20, 25, 30, 35, 40):
