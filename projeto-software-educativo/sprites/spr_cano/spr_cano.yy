@@ -2,9 +2,9 @@
   "$GMSprite": "v2",
   "%Name": "spr_cano",
   "bboxMode": 0,
-  "bbox_bottom": 109,
+  "bbox_bottom": 112,
   "bbox_left": 0,
-  "bbox_right": 136,
+  "bbox_right": 123,
   "bbox_top": 0,
   "collisionKind": 1,
   "collisionTolerance": 0,
@@ -22,7 +22,7 @@
   ],
   "gridX": 0,
   "gridY": 0,
-  "height": 110,
+  "height": 113,
   "HTile": false,
   "layers": [
     {
@@ -131,8 +131,8 @@
     ],
     "visibleRange": null,
     "volume": 1,
-    "xorigin": 53,
-    "yorigin": 47,
+    "xorigin": 57,
+    "yorigin": 64,
     "resourceVersion": "2.0"
   },
   "swatchColours": null,
@@ -143,5 +143,5 @@
   },
   "type": 0,
   "VTile": false,
-  "width": 137
+  "width": 124
 }
