@@ -60,6 +60,11 @@ G = 9.8;
 GROUND_Y = 550; // referência de fallback; obj_solo na sala define a altura
 ORIGIN_X = 100;
 BALL_R = 8;
+// Coordenadas da boca no PNG do cano, relativas à origem (57,64).
+// Mesma transformação é usada no desenho e no lançamento físico.
+CANNON_MUZZLE_DX = 57;
+CANNON_MUZZLE_DY = -30;
+CANNON_ART_ANGLE = 27.7585;
 MAX_TRIES = 3;
 TOTAL_LEVELS = 6;
 
@@ -163,6 +168,49 @@ function hit(_x1, _y1, _x2, _y2) {
 function to_x(_m) { return ORIGIN_X + _m * lv.ppm; }
 function to_y(_m) { return GROUND_Y - _m * lv.ppm - BALL_R; }
 
+// Pivô do canhão na sala: a base está apoiada no nível físico do solo.
+// As instâncias são configuráveis pelo Room Editor e os sprites pelo Sprite Editor.
+function cannon_pivot() {
+    var p = {x: ORIGIN_X, y: GROUND_Y - 67, sx: 1, sy: 1};
+    if (instance_exists(obj_canhao)) {
+        var cannon = instance_find(obj_canhao, 0);
+        p.x = cannon.x;
+        p.sx = cannon.image_xscale;
+        p.sy = cannon.image_yscale;
+        if (cannon.sprite_index >= 0) {
+            p.y = GROUND_Y - (sprite_get_height(cannon.sprite_index)
+                 - sprite_get_yoffset(cannon.sprite_index)) * p.sy;
+        }
+    }
+    return p;
+}
+
+// A rotação visual e o ponto de disparo usam o MESMO pivô e a MESMA arte.
+// A boca é medida dentro do sprite, não inferida da base ou de um ângulo fixo.
+function cannon_muzzle(_angle) {
+    var pivot = cannon_pivot();
+    var rotation = _angle - CANNON_ART_ANGLE;
+    var dx = CANNON_MUZZLE_DX * pivot.sx;
+    var dy = CANNON_MUZZLE_DY * pivot.sy;
+    return {
+        x: pivot.x + dx * dcos(rotation) + dy * dsin(rotation),
+        y: pivot.y - dx * dsin(rotation) + dy * dcos(rotation)
+    };
+}
+
+function cannon_flight_time(_angle, _v0, _ppm) {
+    var muzzle = cannon_muzzle(_angle);
+    var h = max(0, (GROUND_Y - BALL_R - muzzle.y) / _ppm);
+    var vy = _v0 * dsin(_angle);
+    return (vy + sqrt(vy * vy + 2 * G * h)) / G;
+}
+
+function cannon_range(_angle, _v0, _ppm) {
+    var muzzle = cannon_muzzle(_angle);
+    var t = cannon_flight_time(_angle, _v0, _ppm);
+    return (muzzle.x - ORIGIN_X) / _ppm + _v0 * dcos(_angle) * t;
+}
+
 // O gerador e os 3 modelos abaixo são adaptação direta do jogo enviado.
 function make_level(_type) {
     var L = {type: _type, tol: 2, ppm: 11};
@@ -172,7 +220,9 @@ function make_level(_type) {
             var angle = irandom_range(20, 70);
             L.title = "Lançamento oblíquo";
             L.v0 = v0;
-            L.dist = round(v0 * v0 * dsin(2 * angle) / G);
+            L.solution = angle;
+            // O alvo considera a altura verdadeira de saída da boca do canhão.
+            L.dist = round(cannon_range(angle, v0, L.ppm));
             L.param_name = "Ângulo de lançamento";
             L.unit = "°";
             L.pmin = 5; L.pmax = 85; L.pstart = 30;
@@ -307,8 +357,11 @@ function state_at(_t) {
         case 0: {
             var vx0 = lv.v0 * dcos(sim.p);
             var vy0 = lv.v0 * dsin(sim.p);
-            s.x = vx0 * _t;
-            s.y = max(0, vy0 * _t - 0.5 * G * _t * _t);
+            var muzzle = cannon_muzzle(sim.p);
+            var muzzle_x = (muzzle.x - ORIGIN_X) / lv.ppm;
+            var muzzle_h = max(0, (GROUND_Y - BALL_R - muzzle.y) / lv.ppm);
+            s.x = muzzle_x + vx0 * _t;
+            s.y = max(0, muzzle_h + vy0 * _t - 0.5 * G * _t * _t);
             s.vx = vx0;
             s.vy = vy0 - G * _t;
         } break;
@@ -335,7 +388,12 @@ function launch() {
     sim.p = param;
     sim.t = 0;
     switch (lv.type) {
-        case 0: sim.t_end = 2 * lv.v0 * dsin(param) / G; break;
+        case 0: {
+            sim.t_end = cannon_flight_time(param, lv.v0, lv.ppm);
+            var muzzle = cannon_muzzle(param);
+            // O primeiro ponto da trilha coincide com a saída do cano.
+            array_push(trail, [muzzle.x, muzzle.y]);
+        } break;
         case 1: sim.t_end = sqrt(2 * lv.H / G); break;
         case 2: sim.t_end = lv.v0 / param; break;
     }
@@ -346,12 +404,14 @@ function launch() {
 function make_explain() {
     switch (lv.type) {
         case 0: {
-            var arg = clamp(lv.dist * G / sqr(lv.v0), 0, 1);
-            var a = 0.5 * darcsin(arg);
-            return "Alcance = v0² · sen(2·ângulo) / g\n"
-                + "sen(2·ângulo) = " + fmt(lv.dist, 0) + " · 9,8 / "
-                + fmt(sqr(lv.v0), 0) + " = " + fmt(arg, 3) + "\n"
-                + "Ângulo aprox. " + fmt(a, 1) + "° ou " + fmt(90 - a, 1) + "°.";
+            var muzzle = cannon_muzzle(lv.solution);
+            var h = max(0, (GROUND_Y - BALL_R - muzzle.y) / lv.ppm);
+            var x0 = (muzzle.x - ORIGIN_X) / lv.ppm;
+            return "O projétil sai da boca do canhão, a " + fmt(h, 1)
+                + " m de altura.\n"
+                + "t = (v0·senθ + raiz[(v0·senθ)² + 2·g·h]) / g.\n"
+                + "Alcance = " + fmt(x0, 1) + " + v0·cosθ·t; "
+                + "ângulo de referência: " + fmt(lv.solution, 0) + "°.";
         }
         case 1: {
             var t = sqrt(2 * lv.H / G);
