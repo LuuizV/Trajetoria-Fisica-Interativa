@@ -96,10 +96,15 @@ if (state == "menu") {
         if (instance_exists(obj_canhao)) {
             var canhao_visual = instance_find(obj_canhao, 0);
             var cy_visual = cy + (canhao_visual.y - 542);
-            // Sprites nativos: o cano gira com o ângulo escolhido.
-            draw_sprite_ext(spr_cano, 0, cx, cy_visual, 1, 1,
-                            param, c_white, 1);
-            draw_sprite_ext(canhao_visual.sprite_index, 0, cx, cy_visual,
+            // Ilustracao gerada para o jogo, separada em cano e suporte.
+            // O suporte fica apoiado no chao; o cano gira em torno do eixo.
+            // A arte original foi desenhada cerca de 20 graus acima da horizontal.
+            var cannon_ground = cy_visual + BALL_R;
+            var pivot_offset_y = sprite_get_yoffset(spr_cano) - sprite_get_yoffset(spr_roda);
+            draw_sprite_ext(spr_cano, 0, cx, cannon_ground + pivot_offset_y,
+                            canhao_visual.image_xscale, canhao_visual.image_yscale,
+                            param - 20, c_white, 1);
+            draw_sprite_ext(canhao_visual.sprite_index, 0, cx, cannon_ground,
                             canhao_visual.image_xscale, canhao_visual.image_yscale,
                             canhao_visual.image_angle, c_white, 1);
         } else {

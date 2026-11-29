@@ -56,6 +56,15 @@ def check():
     assert instance_by_object["obj_dica"]["y"] > 174
     assert len(room["instanceCreationOrder"]) == len(instances)
 
+    # Arte aprovada: dimensoes e origens que mantem o posicionamento fisico.
+    illustrated = {
+        "spr_carro": (86, 56, 85, 55, "941a84461cef5156975f0bed5107703f8bc8ce37db7d7746e55983de32b5e458"),
+        "spr_alvo": (46, 95, 14, 94, "a428791a310eff8b1997bacdbf99b37f482f1465318d2f4d83bbd9d70e70e55e"),
+        "spr_roda": (137, 110, 53, 86, "d2fc57baf920940c8c930235f73933ea176866cc6e283d801849fbc3f39397ba"),
+        "spr_cano": (137, 110, 53, 47, "6642bf2d75ac0152f747b621248a9b477bb040b0ef55642d51ef9cf83a3e704b"),
+    }
+    import hashlib
+
     # Sprites editáveis possuem quadro de imagem e camada originais válidos.
     for sprite_name in ("spr_solo", "spr_alvo", "spr_dica", "spr_carro", "spr_cano", "spr_roda"):
         sprite = load(ROOT / f"sprites/{sprite_name}/{sprite_name}.yy")
@@ -95,6 +104,12 @@ def check():
         width, height = struct.unpack(">II", png[16:24])
         assert (width, height) == (sprite["width"], sprite["height"])
         assert layer_path.read_bytes() == png
+        if sprite_name in illustrated:
+            w, h, origin_x, origin_y, expected_sha = illustrated[sprite_name]
+            assert (sprite["width"], sprite["height"]) == (w, h)
+            assert sprite["origin"] == 9, f"Origem personalizada ausente: {sprite_name}"
+            assert (sprite["sequence"]["xorigin"], sprite["sequence"]["yorigin"]) == (origin_x, origin_y)
+            assert hashlib.sha256(png).hexdigest() == expected_sha, f"Imagem gerada alterada: {sprite_name}"
         sequence_frame = (sprite["sequence"]["tracks"][0]["keyframes"]["Keyframes"][0]
                           ["Channels"]["0"]["Id"])
         assert sequence_frame["name"] == frame
