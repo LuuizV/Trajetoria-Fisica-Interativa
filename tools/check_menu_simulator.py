@@ -244,6 +244,12 @@ def test_educational_hud() -> None:
     assert "ORIGIN_X = instance_find(obj_canhao, 0).x;" in STEP
     assert "draw_sprite_ext(canhao_visual.sprite_index" in DRAW
     assert "draw_sprite_ext(spr_cano, 0" in DRAW
+    assert "sprite_get_yoffset(spr_cano) - sprite_get_yoffset(spr_roda)" in DRAW
+    assert "var cannon_ground = cy_visual + BALL_R;" in DRAW
+    assert "param - 20, c_white, 1" in DRAW, "Cano deve girar com o angulo, compensando a arte"
+    assert "draw_sprite_ext(canhao_visual.sprite_index, 0, cx, cannon_ground" in DRAW
+    assert "front + (carro_visual.x - 100)" in DRAW
+    assert "GROUND_Y + (carro_visual.y - 550)" in DRAW
     assert "draw_sprite_ext(carro_visual.sprite_index" in DRAW
     assert "instance_exists(obj_carro)" in DRAW
     assert "ui_wrap(192, 382, sim.explain" in DRAW
