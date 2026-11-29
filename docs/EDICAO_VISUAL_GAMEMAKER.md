@@ -17,6 +17,23 @@ A partir da v0.1.5, os elementos do cenário deixam de depender inteiramente de 
 | Canhão | `obj_canhao` | `spr_roda` | Sprite Editor muda a base; mover X altera a origem física de disparo |
 | Cano do canhão | — | `spr_cano` | Sprite Editor muda o cano, cuja rotação acompanha o ângulo selecionado |
 
+## Artes ilustradas aplicadas (v0.1.6)
+
+Foram substituídos os desenhos provisórios por três artes geradas para o projeto:
+um carro vermelho, uma bandeira amarela e um canhão metálico. O canhão foi
+recortado em duas camadas compatíveis para continuar girando ao ajustar o ângulo.
+
+- `spr_carro`: 86 × 56, origem **85,55** (base dianteira), alinhada ao solo.
+- `spr_alvo`: 46 × 95, origem **14,94** (base da haste), alinhada ao alvo.
+- `spr_roda`: 137 × 110, origem **53,86** (apoio do canhão).
+- `spr_cano`: 137 × 110, origem **53,47** (pivô de giro do cano).
+
+As imagens estão disponíveis tanto na moldura da animação quanto na camada de
+edição dos sprites, para permitir modificações no Sprite Editor. **Se mudar a
+origem do canhão ou o desenho do cano**, confira com F5 se o giro continua
+alinhado à base e ao lançamento. Os desenhos nativos do solo e do botão DICA
+continuam os mesmos nesta atualização.
+
 ## Passo a passo no GameMaker
 
 1. Abra `projeto-software-educativo.yyp`, e abra a sala **rm_main**.
