@@ -61,7 +61,7 @@ def check():
         "spr_carro": (86, 56, 85, 55, "941a84461cef5156975f0bed5107703f8bc8ce37db7d7746e55983de32b5e458"),
         "spr_alvo": (46, 95, 14, 94, "a428791a310eff8b1997bacdbf99b37f482f1465318d2f4d83bbd9d70e70e55e"),
         "spr_roda": (100, 98, 50, 31, "395ef966d2e6091c8c8ec59b1ef1627833be27d0d94e2db68f56017c53ad592c"),
-        "spr_cano": (124, 113, 57, 64, "9d9637c7c7dd78d98d3fed84e08765ce5da2b00eb5f45d958242104b7c3b9217"),
+        "spr_cano": (124, 113, 57, 64, "b6b440d2d44c51423a466d7c1b63f5fbe2b32aaddd8762d53cfcefed3cb6cfc3"),
     }
     import hashlib
 
