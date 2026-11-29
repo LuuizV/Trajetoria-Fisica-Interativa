@@ -133,3 +133,21 @@ O teste `tools/check_gamemaker.py` agora inspeciona recursos aninhados que tenha
 - [ ] O teste de regressão rejeita imagens trocadas ou campos `sequence.resourceVersion` ausentes.
 
 Os testes automatizados conferem os arquivos e a ligação da arte com o GML. O teste visual e a compilação **F5 no GameMaker Windows ainda são necessários**.
+
+## Testes do canhão articulado — v0.1.7
+
+- [ ] O GameMaker carrega `spr_roda` e `spr_cano`, inclusive sua `sequence.resourceVersion`.
+- [ ] A base do canhão fica fixa no chão e não aparece duplicada.
+- [ ] Ao ajustar 5°, 20°, 45°, 70° e 85°, só o cano gira; a base não gira.
+- [ ] O eixo do cano permanece encaixado na base durante a rotação.
+- [ ] Ao clicar em TESTAR, **a bolinha surge na boca do cano no primeiro quadro**.
+- [ ] A primeira marca da trajetória coincide com a boca, não com a roda.
+- [ ] O arco continua suave e o projétil pousa no nível do solo.
+- [ ] A distância atingida exibida no resultado coincide com o local onde a bolinha pousa.
+- [ ] Um ângulo correto gerado pelo jogo atinge o alvo dentro da tolerância de ±2 m.
+- [ ] Verificar ângulos baixos e altos e velocidades 20, 22, 25, 28 e 30 m/s.
+- [ ] Repetir com janela redimensionada e com F11; alvo, base e bolinha permanecem alinhados.
+- [ ] Conferir também lançamento horizontal e frenagem: sem regressões visuais e físicas.
+- [ ] Confirmar que o Sprite Editor permite alterar separadamente a base e o cano.
+
+Os testes estruturais e matemáticos do GitHub Actions não substituem a execução do GameMaker com F5.
