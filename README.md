@@ -1,6 +1,6 @@
 # Trajetória — Laboratório Interativo de Física
 
-**v0.1.5 — Cenário editável visualmente, solo mais alto e dicas interativas.**
+**v0.1.6 — Sprites ilustrados do canhão, carro e bandeira integrados ao projeto atual.**
 
 Este projeto GameMaker (GML) recupera os mecanismos úteis de `Simulador_Claude (2).zip` e substitui a apresentação inicial por uma navegação visual orientada a aprendizagem.
 
@@ -47,6 +47,18 @@ A interface utiliza **Segoe UI** no Windows, em tamanhos diferentes para corpo, 
 - A janela pode ser redimensionada arrastando a borda; o limite mínimo é **960×540** para manter os textos legíveis.
 - O atalho **F11** alterna tela cheia. Os cliques são lidos nas coordenadas do GUI, compatíveis com a escala.
 - No painel inferior, o nome da grandeza fica à esquerda, a **régua com o valor móvel sob o marcador** ao centro e **TESTAR** à direita.
+
+## Artes ilustradas integradas — v0.1.6
+
+Os desenhos gerados para o Trajetória foram aplicados **na branch main do próprio projeto** (não no ZIP antigo):
+
+- **`spr_carro`**: carro vermelho ilustrado, redimensionado e com origem na base dianteira, acompanhando a frente do veículo na frenagem.
+- **`spr_alvo`**: bandeira amarela ilustrada, com origem na base da haste, acompanhando os alvos gerados em todas as modalidades.
+- **`spr_roda` + `spr_cano`**: o canhão ilustrado foi separado em duas camadas de arte, suporte e cano, para continuar girando com o ângulo selecionado.
+
+Os PNGs são salvos nas duas posições do recurso GameMaker: **quadro de animação** e **camada editável**; os `.yy` mantêm `sequence.resourceVersion = "2.0"` e origens customizadas. As seis fases, os cálculos e os controles foram preservados.
+
+Esses visuais continuam editáveis pelo **Sprite Editor**, e o posicionamento geral usa as instâncias da sala `rm_main`.
 
 ## Primeira etapa de edição visual nativa
 
