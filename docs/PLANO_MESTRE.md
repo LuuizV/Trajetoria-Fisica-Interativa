@@ -257,3 +257,17 @@ Entregas:
 **Próxima etapa antes de afirmar edição visual integral:** reconstruir painéis e controles com objetos/componentes ou UI Layers editáveis no GameMaker, mantendo a lógica de entrada e escala. Confirmar o suporte exato da IDE 2024.14 usada pelo usuário, testar visualmente cada cena e evitar arquivos `.yy` inválidos.
 
 Guia: `docs/EDICAO_VISUAL_GAMEMAKER.md`. A compilação e a execução com F5 no GameMaker Windows permanecem pendentes até verificação local.
+
+## v0.1.6 — Integração das artes ilustradas na main
+
+**Decisão:** atualizar os recursos de sprite que já existem no repositório principal, sem empregar a cópia antiga `Simulador_Claude` como fonte de código.
+
+1. Substituir os PNGs de `spr_carro`, `spr_alvo`, `spr_roda` e `spr_cano` por versões otimizadas das três artes geradas e aprovadas.
+2. Manter quadro, camada editável e metadados `.yy` sincronizados, incluindo `sequence.resourceVersion = "2.0"`.
+3. Ajustar as origens para que carro e bandeira fiquem sobre o solo e cano/base permaneçam alinhados ao girar.
+4. Preservar as seis fases, as três fórmulas físicas, a barra de ajuste, as dicas e o cenário existente.
+5. Executar testes automáticos de integridade do recurso, hash de PNG, layout e física.
+6. Integrar via PR com squash merge para `main` após os testes.
+7. Não declarar a compilação visual concluída sem F5 no GameMaker real.
+
+**Limitação mantida:** painel e textos são dinâmicos em Draw GUI, portanto nem todos os controles da interface são arrastáveis no Room Editor. Os sprites ilustrados são recursos nativos editáveis pelo Sprite Editor.
