@@ -27,6 +27,9 @@
   },
   "name": "projeto-software-educativo",
   "resources": [
+    {"id":{"name":"spr_estrada_organica","path":"sprites/spr_estrada_organica/spr_estrada_organica.yy"}},
+    {"id":{"name":"spr_penhasco_organico","path":"sprites/spr_penhasco_organico/spr_penhasco_organico.yy"}},
+    {"id":{"name":"spr_campo_organico","path":"sprites/spr_campo_organico/spr_campo_organico.yy"}},
     {"id":{"name":"spr_alvo_chao","path":"sprites/spr_alvo_chao/spr_alvo_chao.yy"}},
     {"id":{"name":"spr_estilingue","path":"sprites/spr_estilingue/spr_estilingue.yy"}},
     {

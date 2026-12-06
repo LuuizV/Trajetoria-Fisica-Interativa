@@ -27,42 +27,15 @@ if (state == "menu") {
     ui_button(690, 549, 1090, 615, "MENU PRINCIPAL", false, false);
 
 } else {
-    // Fundo e palco físico reaproveitados do Simulador_Claude.
-    draw_rectangle_colour(0, 0, SW, GROUND_Y,
-        make_colour_rgb(14, 23, 49), make_colour_rgb(14, 23, 49),
-        make_colour_rgb(66, 105, 151), make_colour_rgb(66, 105, 151), false);
+    draw_stage_terrain();
 
-    for (var si = 0; si < array_length(stars); si++) {
-        var star = stars[si];
-        if (star.y < GROUND_Y) {
-            draw_set_alpha(0.3);
-            draw_set_colour(c_white);
-            draw_circle(star.x, star.y, star.r, false);
-        }
-    }
-    draw_set_alpha(1);
-    // Sprite nativo visível e editável na sala. A altura vem de obj_solo.y.
-    if (instance_exists(obj_solo)) {
-        var solo_visual = instance_find(obj_solo, 0);
-        draw_sprite_ext(solo_visual.sprite_index, 0,
-            solo_visual.x, solo_visual.y,
-            solo_visual.image_xscale, solo_visual.image_yscale,
-            solo_visual.image_angle, c_white, 1);
-    } else {
-        // Fallback seguro se a instância for removida durante uma edição.
-        draw_set_colour(COL_GROUND);
-        draw_rectangle(0, GROUND_Y, SW, SH, false);
-        draw_set_colour(COL_GRASS);
-        draw_rectangle(0, GROUND_Y, SW, GROUND_Y + 10, false);
-    }
-
-    // Régua física para análise de distâncias.
+    // Régua em coordenadas físicas.
     var tick = 0;
     while (to_x(tick) < SW - 30) {
         var tx = to_x(tick);
-        draw_set_colour(COL_MUTED);
+        draw_set_colour(COL_TEXT);
         draw_line(tx, GROUND_Y, tx, GROUND_Y + 13);
-        ui_text(tx, GROUND_Y + 15, string(tick) + " m", 0.83, COL_MUTED, fa_center);
+        ui_text(tx, GROUND_Y + 15, string(tick) + " m", 0.83, COL_TEXT, fa_center);
         tick += 10;
     }
 
@@ -74,6 +47,16 @@ if (state == "menu") {
     if (lv.type != 2) {
         draw_sprite_ext(spr_alvo_chao, 0, goal, GROUND_Y,
             goal_width / 40, 1, 0, c_white, 1);
+        if (lv.easy && state == "aim"
+            && (dragging_target || hit(goal - goal_width, GROUND_Y - 34, goal + goal_width, GROUND_Y + 18))) {
+            draw_set_colour(COL_TEXT);
+            draw_ellipse(goal - goal_width - 5, GROUND_Y - 12,
+                         goal + goal_width + 5, GROUND_Y + 12, true);
+        }
+        if (state == "result" && !solved) {
+            draw_set_colour(COL_BAD);
+            draw_circle(to_x(sim.x_end), GROUND_Y - BALL_R, BALL_R + 5, true);
+        }
         if (state == "result" && solved) {
             var pulse = clamp((current_time - impact_at) / 500, 0, 1);
             if (pulse < 1) {
@@ -108,9 +91,9 @@ if (state == "menu") {
     } else if (lv.type == 1) {
         // Lançamento horizontal: plataforma com altura H.
         var edge_y = GROUND_Y - lv.H * lv.ppm;
-        draw_set_colour(make_colour_rgb(98, 83, 79));
+        draw_set_colour(make_colour_rgb(147, 93, 63));
         draw_rectangle(0, edge_y, ORIGIN_X, GROUND_Y, false);
-        draw_set_colour(COL_GRASS);
+        draw_set_colour(make_colour_rgb(204, 150, 99));
         draw_rectangle(0, edge_y, ORIGIN_X, edge_y + 6, false);
         ui_text(ORIGIN_X / 2, edge_y + 40, "H = " + string(lv.H) + " m",
                 0.96, COL_TEXT, fa_center);
@@ -163,7 +146,7 @@ if (state == "menu") {
     draw_mission_header();
 
     if (state == "aim" || state == "run") {
-        ui_button(1080, 75, 1246, 113, "GUIA", false, false);
+        ui_button(CTRL_GUIDE_X1, CTRL_ACTION_Y1, CTRL_GUIDE_X2, CTRL_ACTION_Y2, "GUIA", false, false);
     }
 
     // Painel inferior: rótulo | controle contínuo | ação.
@@ -186,9 +169,10 @@ if (state == "menu") {
         draw_set_colour(COL_STROKE);
         draw_roundrect(CTRL_SLIDER_X1, CTRL_SLIDER_Y - 6,
                        CTRL_SLIDER_X2, CTRL_SLIDER_Y + 6, false);
-        draw_set_colour(COL_CYAN);
+        draw_set_colour(COL_OK);
         draw_roundrect(CTRL_SLIDER_X1, CTRL_SLIDER_Y - 6,
                        marker_x, CTRL_SLIDER_Y + 6, false);
+        draw_set_colour(COL_TEXT);
         draw_circle(marker_x, CTRL_SLIDER_Y, 10, false);
 
         // Posição sempre ligada à bolinha: funciona para grau, m/s e m/s².
@@ -200,7 +184,7 @@ if (state == "menu") {
     } else if (state == "run") {
         ui_text(31, 674, fmt(sim.p, lv.dec) + lv.unit, 1.37, COL_ACCENT, fa_left);
         ui_text(355, 662, "SIMULAÇÃO EM ANDAMENTO", 1.10, COL_CYAN, fa_left);
-        ui_text(941, 663, "SHIFT: ACELERAR", 0.96, COL_MUTED, fa_right);
+        ui_text(1220, 663, "SHIFT: ACELERAR", 0.96, COL_MUTED, fa_right);
     } else {
         ui_text(31, 674, fmt(sim.p, lv.dec) + lv.unit, 1.37, COL_ACCENT, fa_left);
         ui_text(355, 663, "ENTER: CONTINUAR   ·   ESC: PAUSAR", 0.96, COL_MUTED, fa_left);

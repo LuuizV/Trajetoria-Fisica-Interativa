@@ -1,6 +1,8 @@
 # Trajetória — Laboratório Interativo de Física
 
-**v0.2.0 — Módulos, progressão e guia de Física.**
+**v0.3.0 — Arte 2D vetorial orgânica.**
+
+Os fundos de campo, penhasco e estrada ficam em `spr_campo_organico`, `spr_penhasco_organico` e `spr_estrada_organica`. Cada fundo tem um quadro e uma camada editável no Sprite Editor e é reutilizado nos cartões. As superfícies de jogo continuam desenhadas no Draw GUI a partir de `GROUND_Y`, e a plataforma do lançamento horizontal acompanha a altura do exercício. O HUD, as áreas clicáveis e os diagramas também são definidos em GML.
 
 Selecione **Jogar** para escolher uma das 18 fases ou iniciar uma expedição completa. O primeiro acerto vale três, duas ou uma estrela conforme a tentativa. O melhor resultado de cada fase é salvo localmente em `trajetoria-progresso.ini`. Use o botão **Guia** ou a tecla **H** para consultar as explicações e pausar a simulação.
 

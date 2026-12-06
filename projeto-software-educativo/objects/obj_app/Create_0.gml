@@ -39,7 +39,9 @@ function atualizar_gui_responsiva() {
 // A barra começa imediatamente após o nome da grandeza e ocupa a área
 // liberada pelos botões +/- removidos. Desenho e mouse usam estes valores.
 CTRL_SLIDER_X1 = 320;
-CTRL_SLIDER_X2 = 917;
+CTRL_SLIDER_X2 = 821;
+CTRL_GUIDE_X1 = 842;
+CTRL_GUIDE_X2 = 961;
 CTRL_SLIDER_Y = 665;
 CTRL_SLIDER_HIT_TOP = 649;
 CTRL_SLIDER_HIT_BOTTOM = 701;
@@ -63,15 +65,15 @@ BALL_R = 8;
 MAX_TRIES = 3;
 TOTAL_LEVELS = 6;
 
-COL_BG = make_colour_rgb(11, 17, 34);
-COL_SURFACE = make_colour_rgb(25, 36, 62);
-COL_SURFACE_2 = make_colour_rgb(36, 49, 78);
-COL_STROKE = make_colour_rgb(73, 91, 123);
-COL_TEXT = make_colour_rgb(243, 246, 255);
-COL_MUTED = make_colour_rgb(178, 193, 216);
-COL_ACCENT = make_colour_rgb(255, 208, 100);
-COL_CYAN = make_colour_rgb(92, 219, 236);
-COL_OK = make_colour_rgb(95, 223, 164);
+COL_BG = make_colour_rgb(17, 40, 49);
+COL_SURFACE = make_colour_rgb(23, 52, 65);
+COL_SURFACE_2 = make_colour_rgb(35, 75, 87);
+COL_STROKE = make_colour_rgb(96, 148, 134);
+COL_TEXT = make_colour_rgb(247, 245, 232);
+COL_MUTED = make_colour_rgb(190, 216, 208);
+COL_ACCENT = make_colour_rgb(237, 199, 120);
+COL_CYAN = make_colour_rgb(163, 216, 218);
+COL_OK = make_colour_rgb(168, 212, 120);
 COL_BAD = make_colour_rgb(255, 124, 136);
 COL_GROUND = make_colour_rgb(59, 49, 62);
 COL_GRASS = make_colour_rgb(87, 164, 132);
@@ -138,13 +140,6 @@ mouse_moved = false;
 last_mouse_x = -1;
 last_mouse_y = -1;
 input_mode = "keyboard";
-
-// Fundo determinístico durante uma sessão: evita cintilação aleatória por frame.
-stars = [];
-for (var j = 0; j < 76; j++) {
-    array_push(stars, {x: irandom_range(18, 1262), y: irandom_range(20, 650),
-                       r: choose(1, 1, 1, 2), phase: random(6.28)});
-}
 
 function fmt(_v, _dec) {
     return string_replace(string_format(_v, 1, _dec), ".", ",");
@@ -629,45 +624,76 @@ function draw_mission_header() {
 
 function ui_button(_x1, _y1, _x2, _y2, _label, _selected, _primary) {
     var active = _selected || (input_mode == "mouse" && hit(_x1, _y1, _x2, _y2));
-    var fill = _primary ? COL_ACCENT : (active ? COL_SURFACE_2 : COL_SURFACE);
+    var fill = _primary ? COL_OK : (active ? COL_SURFACE_2 : COL_SURFACE);
     var foreground = _primary ? COL_BG : COL_TEXT;
+    if (active && hit(_x1, _y1, _x2, _y2) && mouse_check_button(mb_left)) {
+        fill = merge_colour(fill, COL_BG, 0.20);
+    }
+    ui_card(_x1, _y1 + 3, _x2, _y2 + 3, COL_BG, false);
     ui_card(_x1, _y1, _x2, _y2, fill, !_primary);
     if (active) {
         draw_set_colour(_primary ? COL_TEXT : COL_CYAN);
         draw_roundrect(_x1 + 2, _y1 + 2, _x2 - 2, _y2 - 2, true);
     }
-    ui_text(_x1 + 23, _y1 + 18, _label, 1.22, foreground, fa_left);
-    ui_text(_x2 - 26, _y1 + 17, ">", 1.45, foreground, fa_right);
+    ui_text(_x1 + 23, (_y1 + _y2) / 2 - 10, _label, 1.22, foreground, fa_left);
+    ui_text(_x2 - 19, (_y1 + _y2) / 2 - 12, ">", 1.45, foreground, fa_right);
 }
 
-function draw_stars() {
-    for (var i = 0; i < array_length(stars); i++) {
-        var st = stars[i];
-        draw_set_alpha(0.3 + 0.25 * (1 + sin(current_time / 1250 + st.phase)));
-        draw_set_colour(COL_MUTED);
-        draw_circle(st.x, st.y, st.r, false);
+function landscape_sprite(_module) {
+    if (_module == 1) return spr_penhasco_organico;
+    if (_module == 2) return spr_estrada_organica;
+    return spr_campo_organico;
+}
+
+function draw_landscape_crop(_module, _x, _y, _width, _height) {
+    var sprite = landscape_sprite(_module);
+    var scale = max(_width / 1280, _height / 550);
+    var crop_w = floor(_width / scale);
+    var crop_h = floor(_height / scale);
+    draw_sprite_part_ext(sprite, 0, (1280 - crop_w) div 2, (550 - crop_h) div 2,
+        crop_w, crop_h, _x, _y, _width / crop_w, _height / crop_h, c_white, 1);
+}
+
+function draw_stage_terrain() {
+    draw_sprite_stretched(landscape_sprite(lv.type), 0, 0, 0, SW, GROUND_Y);
+    var top = make_colour_rgb(117, 150, 82);
+    var base = make_colour_rgb(79, 108, 66);
+    if (lv.type == 1) {
+        top = make_colour_rgb(153, 102, 67);
+        base = make_colour_rgb(105, 73, 56);
+    } else if (lv.type == 2) {
+        top = make_colour_rgb(62, 76, 84);
+        base = make_colour_rgb(48, 61, 68);
     }
-    draw_set_alpha(1);
+    draw_set_colour(base);
+    draw_rectangle(0, GROUND_Y, SW, SH, false);
+    draw_set_colour(top);
+    draw_rectangle(0, GROUND_Y, SW, GROUND_Y + 64, false);
+    if (lv.type == 2) {
+        draw_set_colour(COL_ACCENT);
+        for (var xx = 0; xx < SW; xx += 110) {
+            draw_rectangle(xx, GROUND_Y + 52, xx + 57, GROUND_Y + 55, false);
+        }
+    }
 }
 
 function draw_menu_background() {
-    draw_rectangle_colour(0, 0, SW, SH,
-        COL_BG, COL_BG, make_colour_rgb(20, 31, 57),
-        make_colour_rgb(20, 31, 57), false);
-    draw_stars();
-    draw_set_colour(COL_STROKE);
-    draw_line(65, 96, 1215, 96);
-    draw_line(65, 667, 1215, 667);
-    ui_card(66, 31, 106, 69, COL_ACCENT, false);
-    ui_text(86, 39, "T", 1.45, COL_BG, fa_center);
-    ui_text(121, 39, "TRAJETÓRIA", 1.5, COL_TEXT, fa_left);
-    ui_text(1213, 42, "LABORATÓRIO INTERATIVO   /   v0.2.0", 0.92, COL_MUTED, fa_right);
-    ui_text(68, 682, "SETAS/TAB: NAVEGAR  ·  ENTER: CONFIRMAR  ·  ESC: VOLTAR  ·  F11: TELA CHEIA", 0.9, COL_MUTED, fa_left);
+    draw_landscape_crop(menu_view == "phases" ? chosen_module : 0, 0, 0, SW, SH);
+    draw_set_colour(COL_BG);
+    draw_set_alpha(0.55);
+    draw_rectangle(0, 0, SW, SH, false);
+    draw_set_alpha(1);
+    ui_card(45, 23, 1235, 85, COL_SURFACE, true);
+    ui_text(72, 39, "TRAJETÓRIA", 1.5, COL_TEXT, fa_left);
+    ui_text(1213, 42, "LABORATÓRIO INTERATIVO DE FÍSICA   /   v0.3.0", 0.92, COL_MUTED, fa_right);
+    ui_card(45, 671, 1235, 711, COL_SURFACE, false);
+    ui_text(68, 679, "SETAS/TAB: NAVEGAR   ·   ENTER: CONFIRMAR   ·   ESC: VOLTAR   ·   F11: TELA CHEIA",
+        0.9, COL_MUTED, fa_left);
 }
 
 function draw_menu_home() {
-    ui_text(73, 148, "FÍSICA É", 3.1, COL_TEXT, fa_left);
-    ui_text(73, 202, "EXPERIMENTAR.", 3.1, COL_ACCENT, fa_left);
+    ui_text(73, 148, "TRAJETÓRIA", 3.1, COL_TEXT, fa_left);
+    ui_text(73, 202, "Laboratório de Física", 1.65, COL_ACCENT, fa_left);
     ui_wrap(74, 286,
         "Resolva desafios, teste hipóteses e entenda cada movimento. "
         + "A Física ganha vida quando você experimenta.",
@@ -679,40 +705,10 @@ function draw_menu_home() {
             menu_label(i), menu_focus == i, i == 0);
     }
 
-    ui_card(554, 123, 1207, 634, COL_SURFACE, true);
-    ui_text(581, 148, "SUA PRÓXIMA DESCOBERTA", 1.05, COL_CYAN, fa_left);
-    ui_text(581, 180, "Transforme números", 1.6, COL_TEXT, fa_left);
-    ui_text(581, 210, "em movimento.", 1.6, COL_TEXT, fa_left);
-
-    // Composição geométrica original: planeta, órbitas e pequena nave.
-    var px = 960, py = 405;
-    draw_set_colour(COL_STROKE);
-    draw_ellipse(px - 193, py - 124, px + 193, py + 124, true);
-    draw_ellipse(px - 245, py - 160, px + 245, py + 160, true);
-    draw_set_alpha(0.2);
-    draw_set_colour(COL_CYAN);
-    draw_circle(px, py, 133, false);
-    draw_set_alpha(1);
-    draw_set_colour(make_colour_rgb(50, 102, 138));
-    draw_circle(px, py, 112, false);
-    draw_set_colour(make_colour_rgb(79, 151, 166));
-    draw_circle(px - 24, py - 14, 80, false);
-    draw_set_colour(make_colour_rgb(35, 73, 110));
-    draw_circle(px + 25, py + 30, 62, false);
-    draw_set_colour(COL_CYAN);
-    draw_line_width(770, 363, 824, 342, 3);
-    draw_line_width(824, 342, 884, 330, 3);
-    draw_set_colour(COL_ACCENT);
-    draw_triangle(754, 346, 789, 330, 775, 370, false);
-    draw_set_colour(COL_TEXT);
-    draw_circle(770, 348, 5, false);
-
-    ui_card(580, 554, 762, 602, COL_SURFACE_2, false);
-    ui_card(776, 554, 957, 602, COL_SURFACE_2, false);
-    ui_card(971, 554, 1179, 602, COL_SURFACE_2, false);
-    ui_text(671, 564, "03  MOVIMENTOS", 1.0, COL_TEXT, fa_center);
-    ui_text(866, 564, "18  FASES", 1.0, COL_TEXT, fa_center);
-    ui_text(1075, 564, "EXPLICAÇÕES", 1.0, COL_TEXT, fa_center);
+    ui_card(554, 160, 1207, 597, COL_SURFACE, true);
+    draw_landscape_crop(0, 566, 172, 629, 336);
+    ui_text(581, 531, "18 fases em 3 módulos", 1.5, COL_TEXT, fa_left);
+    ui_text(581, 566, "Selecione um movimento ou inicie a expedição.", 1.05, COL_MUTED, fa_left);
 }
 
 function draw_menu_help() {
@@ -896,20 +892,22 @@ function draw_catalog() {
             draw_roundrect(xx, yy, box[2], box[3], true);
         }
         if (modules) {
-            ui_text(xx + 25, yy + 19, module_titles[i], 1.48, COL_TEXT, fa_left);
-            ui_text(xx + 25, yy + 58, module_details[i], 1.08, COL_MUTED, fa_left);
+            draw_landscape_crop(i mod 3, xx + 12, yy + 11, 178, 132);
+            ui_text(xx + 211, yy + 19, module_titles[i], 1.48, COL_TEXT, fa_left);
+            ui_wrap(xx + 211, yy + 58, module_details[i], 1.08, COL_MUTED, 309);
             var completed = 0;
             if (i < 3) {
                 for (var j = 0; j < 6; j++) completed += (progress[i * 6 + j] > 0);
             }
-            ui_text(xx + 25, yy + 108, i < 3 ? string(completed) + "/6 concluídas" : "Iniciar expedição",
+            ui_text(xx + 211, yy + 108, i < 3 ? string(completed) + "/6 concluídas" : "Iniciar expedição",
                 1.05, COL_ACCENT, fa_left);
-            draw_module_icon(i, box[2] - 66, yy + 109);
+
         } else {
             if (i mod 2 == 0) ui_text(xx, yy - 42, difficulty_name(i), 1.25, COL_CYAN, fa_left);
             var rating = progress[chosen_module * 6 + i];
-            ui_text(xx + 23, yy + 20, "Fase " + string(i + 1), 1.52, COL_TEXT, fa_left);
-            ui_text(xx + 23, yy + 68, rating > 0 ? "Concluída" : "Disponível", 1.05, COL_MUTED, fa_left);
+            draw_landscape_crop(chosen_module, xx + 13, yy + 13, 108, 92);
+            ui_text(xx + 140, yy + 20, "Fase " + string(i + 1), 1.52, COL_TEXT, fa_left);
+            ui_text(xx + 140, yy + 68, rating > 0 ? "Concluída" : "Disponível", 1.05, COL_MUTED, fa_left);
             for (var index = 0; index < 3; index++) {
                 draw_rating_star(box[2] - 29 - (2 - index) * 27, yy + 79,
                     index < rating ? COL_ACCENT : COL_STROKE);
@@ -930,23 +928,6 @@ function draw_rating_star(_x, _y, _color) {
         draw_vertex(_x + lengthdir_x(radius, 90 + j * 36), _y + lengthdir_y(radius, 90 + j * 36));
     }
     draw_primitive_end();
-}
-
-function draw_module_icon(_module, _x, _y) {
-    draw_set_colour(COL_CYAN);
-    if (_module == 0 || _module == 1) {
-        for (var j = 0; j <= 12; j++) {
-            var t = j / 12;
-            var elevation = _module == 0 ? 104 * t * (1 - t) : 31 * (1 - sqr(t));
-            draw_circle(_x - 37 + 74 * t, _y - elevation, 2, false);
-        }
-    } else if (_module == 2) {
-        draw_roundrect(_x - 31, _y - 19, _x + 27, _y - 2, false);
-        draw_circle(_x - 19, _y, 5, false);
-        draw_circle(_x + 17, _y, 5, false);
-    } else {
-        for (var marker = 0; marker < 3; marker++) draw_circle(_x - 22 + marker * 22, _y - 9, 5, false);
-    }
 }
 
 function guide_content() {
@@ -1001,14 +982,16 @@ function draw_guide() {
         var xx = 148 + 330 * i;
         ui_button(xx, 239, xx + 315, 294, guide_titles[i], hint_focus == i, hint_tab == i);
     }
-    ui_wrap(150, 324, guide_content(), 1.25, COL_TEXT, 945);
+    ui_card(147, 315, 1131, 484, COL_SURFACE_2, false);
+    draw_guide_diagram(165, 334);
+    ui_wrap(365, 324, guide_content(), 1.16, COL_TEXT, 735);
     ui_button(148, 504, 418, 559, "VOLTAR AO JOGO", hint_focus == 3, false);
 }
 
 function draw_slingshot(_angle) {
     var origin_y = to_y(lv.H);
     draw_sprite_ext(spr_estilingue, 0, ORIGIN_X, GROUND_Y, 1, 1, 0, c_white, 1);
-    var dash = state == "run" ? 6 * sin(sim.t * 26) * max(0, 1 - sim.t * 4) : 0;
+    var dash = state == "run" ? 7 * sin(sim.t * 32) * max(0, 1 - sim.t * 4) : 0;
     draw_set_colour(COL_ACCENT);
     draw_line_width(ORIGIN_X - 14, origin_y - 5, ORIGIN_X + dash, origin_y, 3);
     draw_line_width(ORIGIN_X + dash, origin_y, ORIGIN_X + 14, origin_y - 5, 3);
@@ -1034,4 +1017,40 @@ function draw_wind() {
         draw_line(tip, yy, tip - direction_sign * 7, yy + 4);
     }
     draw_set_alpha(1);
+}
+
+function guide_arrow(_x, _y, _dx, _dy, _color) {
+    var direction = point_direction(_x, _y, _x + _dx, _y + _dy);
+    draw_set_colour(_color);
+    draw_line_width(_x, _y, _x + _dx, _y + _dy, 3);
+    draw_triangle(_x + _dx, _y + _dy,
+        _x + _dx + lengthdir_x(10, direction + 150),
+        _y + _dy + lengthdir_y(10, direction + 150),
+        _x + _dx + lengthdir_x(10, direction - 150),
+        _y + _dy + lengthdir_y(10, direction - 150), false);
+}
+
+function draw_guide_diagram(_x, _y) {
+    if (lv.type == 0) {
+        guide_arrow(_x + 28, _y + 100, 107, 0, COL_CYAN);
+        guide_arrow(_x + 28, _y + 100, 0, -70, COL_CYAN);
+        guide_arrow(_x + 28, _y + 100, 92, -62, COL_ACCENT);
+        ui_text(_x + 142, _y + 92, "v0x", 1, COL_TEXT, fa_left);
+        ui_text(_x + 12, _y + 5, "v0y", 1, COL_TEXT, fa_left);
+        ui_text(_x + 125, _y + 20, "v0", 1, COL_ACCENT, fa_left);
+    } else if (lv.type == 1) {
+        draw_set_colour(COL_STROKE);
+        draw_rectangle(_x, _y + 35, _x + 43, _y + 110, false);
+        guide_arrow(_x + 44, _y + 33, 96, 0, COL_ACCENT);
+        guide_arrow(_x + 54, _y + 40, 0, 69, COL_CYAN);
+        ui_text(_x + 145, _y + 23, "v", 1, COL_TEXT, fa_left);
+        ui_text(_x + 63, _y + 78, "g", 1, COL_TEXT, fa_left);
+    } else {
+        draw_set_colour(COL_STROKE);
+        draw_line_width(_x + 5, _y + 90, _x + 182, _y + 90, 4);
+        guide_arrow(_x + 46, _y + 39, 111, 0, COL_OK);
+        guide_arrow(_x + 110, _y + 67, -65, 0, COL_ACCENT);
+        ui_text(_x + 161, _y + 28, "v0", 1, COL_TEXT, fa_left);
+        ui_text(_x + 20, _y + 55, "a", 1, COL_TEXT, fa_left);
+    }
 }

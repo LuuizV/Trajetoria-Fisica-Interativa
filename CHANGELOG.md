@@ -1,14 +1,23 @@
 # Changelog
 
+## 0.3.0
+
+### Melhorado
+
+- Direção de arte vetorial orgânica, com campo, penhasco e estrada ilustrados.
+- Cartões de módulos e fases ilustrados, novo acabamento dos controles e atalhos visuais.
+- Guia de Física com diagramas dos três movimentos.
+- Realce do alvo móvel e indicação da posição de impacto após erro.
+
 ## 0.2.0
 
 ### Adicionado
 
-- Seleção de três módulos e 18 fases, com estrelas e progresso local.
-- Vento nas fases difíceis de lançamento oblíquo e guia de Física em três categorias.
+- Três módulos e 18 fases com estrelas e progresso local.
+- Vento nas fases difíceis de lançamento oblíquo e guia em três categorias.
 
 ### Melhorado
 
-- Estilingue com origem fixa, alvo móvel nos desafios iniciais e novos valores depois de um erro nessas fases.
+- Estilingue com origem fixa, alvo móvel e novos valores depois de um erro nas fases fáceis.
 - Alvos sobre o solo nos lançamentos e feedback baseado na posição de impacto.
-- Progressão por parâmetros em lançamento horizontal e frenagem, além da expedição de seis desafios.
+- Progressão de parâmetros em lançamento horizontal e frenagem, além da expedição.

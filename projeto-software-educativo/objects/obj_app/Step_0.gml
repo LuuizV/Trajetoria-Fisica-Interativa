@@ -147,7 +147,7 @@ if (!paused && (state == "aim" || state == "run")) {
         exit;
     }
     if (keyboard_check_pressed(ord("H"))
-        || (mouse_clicked && hit(1080, 75, 1246, 113))) {
+        || (mouse_clicked && hit(CTRL_GUIDE_X1, CTRL_ACTION_Y1, CTRL_GUIDE_X2, CTRL_ACTION_Y2))) {
         hint_open = true;
         hint_focus = hint_tab;
         dragging_target = false;

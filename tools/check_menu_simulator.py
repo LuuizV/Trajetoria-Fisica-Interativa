@@ -114,7 +114,7 @@ def test_responsive_layout() -> None:
                          .read_text(encoding="utf-8"))
     assert options["option_windows_resize_window"] is True
     assert options["option_windows_allow_fullscreen_switching"] is True
-    assert options["option_windows_version"] == "0.2.0.0"
+    assert options["option_windows_version"] == "0.3.0.0"
 
     # O tamanho lógico é sempre 1280x720; a janela pode mudar sem distorcer.
     assert "display_set_gui_size(1280, 720)" not in CREATE
@@ -231,7 +231,9 @@ def test_educational_hud() -> None:
     assert "ui_chip(next_x, 121, lv.data3)" in CREATE
     assert "draw_roundrect(seg_x, 161, seg_x + 26, 165" in CREATE
     assert "ui_card(148, 175, 1132, 532" in DRAW
-    assert "draw_sprite_ext(solo_visual.sprite_index" in DRAW
+    assert "draw_stage_terrain();" in DRAW
+    assert "GROUND_Y" in CREATE[CREATE.index("function draw_stage_terrain()"):CREATE.index("function draw_menu_background()")]
+    assert "CTRL_GUIDE_X1" in DRAW and "CTRL_GUIDE_X1" in STEP
     assert "draw_sprite_ext(bandeira_visual.sprite_index" in DRAW
     assert "instance_exists(obj_solo)" in STEP
     assert "GROUND_Y = solo_inst.y;" in STEP
