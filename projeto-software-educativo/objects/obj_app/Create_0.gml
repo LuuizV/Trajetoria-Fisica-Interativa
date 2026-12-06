@@ -1020,14 +1020,14 @@ function draw_wind() {
 }
 
 function guide_arrow(_x, _y, _dx, _dy, _color) {
-    var direction = point_direction(_x, _y, _x + _dx, _y + _dy);
+    var arrow_angle = point_direction(_x, _y, _x + _dx, _y + _dy);
     draw_set_colour(_color);
     draw_line_width(_x, _y, _x + _dx, _y + _dy, 3);
     draw_triangle(_x + _dx, _y + _dy,
-        _x + _dx + lengthdir_x(10, direction + 150),
-        _y + _dy + lengthdir_y(10, direction + 150),
-        _x + _dx + lengthdir_x(10, direction - 150),
-        _y + _dy + lengthdir_y(10, direction - 150), false);
+        _x + _dx + lengthdir_x(10, arrow_angle + 150),
+        _y + _dy + lengthdir_y(10, arrow_angle + 150),
+        _x + _dx + lengthdir_x(10, arrow_angle - 150),
+        _y + _dy + lengthdir_y(10, arrow_angle - 150), false);
 }
 
 function draw_guide_diagram(_x, _y) {
