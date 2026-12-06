@@ -27,6 +27,8 @@
   },
   "name": "projeto-software-educativo",
   "resources": [
+    {"id":{"name":"spr_alvo_chao","path":"sprites/spr_alvo_chao/spr_alvo_chao.yy"}},
+    {"id":{"name":"spr_estilingue","path":"sprites/spr_estilingue/spr_estilingue.yy"}},
     {
       "id": {
         "name": "obj_app",

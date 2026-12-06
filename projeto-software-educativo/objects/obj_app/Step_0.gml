@@ -11,13 +11,8 @@ if (instance_exists(obj_solo)) {
     var solo_inst = instance_find(obj_solo, 0);
     GROUND_Y = solo_inst.y;
 }
-if (instance_exists(obj_canhao)) {
-    // A instância guarda posição e escala; somente Draw GUI pinta as duas peças.
-    // Evita a cópia automática sobreposta ao desenho articulado do canhão.
-    var canhao_inst = instance_find(obj_canhao, 0);
-    ORIGIN_X = canhao_inst.x;
-    canhao_inst.visible = false;
-}
+// Oculta a instância histórica enquanto o recurso permanece no projeto.
+with (obj_canhao) visible = false;
 mouse_gui_x = device_mouse_x_to_gui(0);
 mouse_gui_y = device_mouse_y_to_gui(0);
 mouse_clicked = mouse_check_button_pressed(mb_left);
@@ -37,13 +32,21 @@ if (accept || back || nav_prev || nav_next) input_mode = "keyboard";
 
 // Menu principal: opções e confirmações preservam a partida em memória.
 if (state == "menu") {
+    if (menu_view == "modules" || menu_view == "phases") {
+        catalog_input(accept, back, nav_prev, nav_next);
+        exit;
+    }
     if (back) {
-        if (menu_view != "home") {
+        if (menu_view == "confirm") {
+            cancel_menu_confirmation();
+        } else if (menu_view != "home") {
             menu_view = "home";
             menu_focus = 0;
         } else if (session_active) {
             resume_game();
         } else {
+            confirm_from = "home";
+            confirm_focus = menu_focus;
             menu_confirm = "exit";
             menu_view = "confirm";
             menu_focus = 1;
@@ -72,16 +75,12 @@ if (state == "menu") {
             exit;
         }
         if (mouse_clicked && hit(648, 448, 951, 516)) {
-            menu_view = "home";
-            menu_focus = 0;
+            cancel_menu_confirmation();
             exit;
         }
         if (accept) {
             if (menu_focus == 0) confirm_menu_action();
-            else {
-                menu_view = "home";
-                menu_focus = 0;
-            }
+            else cancel_menu_confirmation();
         }
     } else {
         if (mouse_clicked && hit(73, 582, 352, 642)) {
@@ -104,7 +103,7 @@ if (paused) {
         }
         if (nav_prev || nav_next) pause_focus = 1 - pause_focus;
         if (mouse_clicked && hit(372, 456, 627, 516)) {
-            start_game();
+            restart_session();
             exit;
         }
         if (mouse_clicked && hit(650, 456, 900, 516)) {
@@ -113,7 +112,7 @@ if (paused) {
             exit;
         }
         if (accept) {
-            if (pause_focus == 0) start_game();
+            if (pause_focus == 0) restart_session();
             else { pause_confirm = false; pause_focus = 0; }
         }
     } else {
@@ -142,10 +141,24 @@ if (paused) {
     exit;
 }
 
-// Encerrar não deve ser o comportamento de ESC durante a experiência.
+if (!paused && (state == "aim" || state == "run")) {
+    if (hint_open) {
+        guide_input(accept, back, nav_prev, nav_next);
+        exit;
+    }
+    if (keyboard_check_pressed(ord("H"))
+        || (mouse_clicked && hit(1080, 75, 1246, 113))) {
+        hint_open = true;
+        hint_focus = hint_tab;
+        dragging_target = false;
+        exit;
+    }
+}
+
 if (back) {
     if (state == "end") go_to_menu();
     else {
+        dragging_target = false;
         paused = true;
         pause_focus = 0;
     }
@@ -154,18 +167,16 @@ if (back) {
 
 switch (state) {
     case "aim": {
-        // O botão é um sprite e uma instância reposicionável no Room Editor.
-        if (keyboard_check_pressed(ord("H"))) {
-            hint_open = !hint_open;
-        }
-        if (mouse_clicked && instance_exists(obj_dica)) {
-            var dica_inst = instance_find(obj_dica, 0);
-            var hint_w = sprite_get_width(dica_inst.sprite_index) * dica_inst.image_xscale;
-            var hint_h = sprite_get_height(dica_inst.sprite_index) * dica_inst.image_yscale;
-            if (hit(dica_inst.x, dica_inst.y,
-                    dica_inst.x + hint_w, dica_inst.y + hint_h)) {
-                hint_open = !hint_open;
-                exit;
+        if (lv.easy) {
+            var goal = to_x(lv.dist);
+            if (mouse_clicked && hit(goal - max(24, lv.tol * lv.ppm), GROUND_Y - 36,
+                                    goal + max(24, lv.tol * lv.ppm), GROUND_Y + 18)) {
+                dragging_target = true;
+            }
+            if (!mouse_check_button(mb_left)) dragging_target = false;
+            if (dragging_target) {
+                param = clamp(round((mouse_gui_x - ORIGIN_X) / lv.ppm), lv.pmin, lv.pmax);
+                lv.dist = param;
             }
         }
         sim.t = 0;
@@ -188,6 +199,7 @@ switch (state) {
             var value = lv.pmin + ratio * (lv.pmax - lv.pmin);
             param = (lv.dec == 0) ? round(value) : round(value * 10) / 10;
             sim.p = param;
+            if (lv.easy) lv.dist = param;
         }
 
         if (accept || (mouse_clicked && hit(CTRL_ACTION_X1, CTRL_ACTION_Y1,
@@ -218,7 +230,7 @@ switch (state) {
     case "end": {
         if (keyboard_check_pressed(ord("R"))
             || (mouse_clicked && hit(195, 549, 594, 615))) {
-            start_game();
+            restart_session();
         } else if (accept
             || (mouse_clicked && hit(690, 549, 1090, 615))) {
             go_to_menu();

@@ -19,7 +19,7 @@ def check():
     assert {r["id"]["name"] for r in resources} == {
         "rm_main", "obj_app", "obj_solo", "obj_bandeira", "obj_dica",
         "obj_carro", "obj_canhao",
-        "spr_solo", "spr_alvo", "spr_dica", "spr_carro", "spr_cano", "spr_roda",
+        "spr_solo", "spr_alvo", "spr_dica", "spr_carro", "spr_cano", "spr_roda", "spr_estilingue", "spr_alvo_chao",
     }
     for item in resources:
         path = ROOT / item["id"]["path"]
@@ -66,7 +66,7 @@ def check():
     import hashlib
 
     # Sprites editáveis possuem quadro de imagem e camada originais válidos.
-    for sprite_name in ("spr_solo", "spr_alvo", "spr_dica", "spr_carro", "spr_cano", "spr_roda"):
+    for sprite_name in ("spr_solo", "spr_alvo", "spr_dica", "spr_carro", "spr_cano", "spr_roda", "spr_estilingue", "spr_alvo_chao"):
         sprite = load(ROOT / f"sprites/{sprite_name}/{sprite_name}.yy")
         assert sprite["resourceType"] == "GMSprite"
         assert sprite["resourceVersion"] == "2.0"

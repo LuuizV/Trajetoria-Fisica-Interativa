@@ -1,6 +1,12 @@
 # Trajetória — Laboratório Interativo de Física
 
-**v0.1.7 — Canhão articulado corrigido: base fixa e projétil disparado pela boca do cano.**
+**v0.2.0 — Módulos, progressão e guia de Física.**
+
+Selecione **Jogar** para escolher uma das 18 fases ou iniciar uma expedição completa. O primeiro acerto vale três, duas ou uma estrela conforme a tentativa. O melhor resultado de cada fase é salvo localmente em `trajetoria-progresso.ini`. Use o botão **Guia** ou a tecla **H** para consultar as explicações e pausar a simulação.
+
+Na prática de lançamento oblíquo, arraste o alvo nas fases fáceis, ajuste o ângulo nas intermediárias e inclua o vento nas difíceis. Os lançamentos usam um alvo deitado sobre o chão. A frenagem usa a bandeira.
+
+Os detalhes a seguir registram a base histórica do projeto.
 
 Este projeto GameMaker (GML) recupera os mecanismos úteis de `Simulador_Claude (2).zip` e substitui a apresentação inicial por uma navegação visual orientada a aprendizagem.
 

@@ -60,11 +60,6 @@ G = 9.8;
 GROUND_Y = 550; // referência de fallback; obj_solo na sala define a altura
 ORIGIN_X = 100;
 BALL_R = 8;
-// Coordenadas da boca no PNG do cano, relativas à origem (57,64).
-// Mesma transformação é usada no desenho e no lançamento físico.
-CANNON_MUZZLE_DX = 57;
-CANNON_MUZZLE_DY = -30;
-CANNON_ART_ANGLE = 27.7585;
 MAX_TRIES = 3;
 TOTAL_LEVELS = 6;
 
@@ -110,7 +105,11 @@ function liberar_fontes_ui() {
 state = "menu";
 menu_view = "home"; // home | help | about | confirm
 menu_focus = 0;
-menu_confirm = ""; // restart | exit
+menu_confirm = ""; // replace | exit
+pending_module = -1;
+pending_phase = 0;
+confirm_from = "home";
+confirm_focus = 0;
 paused = false;
 pause_focus = 0;
 pause_confirm = false;
@@ -168,81 +167,75 @@ function hit(_x1, _y1, _x2, _y2) {
 function to_x(_m) { return ORIGIN_X + _m * lv.ppm; }
 function to_y(_m) { return GROUND_Y - _m * lv.ppm - BALL_R; }
 
-// Pivô do canhão na sala: a base está apoiada no nível físico do solo.
-// As instâncias são configuráveis pelo Room Editor e os sprites pelo Sprite Editor.
-function cannon_pivot() {
-    var p = {x: ORIGIN_X, y: GROUND_Y - 67, sx: 1, sy: 1};
-    if (instance_exists(obj_canhao)) {
-        var cannon = instance_find(obj_canhao, 0);
-        p.x = cannon.x;
-        p.sx = cannon.image_xscale;
-        p.sy = cannon.image_yscale;
-        if (cannon.sprite_index >= 0) {
-            p.y = GROUND_Y - (sprite_get_height(cannon.sprite_index)
-                 - sprite_get_yoffset(cannon.sprite_index)) * p.sy;
-        }
-    }
-    return p;
+// Altura em metros relativa ao plano de contato da bola com o solo.
+function oblique_motion(_angle, _speed, _height, _wind) {
+    var vx = _speed * dcos(_angle);
+    var vy = _speed * dsin(_angle);
+    return {vx: vx, vy: vy, height: _height, wind: _wind,
+        duration: (vy + sqrt(sqr(vy) + 2 * G * _height)) / G};
 }
 
-// A rotação visual e o ponto de disparo usam o MESMO pivô e a MESMA arte.
-// A boca é medida dentro do sprite, não inferida da base ou de um ângulo fixo.
-function cannon_muzzle(_angle) {
-    var pivot = cannon_pivot();
-    var rotation = _angle - CANNON_ART_ANGLE;
-    var dx = CANNON_MUZZLE_DX * pivot.sx;
-    var dy = CANNON_MUZZLE_DY * pivot.sy;
+function oblique_position(_motion, _time) {
     return {
-        x: pivot.x + dx * dcos(rotation) + dy * dsin(rotation),
-        y: pivot.y - dx * dsin(rotation) + dy * dcos(rotation)
+        x: _motion.vx * _time + 0.5 * _motion.wind * sqr(_time),
+        y: max(0, _motion.height + _motion.vy * _time - 0.5 * G * sqr(_time)),
+        vx: _motion.vx + _motion.wind * _time,
+        vy: _motion.vy - G * _time
     };
 }
 
-function cannon_flight_time(_angle, _v0, _ppm) {
-    var muzzle = cannon_muzzle(_angle);
-    var h = max(0, (GROUND_Y - BALL_R - muzzle.y) / _ppm);
-    var vy = _v0 * dsin(_angle);
-    return (vy + sqrt(vy * vy + 2 * G * h)) / G;
+function make_oblique(_phase, _previous) {
+    var easy = _phase >= 0 && _phase < 2;
+    var wind = _phase == 4 ? 2 : (_phase == 5 ? -2.5 : 0);
+    var angle = easy ? (_phase == 0 ? 30 : 40) : irandom_range(25, 65);
+    var speeds = easy ? [16, 19, 22, 25] : [19, 21, 23, 25];
+    var candidates = [];
+    for (var i = 0; i < array_length(speeds); i++) {
+        var motion = oblique_motion(angle, speeds[i], 4, wind);
+        var reach = oblique_position(motion, motion.duration).x;
+        if (abs(reach - _previous) > 6) {
+            array_push(candidates, {speed: speeds[i], reach: reach});
+        }
+    }
+    var selected = candidates[irandom(array_length(candidates) - 1)];
+    var target = easy ? 12 : round(selected.reach);
+    return {
+        type: 0, title: "Lançamento oblíquo", tol: 2, ppm: 9, H: 4,
+        easy: easy, wind: wind, v0: selected.speed, solution: angle,
+        reach: selected.reach, dist: target, pstart: easy ? target : 30,
+        pmin: 5, pmax: 85, coarse: 5, fine: 1, dec: 0,
+        param_name: easy ? "Distância do alvo" : "Ângulo de lançamento",
+        unit: easy ? " m" : "°",
+        objective: easy ? "Calcule onde a bola cai e arraste o alvo até esse ponto."
+                          : "Qual ângulo faz a bola atingir o alvo a " + string(target) + " m?",
+        data1: "Velocidade: " + string(selected.speed) + " m/s",
+        data2: "Altura: 4 m · Gravidade: 9,8 m/s²",
+        data3: easy ? "Ângulo: " + string(angle) + "°"
+            : (wind == 0 ? "Sem vento" : (wind > 0 ? "Vento a favor: +" : "Vento contrário: ")
+                + fmt(wind, 1) + " m/s²")
+    };
 }
 
-function cannon_range(_angle, _v0, _ppm) {
-    var muzzle = cannon_muzzle(_angle);
-    var t = cannon_flight_time(_angle, _v0, _ppm);
-    return (muzzle.x - ORIGIN_X) / _ppm + _v0 * dcos(_angle) * t;
+function selected_angle() {
+    return lv.easy ? lv.solution : param;
 }
 
-// O gerador e os 3 modelos abaixo são adaptação direta do jogo enviado.
-function make_level(_type) {
-    var L = {type: _type, tol: 2, ppm: 11};
+function make_level(_type, _phase = -1) {
+    var L = {type: _type, tol: 2, ppm: 11, easy: false};
     switch (_type) {
-        case 0: {
-            var v0 = choose(20, 22, 25, 28, 30);
-            var angle = irandom_range(20, 70);
-            L.title = "Lançamento oblíquo";
-            L.v0 = v0;
-            L.solution = angle;
-            // O alvo considera a altura verdadeira de saída da boca do canhão.
-            L.dist = round(cannon_range(angle, v0, L.ppm));
-            L.param_name = "Ângulo de lançamento";
-            L.unit = "°";
-            L.pmin = 5; L.pmax = 85; L.pstart = 30;
-            L.coarse = 5; L.fine = 1; L.dec = 0;
-            L.question = "Um canhão dispara com velocidade de " + string(v0)
-                + " m/s. Qual ângulo permite atingir o alvo a " + string(L.dist)
-                + " m? Gravidade: 9,8 m/s². Despreze o ar.";
-            L.objective = "Qual ângulo faz o projétil atingir o alvo a "
-                + string(L.dist) + " m?";
-            L.data1 = "Velocidade: " + string(v0) + " m/s";
-            L.data2 = "Gravidade: 9,8 m/s²";
-            L.data3 = "Sem resistência do ar";
-            L.hint = "Observe a distância alcançada e ajuste o ângulo. "
-                + "Ângulos diferentes podem produzir o mesmo alcance.";
-        } break;
+        case 0: return make_oblique(_phase, -1000);
         case 1: {
             var h = choose(20, 25, 30, 35, 40);
             var horizontal_speed = irandom_range(8, 22);
+            if (_phase >= 0) {
+                var heights = [12, 20, 23, 29, 33, 37];
+                h = heights[_phase];
+                var speeds = [10, 14, 15.5, 18.3, 21.7, 23.4];
+                horizontal_speed = speeds[_phase];
+            }
             L.title = "Lançamento horizontal";
             L.H = h;
+            L.ppm = min(11, 350 / h);
             L.dist = round(horizontal_speed * sqrt(2 * h / G));
             L.param_name = "Velocidade na borda";
             L.unit = " m/s";
@@ -262,8 +255,14 @@ function make_level(_type) {
         case 2: {
             var v = choose(15, 20, 25);
             var a = choose(4, 5, 6, 8);
+            if (_phase >= 0) {
+                var speeds = [14, 16, 19, 22, 23, 26];
+                v = speeds[_phase];
+                var decelerations = [5, 6, 5.5, 6.4, 5.7, 5.3];
+                a = decelerations[_phase];
+            }
             L.title = "Frenagem (MRUV)";
-            L.ppm = 12;
+            L.ppm = min(12, 1050 / (sqr(v) / 4));
             L.v0 = v;
             L.dist = round(v * v / (2 * a));
             L.param_name = "Desaceleração";
@@ -286,6 +285,7 @@ function make_level(_type) {
 }
 
 function start_game() {
+    current_module = -1;
     hint_open = false;
     pontos = 0;
     levels = [];
@@ -301,8 +301,26 @@ function start_game() {
     load_level(0);
 }
 
+function start_phase(_module, _phase) {
+    current_module = _module;
+    current_phase = _phase;
+    pontos = 0;
+    levels = [make_level(_module, _phase)];
+    session_active = true;
+    paused = false;
+    pause_confirm = false;
+    load_level(0);
+}
+
+function restart_session() {
+    if (current_module < 0) start_game();
+    else start_phase(current_module, current_phase);
+}
+
 function load_level(_index) {
     hint_open = false;
+    hint_tab = 0;
+    dragging_target = false;
     level = _index;
     lv = levels[_index];
     param = lv.pstart;
@@ -335,36 +353,15 @@ function resume_game() {
     } else start_game();
 }
 
-// Dicas relacionadas ao resultado, sem revelar o valor da incógnita.
-function dica_contextual() {
-    if (tries == 0 || solved) return lv.hint;
-    if (lv.type == 0) {
-        return "No lançamento oblíquo, o alcance depende de sen(2 × ângulo). "
-             + "Aumentar o ângulo nem sempre aumenta a distância. Compare a trajetória.";
-    }
-    if (lv.type == 1) {
-        if (sim.miss < 0) return "A bola caiu antes do alvo: tente uma velocidade horizontal maior.";
-        return "A bola ultrapassou o alvo: tente uma velocidade horizontal menor.";
-    }
-    if (sim.miss < 0) return "O veículo parou antes do alvo: reduza a desaceleração.";
-    return "O veículo passou do alvo: aumente a desaceleração.";
+function attempt_feedback() {
+    return msg + (lv.easy ? " A próxima tentativa usa novos valores." : "");
 }
 
 // Posição e velocidade analíticas; não dependem de sprites nem da UI.
 function state_at(_t) {
     var s = {x: 0, y: 0, vx: 0, vy: 0};
     switch (lv.type) {
-        case 0: {
-            var vx0 = lv.v0 * dcos(sim.p);
-            var vy0 = lv.v0 * dsin(sim.p);
-            var muzzle = cannon_muzzle(sim.p);
-            var muzzle_x = (muzzle.x - ORIGIN_X) / lv.ppm;
-            var muzzle_h = max(0, (GROUND_Y - BALL_R - muzzle.y) / lv.ppm);
-            s.x = muzzle_x + vx0 * _t;
-            s.y = max(0, muzzle_h + vy0 * _t - 0.5 * G * _t * _t);
-            s.vx = vx0;
-            s.vy = vy0 - G * _t;
-        } break;
+        case 0: return oblique_position(sim.motion, _t);
         case 1: {
             s.x = sim.p * _t;
             s.y = max(0, lv.H - 0.5 * G * _t * _t);
@@ -389,10 +386,9 @@ function launch() {
     sim.t = 0;
     switch (lv.type) {
         case 0: {
-            sim.t_end = cannon_flight_time(param, lv.v0, lv.ppm);
-            var muzzle = cannon_muzzle(param);
-            // O primeiro ponto da trilha coincide com a saída do cano.
-            array_push(trail, [muzzle.x, muzzle.y]);
+            sim.motion = oblique_motion(selected_angle(), lv.v0, lv.H, lv.wind);
+            sim.t_end = sim.motion.duration;
+            array_push(trail, [to_x(0), to_y(lv.H)]);
         } break;
         case 1: sim.t_end = sqrt(2 * lv.H / G); break;
         case 2: sim.t_end = lv.v0 / param; break;
@@ -404,14 +400,15 @@ function launch() {
 function make_explain() {
     switch (lv.type) {
         case 0: {
-            var muzzle = cannon_muzzle(lv.solution);
-            var h = max(0, (GROUND_Y - BALL_R - muzzle.y) / lv.ppm);
-            var x0 = (muzzle.x - ORIGIN_X) / lv.ppm;
-            return "O projétil sai da boca do canhão, a " + fmt(h, 1)
-                + " m de altura.\n"
-                + "t = (v0·sen(a) + raiz[(v0·sen(a))² + 2·g·h]) / g.\n"
-                + "Alcance = " + fmt(x0, 1) + " + v0·cos(a)·t; "
-                + "ângulo de referência: " + fmt(lv.solution, 0) + "°.";
+            var angle = solved || lv.easy ? selected_angle() : lv.solution;
+            var motion = oblique_motion(angle, lv.v0, lv.H, lv.wind);
+            var t = motion.duration;
+            var distance = oblique_position(motion, t).x;
+            return "Com " + fmt(angle, 0) + "°, v0x = " + fmt(motion.vx, 2)
+                + " m/s e v0y = " + fmt(motion.vy, 2) + " m/s.\n"
+                + "t = (v0y + raiz(v0y² + 2·g·h)) / g = " + fmt(t, 2) + " s.\n"
+                + "d = v0x·t" + (lv.wind != 0 ? " + aV·t²/2" : "")
+                + " = " + fmt(distance, 2) + " m.";
         }
         case 1: {
             var t = sqrt(2 * lv.H / G);
@@ -433,6 +430,7 @@ function make_explain() {
 }
 
 function finish_run() {
+    impact_at = current_time;
     var s = state_at(sim.t_end);
     sim.x_end = s.x;
     sim.miss = s.x - lv.dist;
@@ -453,13 +451,24 @@ function finish_run() {
         }
     }
     resolved = solved || tries >= MAX_TRIES;
-    if (resolved) sim.explain = make_explain();
+    if (resolved) {
+        sim.explain = make_explain();
+        if (current_module >= 0 && solved) record_progress(MAX_TRIES + 1 - tries);
+    }
     state = "result";
 }
 
 function next_after_result() {
     if (state != "result") return;
     if (resolved) {
+        if (current_module >= 0) {
+            session_active = false;
+            state = "menu";
+            chosen_module = current_module;
+            menu_view = "phases";
+            menu_focus = current_phase;
+            exit;
+        }
         if (level + 1 >= TOTAL_LEVELS) {
             state = "end";
             session_active = false; // rodada concluída: menu não deve oferecer "continuar"
@@ -468,7 +477,15 @@ function next_after_result() {
     } else {
         sim.t = 0;
         state = "aim";
-        hint_open = true; // retorno de uma tentativa errada: mostrar orientação
+        if (lv.easy) {
+            lv = make_oblique(current_phase, lv.reach);
+            levels[level] = lv;
+            param = lv.pstart;
+            trail = [];
+            old_trails = [];
+            msg = "";
+            sim.explain = "";
+        }
     }
 }
 
@@ -476,14 +493,14 @@ function next_after_result() {
 function menu_label(_index) {
     if (session_active) {
         switch (_index) {
-            case 0: return "CONTINUAR EXPEDIÇÃO";
-            case 1: return "NOVA EXPEDIÇÃO";
+            case 0: return "CONTINUAR PARTIDA";
+            case 1: return "JOGAR";
             case 2: return "COMO JOGAR";
             case 3: return "SAIR";
         }
     } else {
         switch (_index) {
-            case 0: return "COMEÇAR EXPEDIÇÃO";
+            case 0: return "JOGAR";
             case 1: return "COMO JOGAR";
             case 2: return "SOBRE O JOGO";
             case 3: return "SAIR";
@@ -496,27 +513,31 @@ function menu_select(_index) {
     switch (_index) {
         case 0: {
             if (session_active) resume_game();
-            else start_game();
+            else menu_view = "modules";
         } break;
         case 1: {
             if (session_active) {
-                menu_confirm = "restart";
-                menu_view = "confirm";
+                menu_view = "modules";
             } else menu_view = "help";
         } break;
         case 2: {
             menu_view = session_active ? "help" : "about";
         } break;
         case 3: {
+            confirm_from = "home";
+            confirm_focus = _index;
             menu_confirm = "exit";
             menu_view = "confirm";
         } break;
     }
-    menu_focus = 0;
+    menu_focus = menu_view == "confirm" ? 1 : 0;
 }
 
 function confirm_menu_action() {
-    if (menu_confirm == "restart") start_game();
+    if (menu_confirm == "replace") {
+        if (pending_module < 0) start_game();
+        else start_phase(pending_module, pending_phase);
+    }
     else if (menu_confirm == "exit") {
         liberar_fontes_ui();
         game_end();
@@ -526,6 +547,7 @@ function confirm_menu_action() {
 function adjust_param(_change) {
     param = clamp(round((param + _change) * 10) / 10, lv.pmin, lv.pmax);
     sim.p = param;
+    if (lv.easy) lv.dist = param;
 }
 
 // DESENHO: helpers são métodos de instância declarados no Create, não closures locais.
@@ -579,7 +601,7 @@ function ui_chip(_x, _y, _label) {
 function draw_mission_header() {
     ui_card(15, 13, 1265, 174, COL_SURFACE, true);
 
-    ui_text(33, 26, "DESAFIO " + string(level + 1) + "/" + string(TOTAL_LEVELS),
+    ui_text(33, 26, current_module >= 0 ? "FASE " + string(current_phase + 1) + " · " + difficulty_name(current_phase) : "DESAFIO " + string(level + 1) + "/" + string(TOTAL_LEVELS),
             1.08, COL_ACCENT, fa_left);
     ui_text(246, 23, lv.title, 1.57, COL_TEXT, fa_left);
     ui_text(1242, 28, "PONTOS: " + string(pontos) +
@@ -596,7 +618,7 @@ function draw_mission_header() {
     ui_chip(next_x, 121, lv.data3);
 
     // Progresso discreto: seis marcadores não competem com a pergunta.
-    for (var progress_index = 0; progress_index < TOTAL_LEVELS; progress_index++) {
+    for (var progress_index = 0; progress_index < array_length(levels); progress_index++) {
         draw_set_colour(progress_index < level ? COL_OK :
                         (progress_index == level ? COL_ACCENT : COL_STROKE));
         var seg_x = 33 + progress_index * 34;
@@ -639,7 +661,7 @@ function draw_menu_background() {
     ui_card(66, 31, 106, 69, COL_ACCENT, false);
     ui_text(86, 39, "T", 1.45, COL_BG, fa_center);
     ui_text(121, 39, "TRAJETÓRIA", 1.5, COL_TEXT, fa_left);
-    ui_text(1213, 42, "LABORATÓRIO INTERATIVO   /   v0.1.4", 0.92, COL_MUTED, fa_right);
+    ui_text(1213, 42, "LABORATÓRIO INTERATIVO   /   v0.2.0", 0.92, COL_MUTED, fa_right);
     ui_text(68, 682, "SETAS/TAB: NAVEGAR  ·  ENTER: CONFIRMAR  ·  ESC: VOLTAR  ·  F11: TELA CHEIA", 0.9, COL_MUTED, fa_left);
 }
 
@@ -689,7 +711,7 @@ function draw_menu_home() {
     ui_card(776, 554, 957, 602, COL_SURFACE_2, false);
     ui_card(971, 554, 1179, 602, COL_SURFACE_2, false);
     ui_text(671, 564, "03  MOVIMENTOS", 1.0, COL_TEXT, fa_center);
-    ui_text(866, 564, "06  DESAFIOS", 1.0, COL_TEXT, fa_center);
+    ui_text(866, 564, "18  FASES", 1.0, COL_TEXT, fa_center);
     ui_text(1075, 564, "EXPLICAÇÕES", 1.0, COL_TEXT, fa_center);
 }
 
@@ -722,7 +744,7 @@ function draw_menu_about() {
     ui_card(73, 257, 1206, 549, COL_SURFACE, true);
     ui_text(101, 293, "UM LABORATÓRIO PARA EXPLORAR", 1.42, COL_ACCENT, fa_left);
     ui_wrap(101, 344,
-        "Trajetória é um laboratório de Física com seis desafios de movimento. "
+        "Trajetória é um laboratório de Física com dezoito fases de movimento. "
         + "Em cada etapa, você altera uma grandeza, testa sua hipótese "
         + "e compara a previsão com a simulação. "
         + "O importante não é apenas acertar: é compreender o que aconteceu.",
@@ -732,13 +754,13 @@ function draw_menu_about() {
 
 function draw_menu_confirm() {
     ui_card(295, 184, 986, 567, COL_SURFACE, true);
-    var restart = menu_confirm == "restart";
+    var restart = menu_confirm == "replace";
     ui_text(330, 223, restart ? "COMEÇAR NOVAMENTE?" : "DESEJA SAIR?",
             2.0, COL_TEXT, fa_left);
     ui_wrap(332, 300,
         restart
-        ? "Uma nova expedição cria seis desafios e zera a pontuação da rodada atual."
-        : "O jogo será fechado. O progresso desta rodada não é salvo em disco.",
+        ? "A nova partida substitui a partida em andamento. As estrelas registradas ficam salvas."
+        : "O jogo será fechado. As estrelas já registradas ficam salvas.",
         1.35, COL_MUTED, 605);
     ui_button(332, 448, 625, 516,
               restart ? "SIM, RECOMEÇAR" : "SIM, SAIR", menu_focus == 0, false);
@@ -750,8 +772,266 @@ function draw_menu() {
     draw_menu_background();
     switch (menu_view) {
         case "home": draw_menu_home(); break;
+        case "modules":
+        case "phases": draw_catalog(); break;
         case "help": draw_menu_help(); break;
         case "about": draw_menu_about(); break;
         case "confirm": draw_menu_confirm(); break;
     }
+}
+
+
+current_module = -1;
+current_phase = 0;
+chosen_module = 0;
+dragging_target = false;
+hint_tab = 0;
+hint_focus = 0;
+impact_at = 0;
+module_titles = ["Lançamento oblíquo", "Lançamento horizontal", "Frenagem (MRUV)", "Expedição completa"];
+module_details = ["Ângulo, tempo de voo e vento", "Queda livre e velocidade horizontal",
+    "Desaceleração e distância de parada", "Seis desafios com os três movimentos"];
+guide_titles = ["Entenda o movimento", "Identifique as grandezas", "Encontre a solução"];
+progress = load_progress();
+
+function load_progress() {
+    var result = array_create(18, 0);
+    if (!file_exists("trajetoria-progresso.ini")) return result;
+    ini_open("trajetoria-progresso.ini");
+    for (var i = 0; i < 18; i++) {
+        var value = ini_read_string("estrelas", string(i), "0");
+        if (value == "1" || value == "2" || value == "3") result[i] = real(value);
+    }
+    ini_close();
+    return result;
+}
+
+function record_progress(_stars) {
+    var slot = current_module * 6 + current_phase;
+    if (_stars <= progress[slot]) return;
+    progress[slot] = _stars;
+    ini_open("trajetoria-progresso.ini");
+    ini_write_string("estrelas", string(slot), string(_stars));
+    ini_close();
+}
+
+function difficulty_name(_phase) {
+    var labels = ["Fácil", "Intermediário", "Difícil"];
+    return labels[_phase div 2];
+}
+
+function catalog_box(_index) {
+    if (menu_view == "modules") {
+        if (_index == 4) return [75, 590, 300, 645];
+        var x1 = 75 + (_index mod 2) * 577;
+        var y1 = 202 + (_index div 2) * 178;
+        return [x1, y1, x1 + 545, y1 + 155];
+    }
+    if (_index == 6) return [75, 590, 300, 645];
+    var x2 = 75 + (_index div 2) * 385;
+    var y2 = 246 + (_index mod 2) * 142;
+    return [x2, y2, x2 + 355, y2 + 118];
+}
+
+function catalog_input(_accept, _back, _prev, _next) {
+    var modules = menu_view == "modules";
+    var last = modules ? 4 : 6;
+    if (_prev) menu_focus = (menu_focus + last) mod (last + 1);
+    if (_next) menu_focus = (menu_focus + 1) mod (last + 1);
+    for (var i = 0; i <= last; i++) {
+        var box = catalog_box(i);
+        if (hit(box[0], box[1], box[2], box[3]) && (mouse_moved || mouse_clicked)) {
+            menu_focus = i;
+            _accept = _accept || mouse_clicked;
+            break;
+        }
+    }
+    if (_back || (_accept && menu_focus == last)) {
+        menu_view = modules ? "home" : "modules";
+        menu_focus = modules ? 0 : chosen_module;
+    } else if (_accept) {
+        if (!modules) request_session(chosen_module, menu_focus);
+        else if (menu_focus == 3) request_session(-1, 0);
+        else {
+            chosen_module = menu_focus;
+            menu_view = "phases";
+            menu_focus = 0;
+        }
+    }
+}
+
+function request_session(_module, _phase) {
+    if (!session_active) {
+        if (_module < 0) start_game();
+        else start_phase(_module, _phase);
+        return;
+    }
+    pending_module = _module;
+    pending_phase = _phase;
+    confirm_from = menu_view;
+    confirm_focus = menu_focus;
+    menu_confirm = "replace";
+    menu_view = "confirm";
+    menu_focus = 1;
+}
+
+function cancel_menu_confirmation() {
+    menu_view = confirm_from;
+    menu_focus = confirm_focus;
+}
+
+function draw_catalog() {
+    var modules = menu_view == "modules";
+    var count = modules ? 4 : 6;
+    ui_text(75, 126, modules ? "Escolha um módulo" : module_titles[chosen_module],
+        2.65, COL_TEXT, fa_left);
+    for (var i = 0; i < count; i++) {
+        var box = catalog_box(i);
+        var xx = box[0];
+        var yy = box[1];
+        var selected = menu_focus == i;
+        ui_card(xx, yy, box[2], box[3], selected ? COL_SURFACE_2 : COL_SURFACE, true);
+        if (selected) {
+            draw_set_colour(COL_CYAN);
+            draw_roundrect(xx, yy, box[2], box[3], true);
+        }
+        if (modules) {
+            ui_text(xx + 25, yy + 19, module_titles[i], 1.48, COL_TEXT, fa_left);
+            ui_text(xx + 25, yy + 58, module_details[i], 1.08, COL_MUTED, fa_left);
+            var completed = 0;
+            if (i < 3) {
+                for (var j = 0; j < 6; j++) completed += (progress[i * 6 + j] > 0);
+            }
+            ui_text(xx + 25, yy + 108, i < 3 ? string(completed) + "/6 concluídas" : "Iniciar expedição",
+                1.05, COL_ACCENT, fa_left);
+            draw_module_icon(i, box[2] - 66, yy + 109);
+        } else {
+            if (i mod 2 == 0) ui_text(xx, yy - 42, difficulty_name(i), 1.25, COL_CYAN, fa_left);
+            var rating = progress[chosen_module * 6 + i];
+            ui_text(xx + 23, yy + 20, "Fase " + string(i + 1), 1.52, COL_TEXT, fa_left);
+            ui_text(xx + 23, yy + 68, rating > 0 ? "Concluída" : "Disponível", 1.05, COL_MUTED, fa_left);
+            for (var index = 0; index < 3; index++) {
+                draw_rating_star(box[2] - 29 - (2 - index) * 27, yy + 79,
+                    index < rating ? COL_ACCENT : COL_STROKE);
+            }
+        }
+    }
+    var back_box = catalog_box(count);
+    ui_button(back_box[0], back_box[1], back_box[2], back_box[3],
+        "VOLTAR", menu_focus == count, false);
+}
+
+function draw_rating_star(_x, _y, _color) {
+    draw_set_colour(_color);
+    draw_primitive_begin(pr_trianglefan);
+    draw_vertex(_x, _y);
+    for (var j = 0; j <= 10; j++) {
+        var radius = j mod 2 == 0 ? 11 : 5;
+        draw_vertex(_x + lengthdir_x(radius, 90 + j * 36), _y + lengthdir_y(radius, 90 + j * 36));
+    }
+    draw_primitive_end();
+}
+
+function draw_module_icon(_module, _x, _y) {
+    draw_set_colour(COL_CYAN);
+    if (_module == 0 || _module == 1) {
+        for (var j = 0; j <= 12; j++) {
+            var t = j / 12;
+            var elevation = _module == 0 ? 104 * t * (1 - t) : 31 * (1 - sqr(t));
+            draw_circle(_x - 37 + 74 * t, _y - elevation, 2, false);
+        }
+    } else if (_module == 2) {
+        draw_roundrect(_x - 31, _y - 19, _x + 27, _y - 2, false);
+        draw_circle(_x - 19, _y, 5, false);
+        draw_circle(_x + 17, _y, 5, false);
+    } else {
+        for (var marker = 0; marker < 3; marker++) draw_circle(_x - 22 + marker * 22, _y - 9, 5, false);
+    }
+}
+
+function guide_content() {
+    switch (lv.type) {
+        case 0:
+            if (hint_tab == 0) return "A velocidade inicial tem uma parte horizontal e outra vertical. A gravidade acelera a bola para baixo. No modelo com vento, só a velocidade horizontal muda por causa do vento.";
+            if (hint_tab == 1) return "v0: velocidade inicial (m/s). a: ângulo de lançamento (°). h: altura inicial (m). g: gravidade (m/s²). aV: aceleração horizontal do vento (m/s²).\n"
+                + "v0x = v0·cos(a), v0y = v0·sen(a). t é o tempo de voo (s).\n"
+                + "t = (v0y + raiz(v0y² + 2·g·h)) / g. Distância d (m) = v0x·t + aV·t²/2.";
+            if (lv.easy) return "1. Separe a velocidade inicial em duas componentes.\n2. Use a componente vertical e a altura para achar o tempo de voo.\n3. Multiplique a componente horizontal pelo tempo e posicione o alvo nessa distância.";
+            return "1. Escolha um ângulo e calcule as duas componentes da velocidade.\n2. Resolva o tempo de voo com a componente vertical e a altura.\n3. Compare o alcance calculado com o alvo."
+                + (lv.wind != 0 ? " Some o termo do vento com o sinal informado no desafio." : " Dois ângulos podem alcançar o mesmo alvo.");
+        case 1:
+            if (hint_tab == 0) return "A bola sai da borda com velocidade horizontal. A gravidade muda apenas o movimento vertical. A altura define quanto tempo ela fica no ar.";
+            if (hint_tab == 1) return "h: altura da plataforma (m). g: gravidade (m/s²). t: tempo de queda (s). v: velocidade horizontal (m/s). d: distância da base ao alvo (m).\nt = raiz(2·h/g). d = v·t.";
+            return "1. Calcule o tempo de queda usando a altura.\n2. Divida a distância ao alvo pelo tempo.\n3. Ajuste a velocidade horizontal com o valor encontrado.";
+        default:
+            if (hint_tab == 0) return "Na frenagem, a velocidade cai a uma taxa constante até zero. Quanto maior a velocidade inicial, mais espaço o veículo precisa para parar. Aumentar a desaceleração encurta a parada.";
+            if (hint_tab == 1) return "v0: velocidade inicial (m/s). v: velocidade final (m/s). a: módulo da desaceleração (m/s²). d: distância de parada (m).\nTorricelli: v² = v0² - 2·a·d.";
+            return "1. Substitua a velocidade final por zero.\n2. Isole a desaceleração: a = v0² / (2·d).\n3. Use a distância do desafio e ajuste o controle.";
+    }
+}
+
+function guide_input(_accept, _back, _prev, _next) {
+    if (_back || keyboard_check_pressed(ord("H"))) {
+        hint_open = false;
+        return;
+    }
+    if (_prev) hint_focus = (hint_focus + 3) mod 4;
+    if (_next) hint_focus = (hint_focus + 1) mod 4;
+    if (mouse_clicked) {
+        for (var i = 0; i < 3; i++) {
+            var xx = 148 + 330 * i;
+            if (hit(xx, 239, xx + 315, 294)) { hint_focus = i; _accept = true; }
+        }
+        if (hit(148, 504, 418, 559)) { hint_focus = 3; _accept = true; }
+    }
+    if (_accept) {
+        if (hint_focus == 3) hint_open = false;
+        else hint_tab = hint_focus;
+    }
+}
+
+function draw_guide() {
+    draw_set_colour(COL_BG);
+    draw_set_alpha(0.76);
+    draw_rectangle(0, 0, SW, SH, false);
+    draw_set_alpha(1);
+    ui_card(115, 151, 1164, 589, COL_SURFACE, true);
+    ui_text(148, 180, "Guia de Física", 2.15, COL_TEXT, fa_left);
+    for (var i = 0; i < 3; i++) {
+        var xx = 148 + 330 * i;
+        ui_button(xx, 239, xx + 315, 294, guide_titles[i], hint_focus == i, hint_tab == i);
+    }
+    ui_wrap(150, 324, guide_content(), 1.25, COL_TEXT, 945);
+    ui_button(148, 504, 418, 559, "VOLTAR AO JOGO", hint_focus == 3, false);
+}
+
+function draw_slingshot(_angle) {
+    var origin_y = to_y(lv.H);
+    draw_sprite_ext(spr_estilingue, 0, ORIGIN_X, GROUND_Y, 1, 1, 0, c_white, 1);
+    var dash = state == "run" ? 6 * sin(sim.t * 26) * max(0, 1 - sim.t * 4) : 0;
+    draw_set_colour(COL_ACCENT);
+    draw_line_width(ORIGIN_X - 14, origin_y - 5, ORIGIN_X + dash, origin_y, 3);
+    draw_line_width(ORIGIN_X + dash, origin_y, ORIGIN_X + 14, origin_y - 5, 3);
+    if (state == "aim") {
+        draw_circle(ORIGIN_X, origin_y, BALL_R, false);
+        for (var i = 1; i <= 3; i++) {
+            draw_circle(ORIGIN_X + lengthdir_x(17 + i * 8, _angle),
+                origin_y + lengthdir_y(17 + i * 8, _angle), 2, false);
+        }
+    }
+}
+
+function draw_wind() {
+    var direction_sign = sign(lv.wind);
+    draw_set_colour(COL_CYAN);
+    draw_set_alpha(0.32);
+    for (var i = 0; i < 5; i++) {
+        var xx = 215 + i * 188 + direction_sign * ((current_time div 20) mod 50);
+        var yy = 227 + 13 * (i mod 2);
+        var tip = xx + direction_sign * 32;
+        draw_line(xx, yy, tip, yy);
+        draw_line(tip, yy, tip - direction_sign * 7, yy - 4);
+        draw_line(tip, yy, tip - direction_sign * 7, yy + 4);
+    }
+    draw_set_alpha(1);
 }

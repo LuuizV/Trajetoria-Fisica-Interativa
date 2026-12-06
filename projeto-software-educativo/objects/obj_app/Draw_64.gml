@@ -70,8 +70,21 @@ if (state == "menu") {
     var goal = to_x(lv.dist);
     var goal_width = lv.tol * lv.ppm;
     draw_set_colour((state == "result" && solved) ? COL_OK : COL_ACCENT);
-    draw_rectangle(goal - goal_width, GROUND_Y - 7, goal + goal_width, GROUND_Y, false);
-    if (instance_exists(obj_bandeira)) {
+    if (lv.type == 2) draw_rectangle(goal - goal_width, GROUND_Y - 7, goal + goal_width, GROUND_Y, false);
+    if (lv.type != 2) {
+        draw_sprite_ext(spr_alvo_chao, 0, goal, GROUND_Y,
+            goal_width / 40, 1, 0, c_white, 1);
+        if (state == "result" && solved) {
+            var pulse = clamp((current_time - impact_at) / 500, 0, 1);
+            if (pulse < 1) {
+                draw_set_alpha(1 - pulse);
+                draw_set_colour(COL_OK);
+                draw_ellipse(goal - goal_width - 20 * pulse, GROUND_Y - 9 - 12 * pulse,
+                             goal + goal_width + 20 * pulse, GROUND_Y + 9 + 12 * pulse, true);
+                draw_set_alpha(1);
+            }
+        }
+    } else if (instance_exists(obj_bandeira)) {
         // O desenho e a escala são editados no Sprite/Room Editor.
         // O alvo acompanha a distância calculada; mover a instância ajusta seu offset.
         var bandeira_visual = instance_find(obj_bandeira, 0);
@@ -86,19 +99,12 @@ if (state == "menu") {
         draw_triangle(goal, GROUND_Y - 64, goal + 29, GROUND_Y - 54,
                       goal, GROUND_Y - 43, false);
     }
-    ui_text(goal, GROUND_Y - 110, "ALVO " + string(lv.dist) + " m",
+    ui_text(goal, GROUND_Y - (lv.type == 2 ? 110 : 43), "ALVO " + string(lv.dist) + " m",
             1.04, COL_TEXT, fa_center);
 
     if (lv.type == 0) {
-        // Lançamento oblíquo: canhão e posição do projétil.
-        // Sprites independentes. Base apoiada no chão, cano no MESMO pivô.
-        var cannon = cannon_pivot();
-        draw_sprite_ext(spr_roda, 0, cannon.x, cannon.y,
-                        cannon.sx, cannon.sy, 0, c_white, 1);
-        draw_sprite_ext(spr_cano, 0, cannon.x, cannon.y,
-                        cannon.sx, cannon.sy, param - CANNON_ART_ANGLE,
-                        c_white, 1);
-
+        draw_slingshot(selected_angle());
+        if (lv.wind != 0) draw_wind();
     } else if (lv.type == 1) {
         // Lançamento horizontal: plataforma com altura H.
         var edge_y = GROUND_Y - lv.H * lv.ppm;
@@ -143,7 +149,6 @@ if (state == "menu") {
         }
         draw_set_alpha(1);
         if (state != "aim" || lv.type != 0) {
-            // Para o oblíquo, state_at(0) é a boca do cano, não o centro da base.
             var body = state_at(sim.t);
             var body_x = to_x(body.x);
             var body_y = to_y(body.y);
@@ -157,24 +162,8 @@ if (state == "menu") {
     // Informações separadas em título, objetivo e dados do experimento.
     draw_mission_header();
 
-    // Dica opcional em sprite nativo movível pelo Room Editor.
-    if (state == "aim" && instance_exists(obj_dica)) {
-        var hint_visual = instance_find(obj_dica, 0);
-        draw_sprite_ext(hint_visual.sprite_index, 0,
-            hint_visual.x, hint_visual.y,
-            hint_visual.image_xscale, hint_visual.image_yscale,
-            hint_visual.image_angle, c_white, 1);
-
-        if (hint_open) {
-            var panel_x = clamp(hint_visual.x - 390, 22, SW - 530);
-            var panel_y = clamp(hint_visual.y + 50, 180, 400);
-            ui_card(panel_x, panel_y, panel_x + 510, panel_y + 110,
-                    COL_SURFACE, true);
-            ui_text(panel_x + 18, panel_y + 13, "PISTA PARA INVESTIGAR",
-                    1.00, COL_CYAN, fa_left);
-            ui_wrap(panel_x + 18, panel_y + 45, dica_contextual(),
-                    1.01, COL_TEXT, 466);
-        }
+    if (state == "aim" || state == "run") {
+        ui_button(1080, 75, 1246, 113, "GUIA", false, false);
     }
 
     // Painel inferior: rótulo | controle contínuo | ação.
@@ -186,7 +175,7 @@ if (state == "menu") {
     ui_text(31, 643, lv.param_name, 1.00, COL_MUTED, fa_left);
 
     if (state == "aim") {
-        ui_text(31, 674, "Arraste ou use as setas", 0.86, COL_MUTED, fa_left);
+        ui_text(31, 674, lv.easy ? "Arraste o alvo ou use as setas" : "Arraste ou use as setas", 0.86, COL_MUTED, fa_left);
         ui_text(CTRL_SLIDER_X1, CTRL_SLIDER_LIMITS_Y,
                 fmt(lv.pmin, lv.dec) + lv.unit, 0.86, COL_MUTED, fa_left);
         ui_text(CTRL_SLIDER_X2, CTRL_SLIDER_LIMITS_Y,
@@ -247,16 +236,24 @@ if (state == "menu") {
         if (resolved) {
             ui_text(192, 352, "ENTENDA O RESULTADO", 1.08, COL_CYAN, fa_left);
             ui_wrap(192, 382, sim.explain, 1.02, COL_TEXT, 888);
+            if (current_module >= 0) {
+                var earned = solved ? MAX_TRIES + 1 - tries : 0;
+                for (var badge = 0; badge < 3; badge++) {
+                    draw_rating_star(1020 + badge * 26, 218, badge < earned ? COL_ACCENT : COL_STROKE);
+                }
+            }
         } else {
             ui_text(192, 352, "PARA A PRÓXIMA TENTATIVA", 1.08, COL_CYAN, fa_left);
-            ui_wrap(192, 384, dica_contextual(), 1.08, COL_TEXT, 860);
+            ui_wrap(192, 384, attempt_feedback(), 1.08, COL_TEXT, 860);
         }
         var next_label = !resolved ? "TENTAR NOVAMENTE" :
-                        (level + 1 >= TOTAL_LEVELS ? "VER RESULTADO FINAL" : "PRÓXIMA FASE");
+                        (current_module >= 0 ? "VOLTAR ÀS FASES" : (level + 1 >= TOTAL_LEVELS ? "VER RESULTADO FINAL" : "PRÓXIMA FASE"));
         ui_button(RESULT_ACTION_X1, RESULT_ACTION_Y1,
                   RESULT_ACTION_X2, RESULT_ACTION_Y2,
                   next_label, false, true);
     }
+
+    if (hint_open) draw_guide();
 
     // Pausa e confirmação protegem contra perda acidental da rodada.
     if (paused) {
@@ -269,7 +266,7 @@ if (state == "menu") {
             ui_card(340, 155, 940, 554, COL_SURFACE, true);
             ui_text(375, 214, "REINICIAR PARTIDA?", 1.95, COL_TEXT, fa_left);
             ui_wrap(375, 282,
-                "A expedição atual será reiniciada, com nova pontuação e novos desafios.",
+                "A partida atual será reiniciada com novos valores.",
                 1.2, COL_MUTED, 530);
             ui_button(372, 456, 627, 516, "REINICIAR", pause_focus == 0, false);
             ui_button(650, 456, 900, 516, "CANCELAR", pause_focus == 1, true);
