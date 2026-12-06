@@ -76,7 +76,7 @@ if (state == "menu") {
             GROUND_Y + (bandeira_visual.y - 550),
             bandeira_visual.image_xscale, bandeira_visual.image_yscale,
             bandeira_visual.image_angle,
-            (state == "result" && solved) ? COL_OK : c_white, 1);
+            c_white, 1);
     } else {
         draw_line_width(goal, GROUND_Y - 10, goal, GROUND_Y - 65, 3);
         draw_triangle(goal, GROUND_Y - 64, goal + 29, GROUND_Y - 54,

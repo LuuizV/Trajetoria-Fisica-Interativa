@@ -4,7 +4,7 @@
   "bboxMode": 0,
   "bbox_bottom": 94,
   "bbox_left": 0,
-  "bbox_right": 45,
+  "bbox_right": 71,
   "bbox_top": 0,
   "collisionKind": 1,
   "collisionTolerance": 0,
@@ -143,5 +143,5 @@
   },
   "type": 0,
   "VTile": false,
-  "width": 46
+  "width": 72
 }
