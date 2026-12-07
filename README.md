@@ -4,6 +4,8 @@
 
 Os fundos de campo, penhasco e estrada ficam em `spr_campo_organico`, `spr_penhasco_organico` e `spr_estrada_organica`. Cada fundo tem um quadro e uma camada editável no Sprite Editor e é reutilizado nos cartões. As superfícies de jogo continuam desenhadas no Draw GUI a partir de `GROUND_Y`, e a plataforma do lançamento horizontal acompanha a altura do exercício. O HUD, as áreas clicáveis e os diagramas também são definidos em GML.
 
+Os três fundos utilizam composições geométricas recoloridas e adaptadas de **Background Elements**, de Kenney (https://kenney.nl/), sob licença [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Campo com colinas e árvores, penhasco com montanhas em planos e estrada com vila ao fundo. As imagens de 1280 × 550 não incluem as superfícies jogáveis, que permanecem dinâmicas.
+
 Selecione **Jogar** para escolher uma das 18 fases ou iniciar uma expedição completa. O primeiro acerto vale três, duas ou uma estrela conforme a tentativa. O melhor resultado de cada fase é salvo localmente em `trajetoria-progresso.ini`. Use o botão **Guia** ou a tecla **H** para consultar as explicações e pausar a simulação.
 
 Na prática de lançamento oblíquo, arraste o alvo nas fases fáceis, ajuste o ângulo nas intermediárias e inclua o vento nas difíceis. Os lançamentos usam um alvo deitado sobre o chão. A frenagem usa a bandeira.

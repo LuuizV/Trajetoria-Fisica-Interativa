@@ -1,5 +1,11 @@
 # Changelog
 
+## Em desenvolvimento
+
+### Melhorado
+
+- Fundos de campo, penhasco e estrada recompostos com formas de Background Elements (Kenney, CC0), mantendo a superfície de jogo e a simulação inalteradas.
+
 ## 0.3.0
 
 ### Melhorado
