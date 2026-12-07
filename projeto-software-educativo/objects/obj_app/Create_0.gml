@@ -616,7 +616,7 @@ function draw_settings() {
             ui_text(505,yy+6,meanings[i],1.12,COL_TEXT,fa_left);
         }
     } else {
-        ui_text(285, 286, "Trajetória - Física Interativa  ·  v0.4.6", 1.65, COL_ACCENT, fa_left);
+        ui_text(285, 286, "Trajetória - Física Interativa  ·  v0.4.7", 1.65, COL_ACCENT, fa_left);
         ui_text(285, 329, "Ciência da Computação - UESB", 1.13, COL_TEXT, fa_left);
         ui_wrap(285, 365, "Luiz Vicente Gomes Jirardi · Isis Caroline Lima Viana · Raimundo José Santiago Netto · Marcus Vinicius Magalhães França Filho · Kauan Rocha Barbosa · Raí Baleeiro Alves Silva · Jader Levi Nascimento A. Azevedo", 1.05, COL_TEXT, 700);
         ui_text(285, 482, "Recursos de cenário: Kenney Background Elements (CC0).", 1.02, COL_MUTED, fa_left);
@@ -906,12 +906,12 @@ function draw_menu_background() {
 function draw_menu_home() {
     var items = menu_items();
     var first = menu_box(0);
-    draw_sprite_ext(spr_logo_trajetoria,0,640,first[1]-112,0.60,0.60,0,c_white,1);
+    draw_logo_fit(spr_logo_trajetoria,640,first[1]-112,580,184);
     for (var i = 0; i < array_length(items); i++) {
         var b = menu_box(i);
         ui_button(b[0],b[1],b[2],b[3],items[i],menu_focus==i,i==0);
     }
-    ui_text(1250, 690, "v0.4.6", 0.9, COL_TEXT, fa_right);
+    ui_text(1250, 690, "v0.4.7", 0.9, COL_TEXT, fa_right);
 }
 
 function draw_menu_help() {
@@ -986,27 +986,30 @@ module_catalog = [
     {mode_id: -1, title: module_titles[3], details: "Seis desafios envolvendo os três movimentos.", phase_count: 0, slot: -1, logo: spr_logo_expedicao, art: spr_card_expedicao}
 ];
 guide_titles = ["Entenda o movimento", "Identifique as grandezas", "Encontre a solução"];
-progress = load_progress();
+// Estrelas pertencem à sessão de aprendizagem, não a um save permanente.
+progress = array_create(18, 0);
 
-function load_progress() {
+function restore_session_progress(_data) {
     var result = array_create(18, 0);
-    if (!file_exists("trajetoria-progresso.ini")) return result;
-    ini_open("trajetoria-progresso.ini");
-    for (var i = 0; i < 18; i++) {
-        var value = ini_read_string("estrelas", string(i), "0");
-        if (value == "1" || value == "2" || value == "3") result[i] = real(value);
+    for (var i = 0; i < array_length(_data.records); i++) {
+        var item = _data.records[i];
+        // A expedição é independente das fases individuais.
+        if (item.status != "won" || item.tier < 0 || item.phase < 1 || item.phase > 6 || floor(item.phase) != item.phase) continue;
+        for (var j = 0; j < array_length(module_catalog); j++) {
+            var entry = module_catalog[j];
+            if (entry.mode_id < 0 || item.topic != entry.title || item.phase > entry.phase_count) continue;
+            var slot = entry.slot + item.phase - 1;
+            result[slot] = max(result[slot], clamp(floor(item.stars), 0, 3));
+        }
     }
-    ini_close();
     return result;
 }
 
 function record_progress(_stars) {
     var slot = current_module * 6 + current_phase;
+    if (slot < 0 || slot >= array_length(progress)) return;
     if (_stars <= progress[slot]) return;
-    progress[slot] = _stars;
-    ini_open("trajetoria-progresso.ini");
-    ini_write_string("estrelas", string(slot), string(_stars));
-    ini_close();
+    progress[slot] = clamp(_stars, 0, 3);
 }
 
 function difficulty_name(_phase) {
@@ -1159,9 +1162,9 @@ function draw_module_catalog() {
         var selected=(input_mode=="keyboard" && menu_focus==i) ||
             (input_mode=="mouse" && hit(xx,max(yy,CAT_TOP),b[2],min(b[3],CAT_BOTTOM)));
         ui_card(xx,yy,b[2],b[3],selected ? COL_SURFACE_2 : COL_SURFACE,true);
-        draw_sprite_stretched(entry.art,0,xx+12,yy+12,250,156);
-        draw_logo_fit(entry.logo,xx+540,yy+43,520,82);
-        ui_wrap(xx+282,yy+82,entry.details,1.05,COL_MUTED,650);
+        draw_logo_fit(entry.art,xx+137,yy+90,250,156);
+        ui_text(xx+282,yy+20,entry.title,1.6,COL_TEXT,fa_left);
+        ui_wrap(xx+282,yy+66,entry.details,1.05,COL_MUTED,650);
         if (entry.phase_count>0) {
             ui_text(xx+282,yy+113,string(value.completed)+"/"+string(value.total)+" concluídas",1.05,COL_TEXT,fa_left);
             draw_rating_star(xx+510,yy+126,COL_ACCENT);

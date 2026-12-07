@@ -2,9 +2,9 @@
   "$GMSprite": "v2",
   "%Name": "spr_card_horizontal",
   "bboxMode": 0,
-  "bbox_bottom": 599,
+  "bbox_bottom": 359,
   "bbox_left": 0,
-  "bbox_right": 959,
+  "bbox_right": 639,
   "bbox_top": 0,
   "collisionKind": 1,
   "collisionTolerance": 0,
@@ -22,7 +22,7 @@
   ],
   "gridX": 0,
   "gridY": 0,
-  "height": 600,
+  "height": 360,
   "HTile": false,
   "layers": [
     {
@@ -131,8 +131,8 @@
     ],
     "visibleRange": null,
     "volume": 1,
-    "xorigin": 480,
-    "yorigin": 300,
+    "xorigin": 320,
+    "yorigin": 180,
     "resourceVersion": "2.0"
   },
   "swatchColours": null,
@@ -143,5 +143,5 @@
   },
   "type": 0,
   "VTile": false,
-  "width": 960
+  "width": 640
 }

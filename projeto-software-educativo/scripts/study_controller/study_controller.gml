@@ -125,7 +125,7 @@ function study_export() {
         previous_state = study_exercise.status;
         study_exercise.status = "left";
     }
-    var contents = study_pdf_build(study_pdf_pages(learning, student, module_titles, "0.4.6"));
+    var contents = study_pdf_build(study_pdf_pages(learning, student, module_titles, "0.4.7"));
     if (!study_pdf_save(chosen_file, contents)) {
         if (previous_state != "") study_exercise.status = previous_state;
         study_message = "Não foi possível confirmar o PDF. Escolha outro destino.";
@@ -163,6 +163,7 @@ function study_handle_overlay(_accept, _back, _prev, _next) {
             var pick = study_modal_pick(2, 427, _accept, _prev, _next);
             if (pick == 0) {
                 learning = recovery_data;
+                progress = restore_session_progress(learning);
                 recovery_data = undefined;
                 for (var i = 0; i < array_length(learning.records); i++) {
                     if (learning.records[i].status == "open") {
@@ -182,6 +183,7 @@ function study_handle_overlay(_accept, _back, _prev, _next) {
             if (pick == 0) {
                 study_clear();
                 learning = study_new();
+                progress = array_create(18, 0);
                 recovery_data = undefined;
                 study_overlay = "";
             } else if (pick == 1 || _back) {

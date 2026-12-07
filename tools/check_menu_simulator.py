@@ -113,7 +113,7 @@ def test_responsive_layout() -> None:
                          .read_text(encoding="utf-8"))
     assert options["option_windows_resize_window"] is True
     assert options["option_windows_allow_fullscreen_switching"] is True
-    assert options["option_windows_version"] == "0.4.6.0"
+    assert options["option_windows_version"] == "0.4.7.0"
 
     # O tamanho lógico é sempre 1280x720; a janela pode mudar sem distorcer.
     assert "display_set_gui_size(1280, 720)" not in CREATE
@@ -329,7 +329,7 @@ def test_slingshot_visual_regressions() -> None:
     assert sling.index("draw_projectile(bx, by);") < sling.index("draw_sling_band_segment(ax2, ay2, bx, by);")
     assert "darccos(" not in sling
     assert "abs(sim.miss) <= lv.tol" in CREATE
-    assert "goal_width = lv.tol * lv.ppm" in DRAW
+    assert "goal_width = lv.tol * lv.ppm" not in DRAW
     assert "ppm: easy ? 13 : 11, H: 4" in CREATE
     assert "var limit = min(56, max(0, clearance)" in CREATE
     radius, ground, origin_x = 12, 550, 100
@@ -402,7 +402,7 @@ def test_v045_refinement() -> None:
         assert snippet in CREATE
     controller = (ROOT / "projeto-software-educativo/scripts/study_controller/study_controller.gml").read_text(encoding="utf-8")
     assert "horizontal_required_speed(lv.dist, lv.H, lv.wind)" in controller
-    assert '"0.4.6"' in controller
+    assert '"0.4.7"' in controller
     assert "if (paused)" not in STEP+DRAW
     assert "pause_confirm" not in CREATE+STEP+DRAW
     assert '"H / ESC: fechar"' not in CREATE
@@ -427,8 +427,8 @@ def test_v045_refinement() -> None:
     # Menu bounds and logo never overlap the buttons at either state.
     for count in (5,6):
         top=450-count*33
-        assert top-112-330*.6/2 >= 0
-        assert top-112+330*.6/2 < top
+        assert top-112-184/2 >= 0
+        assert top-112+184/2 < top
         assert top+(count-1)*66+56 < 720
     # WCAG contrast ratios of the approved text and action palette.
     def lum(rgb):
@@ -505,6 +505,42 @@ def test_v046_catalog_and_overlay() -> None:
     assert 'TRAJETÓRIA - Física Interativa' in pdf
 
 
+def test_v047_session_and_art() -> None:
+    controller=(ROOT/'projeto-software-educativo/scripts/study_controller/study_controller.gml').read_text(encoding='utf-8')
+    assert 'trajetoria-progresso.ini' not in CREATE
+    assert 'progress = array_create(18, 0);' in CREATE
+    assert 'learning = study_new();\n                progress = array_create(18, 0);' in controller
+    assert 'learning = recovery_data;\n                progress = restore_session_progress(learning);' in controller
+    restore=CREATE[CREATE.index('function restore_session_progress('):CREATE.index('function record_progress(')]
+    assert 'item.status != "won" || item.tier < 0' in restore
+    assert 'max(result[slot], clamp(floor(item.stars), 0, 3))' in restore
+    assert 'draw_logo_fit(entry.art,xx+137,yy+90,250,156);' in CREATE
+    assert 'ui_text(xx+282,yy+20,entry.title' in CREATE
+    catalog=CREATE[CREATE.index('function draw_module_catalog('):CREATE.index('function draw_catalog(')]
+    assert 'entry.logo' not in catalog
+    assert 'draw_logo_fit(entry.logo,640,113,800,135)' in CREATE
+    assert 'draw_logo_fit(spr_logo_trajetoria,640,first[1]-112,580,184)' in CREATE
+    # Model the session recovery from completed individual exercises only.
+    records=[(0,1,0,'won',2),(0,1,0,'won',3),(0,1,0,'won',1),
+             (1,5,2,'won',2),(2,1,-1,'won',3),(2,2,0,'lost',0),(2,3,1,'left',0)]
+    def restore_model(items):
+        ratings=[0]*18
+        for module,phase,tier,status,stars in items:
+            if status=='won' and tier>=0 and 1<=phase<=6:
+                slot=module*6+phase-1
+                ratings[slot]=max(ratings[slot],max(0,min(3,stars)))
+        return ratings
+    assert restore_model(records)[0]==3 and restore_model(records)[10]==2
+    assert sum(restore_model(records))==5
+    assert sum(restore_model([]))==0
+    # No action switching exercises should clear session stars.
+    for name,next_name in [('start_game','start_phase'),('start_phase','restart_session'),('restart_session','load_level')]:
+        body=CREATE[CREATE.index('function '+name+'('):CREATE.index('function '+next_name+'(')]
+        assert 'progress =' not in body
+    for code in (CREATE,STEP,DRAW,controller):
+        assert not re.search(r'\bvar\s+(?:x|y|id|speed|direction|gravity|image_index|image_speed|depth|visible|room|room_speed|score|health|lives|delta_time)\b',code)
+
+
 if __name__ == "__main__":
     test_interface()
     test_responsive_layout()
@@ -514,4 +550,5 @@ if __name__ == "__main__":
     test_hud_layers_and_targets()
     test_v045_refinement()
     test_v046_catalog_and_overlay()
+    test_v047_session_and_art()
     print("OK: GML delimitado, menu, interações, catálogo modular e modelos físicos.")

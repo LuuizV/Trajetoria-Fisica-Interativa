@@ -1,5 +1,14 @@
 # Testes de aceitação — Trajetória
 
+## v0.4.7 — Acabamento e sessão
+
+- [ ] Conferir logotipo sem cortes, quatro miniaturas proporcionais e títulos simples no catálogo.
+- [ ] Conferir logotipos estilizados nas fases e ausência da faixa amarela sob a bandeira.
+- [ ] Concluir uma fase, repetir e voltar ao menu; manter a melhor quantidade de estrelas.
+- [ ] Encerrar normalmente e abrir o jogo: estrelas e concluídas zeradas, mesmo com arquivo de progresso antigo.
+- [ ] Interromper uma sessão, recuperar e conferir as estrelas; repetir descartando a sessão e conferir zero.
+- [ ] Exportar PDF e confirmar que os dados da sessão e a versão estão corretos.
+
 ## v0.4.6 — Identidade, catálogo e menu sobreposto
 
 - [ ] Abrir `desenvolvimento-seguro` e executar F5; conferir o nome Física Interativa na janela, menu, Sobre e PDF.

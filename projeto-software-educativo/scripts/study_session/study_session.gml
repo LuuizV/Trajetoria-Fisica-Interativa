@@ -1,4 +1,4 @@
-// A sessão de aprendizagem é independente da partida e das estrelas permanentes.
+// A sessão de aprendizagem reúne os registros usados para recuperar as estrelas da sessão.
 function study_new() {
     var started = date_current_datetime();
     return {schema: 1, token: string(floor(started * 86400)) + "-" + string(irandom(999999999)),

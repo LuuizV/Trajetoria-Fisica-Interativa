@@ -2,7 +2,7 @@
   "$GMSprite": "v2",
   "%Name": "spr_logo_trajetoria",
   "bboxMode": 0,
-  "bbox_bottom": 329,
+  "bbox_bottom": 326,
   "bbox_left": 0,
   "bbox_right": 959,
   "bbox_top": 0,
@@ -22,7 +22,7 @@
   ],
   "gridX": 0,
   "gridY": 0,
-  "height": 330,
+  "height": 327,
   "HTile": false,
   "layers": [
     {
@@ -132,7 +132,7 @@
     "visibleRange": null,
     "volume": 1,
     "xorigin": 480,
-    "yorigin": 165,
+    "yorigin": 163,
     "resourceVersion": "2.0"
   },
   "swatchColours": null,

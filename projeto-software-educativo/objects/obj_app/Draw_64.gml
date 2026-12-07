@@ -43,9 +43,7 @@ if (state == "menu") {
 
     // Alvo; a margem de acerto continua sendo 2 metros.
     var goal = to_x(lv.dist);
-    var goal_width = lv.tol * lv.ppm;
-    draw_set_colour((state == "result" && solved) ? COL_OK : COL_ACCENT);
-    if (lv.type == 2) draw_rectangle(goal - goal_width, GROUND_Y - 7, goal + goal_width, GROUND_Y, false);
+    // A margem de acerto continua na validação física, sem faixa amarela sob a bandeira.
     if (lv.type != 2) {
         var visual_half = target_visual_half_width();
         // O sprite é centrado no ponto de impacto; sombra e marcas assentam no gramado.

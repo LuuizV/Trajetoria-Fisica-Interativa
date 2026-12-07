@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.7
+
+### Melhorado
+- Novo logotipo e quatro miniaturas aprovadas, com proporções preservadas.
+- Títulos em texto no catálogo e logotipos estilizados na seleção de fases.
+- Estrelas e fases concluídas pertencem à sessão de aprendizagem; a recuperação restaura o progresso da sessão recuperada.
+
+### Removido
+- Faixa amarela abaixo da bandeira; a tolerância de acerto permanece.
+- Persistência de estrelas entre sessões distintas.
+
 ## 0.4.6
 
 ### Adicionado
