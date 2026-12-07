@@ -147,6 +147,9 @@ def check():
     for filename in ("Create_0.gml", "Step_0.gml", "Draw_64.gml"):
         code = (ROOT / "objects/obj_app" / filename).read_text(encoding="utf-8")
         assert code.strip(), f"Evento vazio: {filename}"
+        assert not re.search(r"\bvar\s+(?:x|y)\b", code), (
+            f"Variavel interna x/y redeclarada no evento: {filename}"
+        )
         assert "var _botao = function" not in code, "Nao usar helpers anonimos do prototipo anterior"
 
     options = load(ROOT / "options/main/options_main.yy")

@@ -13,6 +13,7 @@
 
 ### Corrigido
 - Tempo ativo não inclui menu sobreposto; reinício mantém tentativas no histórico.
+- Corrigida a declaração de variável reservada do GameMaker na rolagem do catálogo.
 
 ### Removido
 - Título redundante de seleção de módulos e repetição dos fundos das fases nos cartões.

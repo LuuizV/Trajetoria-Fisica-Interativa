@@ -1069,10 +1069,10 @@ function catalog_scrollbar() {
 }
 function catalog_reveal(_index) {
     if (_index >= array_length(module_catalog)) return;
-    var y = _index*(CAT_CARD_HEIGHT+CAT_GAP);
-    if (y < catalog_scroll) catalog_scroll = y;
-    if (y+CAT_CARD_HEIGHT > catalog_scroll+CAT_BOTTOM-CAT_TOP)
-        catalog_scroll = y+CAT_CARD_HEIGHT-(CAT_BOTTOM-CAT_TOP);
+    var _card_y = _index*(CAT_CARD_HEIGHT+CAT_GAP);
+    if (_card_y < catalog_scroll) catalog_scroll = _card_y;
+    if (_card_y+CAT_CARD_HEIGHT > catalog_scroll+CAT_BOTTOM-CAT_TOP)
+        catalog_scroll = _card_y+CAT_CARD_HEIGHT-(CAT_BOTTOM-CAT_TOP);
     catalog_scroll = clamp(catalog_scroll,0,catalog_max_scroll());
 }
 function catalog_input(_accept, _back, _prev, _next) {
