@@ -125,7 +125,7 @@ function study_export() {
         previous_state = study_exercise.status;
         study_exercise.status = "left";
     }
-    var contents = study_pdf_build(study_pdf_pages(learning, student, module_titles, "0.4.2"));
+    var contents = study_pdf_build(study_pdf_pages(learning, student, module_titles, "0.4.3"));
     if (!study_pdf_save(chosen_file, contents)) {
         if (previous_state != "") study_exercise.status = previous_state;
         study_message = "Não foi possível confirmar o PDF. Escolha outro destino.";

@@ -114,7 +114,7 @@ def test_responsive_layout() -> None:
                          .read_text(encoding="utf-8"))
     assert options["option_windows_resize_window"] is True
     assert options["option_windows_allow_fullscreen_switching"] is True
-    assert options["option_windows_version"] == "0.4.2.0"
+    assert options["option_windows_version"] == "0.4.3.0"
 
     # O tamanho lógico é sempre 1280x720; a janela pode mudar sem distorcer.
     assert "display_set_gui_size(1280, 720)" not in CREATE
@@ -321,13 +321,22 @@ def test_slingshot_visual_regressions() -> None:
     assert '!(state == "run" && sim.release_left > 0)' in DRAW
     assert "var strength = clamp((lv.v0 - 16) / 9, 0, 1);" in CREATE
     assert "draw_projectile(bx, by);" in CREATE
-    assert "var band_r = BALL_R - 0.7;" in CREATE
-    assert "draw_sling_band_segment(ax2, ay2, cx2, cy2);" in CREATE
-    assert "darccos(" in CREATE
+    assert "var sy = (GROUND_Y - origin_y) / 97;" in CREATE
+    assert "var top = GROUND_Y - 112 * sy;" in CREATE
+    assert "sprite_get_height(spr_estilingue), left, top" in CREATE
+    assert "draw_sling_band_segment(ax2, ay2, bx, by);" in CREATE
+    assert "draw_sling_band_segment(bx, by, band_end_x, band_end_y);" in CREATE
+    sling = CREATE[CREATE.index("function draw_slingshot("):CREATE.index("function draw_projectile(")]
+    assert sling.index("draw_projectile(bx, by);") < sling.index("draw_sling_band_segment(ax2, ay2, bx, by);")
+    assert "darccos(" not in sling
     assert "abs(sim.miss) <= lv.tol" in CREATE
     assert "goal_width = lv.tol * lv.ppm" in DRAW
     radius, ground, origin_x, ppm = 12, 550, 100, 9
     origin_y = ground - 4 * ppm - radius
+    sy = (ground - origin_y) / 97
+    top = ground - 112 * sy
+    assert math.isclose(top + 112 * sy, ground)
+    assert math.isclose(top + (18 + 12) / 2 * sy, origin_y)
     for angle in range(5, 86):
         sine, cosine = math.sin(math.radians(angle)), math.cos(math.radians(angle))
         limit = min(48, (ground - radius - 3 - origin_y) / max(0.1, sine))

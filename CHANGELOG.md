@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.3
+
+### Corrigido
+
+- Haste do estilingue desenhada inteira, apoiada no solo e com pontos de fixação alinhados à saída do projétil.
+- Elástico desenhado sobre o centro da bola, sem contornar sua borda, mantendo a tensão e a animação de soltura.
+
 ## 0.4.2
 
 ### Melhorado
