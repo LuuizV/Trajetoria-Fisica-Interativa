@@ -90,6 +90,7 @@ function study_handle_dashboard(_accept, _back, _prev, _next) {
 function study_draw_dashboard() {
     draw_set_colour(COL_BG);
     draw_rectangle(0, 0, SW, SH, false);
+    ui_card(26, 15, 1254, 91, COL_SURFACE, false);
     study_nav_button(0, "VOLTAR");
     ui_text(245, 30, "Meu desempenho", 2.42, COL_TEXT, fa_left);
     var stats = study_summary(learning);
@@ -106,7 +107,9 @@ function study_draw_dashboard() {
         for (var i = 0; i < 6; i++) {
             var xx = 42 + (i mod 3) * 402;
             var yy = 186 + (i div 3) * 106;
-            ui_card(xx, yy, xx + 390, yy + 94, COL_SURFACE, true);
+            ui_card(xx, yy, xx + 390, yy + 94, COL_SURFACE, false);
+            draw_set_colour(COL_OK);
+            draw_roundrect(xx + 5, yy + 12, xx + 9, yy + 82, false);
             ui_text(xx + 19, yy + 9, values[i], 2.14, COL_TEXT, fa_left);
             ui_text(xx + 19, yy + 58, labels[i], 1.08, COL_MUTED, fa_left);
         }
@@ -133,7 +136,7 @@ function study_draw_dashboard() {
         }
     } else if (study_tab == 2) {
         for (var tier = 0; tier < 3; tier++) {
-            if (study_difficulty >= 0 && tier != study_difficulty) continue;
+            if (study_difficulty == -1 || (study_difficulty >= 0 && tier != study_difficulty)) continue;
             study_draw_bar(study_tier(tier), study_summary(learning, topics[study_topic], tier), 258 + 102 * tier);
         }
         if (study_difficulty == -1) study_draw_bar("Expedição", study_summary(learning, topics[study_topic], -1), 258);

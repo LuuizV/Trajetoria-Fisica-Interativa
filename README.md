@@ -1,12 +1,12 @@
 # Trajetória — Laboratório Interativo de Física
 
-**v0.4.3 — Alinhamento do estilingue e do elástico.**
+**v0.4.4 — Cenários, interface e controles reformulados.**
 
 Os fundos de campo, penhasco e estrada ficam em `spr_campo_organico`, `spr_penhasco_organico` e `spr_estrada_organica`. Cada fundo tem um quadro e uma camada editável no Sprite Editor e é reutilizado nos cartões. As superfícies de jogo continuam desenhadas no Draw GUI a partir de `GROUND_Y`, e a plataforma do lançamento horizontal acompanha a altura do exercício. O HUD, as áreas clicáveis e os diagramas também são definidos em GML.
 
-Os sprites de estilingue, bola, alvo, carro, bandeira, guia, estrela e vento utilizam as artes aprovadas do projeto. Campo e penhasco foram atualizados com os novos fundos; a estrada conserva a direção visual do pack Background Elements, de Kenney ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). O elástico, a trajetória e as superfícies continuam em GML. A bola é puxada de acordo com a velocidade inicial e o ângulo; o elástico passa pelo centro da bola e a soltura antecede a simulação física. O alvo ampliado conserva a margem de acerto de 2 m, indicada pela marca fina acima da arte.
+Os sprites de estilingue, bola, alvo, carro, bandeira, guia, estrela e vento utilizam as artes aprovadas do projeto. Campo e penhasco foram atualizados com os novos fundos; a estrada conserva a direção visual do pack Background Elements, de Kenney ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). O elástico, a trajetória e as superfícies continuam em GML. A bola é puxada de acordo com a velocidade inicial e o ângulo; o elástico passa pelo centro da bola e a soltura antecede a simulação física. O alvo ampliado conserva a margem de acerto de 2 m, indicada pelas duas marcas na superfície junto à arte. A régua ocupa uma faixa separada, a escala do lançamento oblíquo varia conforme a dificuldade e os objetos respeitam o plano de contato.
 
-Selecione **Jogar** para escolher uma das 18 fases ou iniciar uma expedição completa. O primeiro acerto vale três, duas ou uma estrela conforme a tentativa. O melhor resultado de cada fase é salvo localmente em `trajetoria-progresso.ini`. Use o botão **Guia** ou a tecla **H** para consultar as explicações e pausar a simulação.
+Selecione **Jogar** para escolher uma das 18 fases ou iniciar uma expedição completa. O primeiro acerto vale três, duas ou uma estrela conforme a tentativa. O melhor resultado de cada fase é salvo localmente em `trajetoria-progresso.ini`. Use o botão **Dicas** ou a tecla **H** para consultar as explicações e pausar a simulação.
 
 Na prática de lançamento oblíquo, arraste o alvo nas fases fáceis, ajuste o ângulo nas intermediárias e inclua o vento nas difíceis. Os lançamentos usam um alvo deitado sobre o chão. A frenagem usa a bandeira.
 
@@ -56,7 +56,7 @@ A interface utiliza **Segoe UI** no Windows, em tamanhos diferentes para corpo, 
 - O jogo não distorce o cenário em resoluções 4:3, 16:10 ou ultrawide. O espaço excedente aparece como margens da mesma cor do fundo.
 - A janela pode ser redimensionada arrastando a borda; o limite mínimo é **960×540** para manter os textos legíveis.
 - O atalho **F11** alterna tela cheia. Os cliques são lidos nas coordenadas do GUI, compatíveis com a escala.
-- No painel inferior, o nome da grandeza fica à esquerda, a **régua com o valor móvel sob o marcador** ao centro e **TESTAR** à direita.
+- No painel inferior, o nome da grandeza fica à esquerda, a **régua com o valor móvel sob o marcador** ao centro e **Dicas** e **Testar** em áreas independentes à direita. A pausa também é acessível pelo botão no cabeçalho.
 
 ## Correção do canhão articulado — v0.1.7
 
@@ -94,7 +94,7 @@ O botão **DICA** também é um sprite reposicionável. Ele explica o conceito f
 
 ## Como testar no Windows
 
-1. No GitHub Desktop, selecione a branch `main` e use **Fetch origin → Pull origin**.
+1. No GitHub Desktop, selecione a branch `desenvolvimento-seguro` e use **Fetch origin → Pull origin**.
 2. Abra `projeto-software-educativo/projeto-software-educativo.yyp` no GameMaker 2024.14.x.
 3. Pressione **F5**.
 4. No menu: mouse ou **setas/Tab** para selecionar, **Enter/Espaço** para confirmar, **Esc** para voltar.

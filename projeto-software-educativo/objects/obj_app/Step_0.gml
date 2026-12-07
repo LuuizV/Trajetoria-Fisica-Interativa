@@ -13,6 +13,10 @@ if (instance_exists(obj_solo)) {
 }
 // Oculta a instância histórica enquanto o recurso permanece no projeto.
 with (obj_canhao) visible = false;
+with (obj_solo) visible = false;
+with (obj_bandeira) visible = false;
+with (obj_dica) visible = false;
+with (obj_carro) visible = false;
 mouse_gui_x = device_mouse_x_to_gui(0);
 mouse_gui_y = device_mouse_y_to_gui(0);
 mouse_clicked = mouse_check_button_pressed(mb_left);
@@ -166,7 +170,7 @@ if (!paused && (state == "aim" || state == "run")) {
     }
 }
 
-if (back) {
+if (back || (state != "end" && mouse_clicked && hit(PAUSE_X1, PAUSE_Y1, PAUSE_X2, PAUSE_Y2))) {
     if (state == "end") go_to_menu();
     else {
         dragging_target = false;

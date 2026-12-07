@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.4
+
+### Melhorado
+
+- HUD compacta, controles separados, botão de pausa, guia flutuante e botões padronizados.
+- Cena com régua independente, escala calibrada, alvo assentado no chão e estilingue com proporções preservadas.
+- Plataforma rochosa, contato do veículo e bandeira, trilhas e indicadores de vento refinados.
+- Cartões e feedback de resultado, desempenho e demais interfaces com acabamento compartilhado.
+
+### Corrigido
+
+- Botão de dicas encoberto pelo rodapé e seleção de Expedição sobreposta no desempenho por dificuldade.
+
 ## 0.4.3
 
 ### Corrigido

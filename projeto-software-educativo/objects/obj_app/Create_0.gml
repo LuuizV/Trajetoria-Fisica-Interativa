@@ -38,24 +38,34 @@ function atualizar_gui_responsiva() {
 // Um único mapa de geometria garante equivalência entre desenho e clique.
 // A barra começa imediatamente após o nome da grandeza e ocupa a área
 // liberada pelos botões +/- removidos. Desenho e mouse usam estes valores.
-CTRL_SLIDER_X1 = 320;
-CTRL_SLIDER_X2 = 821;
-CTRL_GUIDE_X1 = 842;
-CTRL_GUIDE_X2 = 961;
-CTRL_SLIDER_Y = 665;
-CTRL_SLIDER_HIT_TOP = 649;
-CTRL_SLIDER_HIT_BOTTOM = 701;
-CTRL_SLIDER_VALUE_Y = 687;
-CTRL_SLIDER_LIMITS_Y = 635;
-CTRL_ACTION_X1 = 975;
-CTRL_ACTION_X2 = 1252;
-CTRL_ACTION_Y1 = 642;
-CTRL_ACTION_Y2 = 701;
+CTRL_SLIDER_X1 = 345;
+CTRL_SLIDER_X2 = 792;
+CTRL_GUIDE_X1 = 837;
+CTRL_GUIDE_X2 = 1005;
+CTRL_SLIDER_Y = 668;
+CTRL_SLIDER_HIT_TOP = 650;
+CTRL_SLIDER_HIT_BOTTOM = 704;
+CTRL_SLIDER_VALUE_Y = 684;
+CTRL_SLIDER_LIMITS_Y = 638;
+CTRL_ACTION_X1 = 1018;
+CTRL_ACTION_X2 = 1264;
+CTRL_ACTION_Y1 = 640;
+CTRL_ACTION_Y2 = 703;
+HUD_TOP_BOTTOM = 138;
+HUD_FOOT_TOP = 628;
+PAUSE_X1 = 1136;
+PAUSE_Y1 = 22;
+PAUSE_X2 = 1248;
+PAUSE_Y2 = 60;
+GUIDE_CLOSE_X1 = 865;
+GUIDE_CLOSE_X2 = 1131;
+GUIDE_CLOSE_Y1 = 530;
+GUIDE_CLOSE_Y2 = 580;
 // A área clicável do resultado compartilha valores com o desenho.
 RESULT_ACTION_X1 = 755;
 RESULT_ACTION_X2 = 1097;
-RESULT_ACTION_Y1 = 454;
-RESULT_ACTION_Y2 = 512;
+RESULT_ACTION_Y1 = 503;
+RESULT_ACTION_Y2 = 557;
 
 atualizar_gui_responsiva();
 G = 9.8;
@@ -67,9 +77,9 @@ MAX_TRIES = 3;
 TOTAL_LEVELS = 6;
 
 COL_BG = make_colour_rgb(17, 40, 49);
-COL_SURFACE = make_colour_rgb(23, 52, 65);
-COL_SURFACE_2 = make_colour_rgb(35, 75, 87);
-COL_STROKE = make_colour_rgb(96, 148, 134);
+COL_SURFACE = make_colour_rgb(23, 55, 67);
+COL_SURFACE_2 = make_colour_rgb(36, 73, 84);
+COL_STROKE = make_colour_rgb(77, 115, 120);
 COL_TEXT = make_colour_rgb(247, 245, 232);
 COL_MUTED = make_colour_rgb(190, 216, 208);
 COL_ACCENT = make_colour_rgb(237, 199, 120);
@@ -196,7 +206,7 @@ function make_oblique(_phase, _previous) {
     var selected = candidates[irandom(array_length(candidates) - 1)];
     var target = easy ? 12 : round(selected.reach);
     return {
-        type: 0, title: "Lançamento oblíquo", tol: 2, ppm: 9, H: 4,
+        type: 0, title: "Lançamento oblíquo", tol: 2, ppm: easy ? 13 : 11, H: 4,
         easy: easy, wind: wind, v0: selected.speed, solution: angle,
         reach: selected.reach, dist: target, pstart: easy ? target : 30,
         pmin: 5, pmax: 85, coarse: 5, fine: 1, dec: 0,
@@ -552,7 +562,7 @@ function adjust_param(_change) {
 function ui_text(_x, _y, _string, _scale, _color, _align) {
     // Hierarquia visual sem depender de escalar a fonte padrão de 12pt.
     var fonte = fonte_corpo;
-    var escala = max(0.86, _scale * 0.84);
+    var escala = max(0.72, _scale * 0.84);
     if (_scale >= 2.0) {
         fonte = fonte_titulo;
         escala = _scale / 2.8;
@@ -588,41 +598,10 @@ function ui_card(_x1, _y1, _x2, _y2, _fill, _outline) {
 // Campo informativo de largura medida na fonte usada: evita rótulos colidirem.
 function ui_chip(_x, _y, _label) {
     draw_set_font(fonte_corpo);
-    var chip_width = string_width(_label) * 0.86 + 27;
-    ui_card(_x, _y, _x + chip_width, _y + 29, COL_SURFACE_2, false);
-    ui_text(_x + 13, _y + 4, _label, 1.00, COL_MUTED, fa_left);
-    return _x + chip_width + 10;
-}
-
-// Cabeçalho compacto: missão > pergunta > grandezas físicas.
-// O painel não cresce conforme o texto gerado; os enunciados são curtos.
-function draw_mission_header() {
-    ui_card(15, 13, 1265, 174, COL_SURFACE, true);
-
-    ui_text(33, 26, current_module >= 0 ? "FASE " + string(current_phase + 1) + " · " + difficulty_name(current_phase) : "DESAFIO " + string(level + 1) + "/" + string(TOTAL_LEVELS),
-            1.08, COL_ACCENT, fa_left);
-    ui_text(246, 23, lv.title, 1.57, COL_TEXT, fa_left);
-    ui_text(1242, 28, "PONTOS: " + string(pontos) +
-            "     TENTATIVA: " + string(min(tries + (state == "aim" ? 1 : 0), MAX_TRIES))
-            + "/" + string(MAX_TRIES), 1.03, COL_MUTED, fa_right);
-
-    draw_set_colour(COL_STROKE);
-    draw_line(33, 66, 1247, 66);
-    ui_text(33, 78, lv.objective, 1.35, COL_TEXT, fa_left);
-
-    var next_x = 33;
-    next_x = ui_chip(next_x, 121, lv.data1);
-    next_x = ui_chip(next_x, 121, lv.data2);
-    ui_chip(next_x, 121, lv.data3);
-
-    // Progresso discreto: seis marcadores não competem com a pergunta.
-    for (var progress_index = 0; progress_index < array_length(levels); progress_index++) {
-        draw_set_colour(progress_index < level ? COL_OK :
-                        (progress_index == level ? COL_ACCENT : COL_STROKE));
-        var seg_x = 33 + progress_index * 34;
-        draw_roundrect(seg_x, 161, seg_x + 26, 165, false);
-    }
-    ui_text(1242, 133, "ESC: PAUSAR", 0.88, COL_MUTED, fa_right);
+    var chip_width = string_width(_label) * 0.78 + 24;
+    ui_card(_x, _y, _x + chip_width, _y + 30, COL_SURFACE_2, false);
+    ui_text(_x + 12, _y + 5, _label, 0.93, COL_TEXT, fa_left);
+    return _x + chip_width + 8;
 }
 
 function ui_button(_x1, _y1, _x2, _y2, _label, _selected, _primary) {
@@ -638,8 +617,39 @@ function ui_button(_x1, _y1, _x2, _y2, _label, _selected, _primary) {
         draw_set_colour(_primary ? COL_TEXT : COL_CYAN);
         draw_roundrect(_x1 + 2, _y1 + 2, _x2 - 2, _y2 - 2, true);
     }
-    ui_text(_x1 + 23, (_y1 + _y2) / 2 - 10, _label, 1.22, foreground, fa_left);
-    ui_text(_x2 - 19, (_y1 + _y2) / 2 - 12, ">", 1.45, foreground, fa_right);
+    // Texto centralizado e ajustado à largura, inclusive nas abas e nos modais.
+    draw_set_font(fonte_corpo);
+    var fit = min(1, (_x2 - _x1 - 24) / max(1, string_width(_label)));
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    draw_set_colour(foreground);
+    draw_text_transformed((_x1 + _x2) / 2, (_y1 + _y2) / 2, _label, fit, fit, 0);
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+}
+
+function draw_mission_header() {
+    ui_card(15, 12, 1265, HUD_TOP_BOTTOM, COL_SURFACE, false);
+    ui_card(29, 23, 260, 54, COL_SURFACE_2, false);
+    ui_text(42, 29, current_module >= 0 ? "FASE " + string(current_phase + 1) + " · " + difficulty_name(current_phase) : "DESAFIO " + string(level + 1) + "/" + string(TOTAL_LEVELS),
+        0.91, COL_ACCENT, fa_left);
+    ui_text(280, 23, lv.title, 1.57, COL_TEXT, fa_left);
+    ui_text(1114, 29, "Pontos " + string(pontos) + "   ·   Tentativa " + string(min(tries + (state == "aim" ? 1 : 0), MAX_TRIES)) + "/" + string(MAX_TRIES), 0.92, COL_MUTED, fa_right);
+    ui_text(30, 65, lv.objective, 1.13, COL_TEXT, fa_left);
+    var next_x = 30;
+    next_x = ui_chip(next_x, 99, lv.data1);
+    next_x = ui_chip(next_x, 99, lv.data2);
+    ui_chip(next_x, 99, lv.data3);
+    for (var progress_index = 0; progress_index < array_length(levels); progress_index++) {
+        draw_set_colour(progress_index < level ? COL_OK : (progress_index == level ? COL_ACCENT : COL_STROKE));
+        var seg_x = 1240 - (array_length(levels) - progress_index) * 23;
+        draw_roundrect(seg_x, 119, seg_x + 16, 124, false);
+    }
+    ui_button(PAUSE_X1, PAUSE_Y1, PAUSE_X2, PAUSE_Y2, "", false, false);
+    draw_set_colour(COL_TEXT);
+    draw_rectangle(PAUSE_X1 + 13, PAUSE_Y1 + 11, PAUSE_X1 + 17, PAUSE_Y2 - 11, false);
+    draw_rectangle(PAUSE_X1 + 21, PAUSE_Y1 + 11, PAUSE_X1 + 25, PAUSE_Y2 - 11, false);
+    ui_text(PAUSE_X1 + 34, PAUSE_Y1 + 10, "Pausa", 0.88, COL_TEXT, fa_left);
 }
 
 function landscape_sprite(_module) {
@@ -658,46 +668,60 @@ function draw_landscape_crop(_module, _x, _y, _width, _height) {
 }
 
 function draw_stage_terrain() {
+    // O plano físico passa pelo contato dos objetos; a régua fica em uma faixa própria.
     draw_sprite_stretched(landscape_sprite(lv.type), 0, 0, 0, SW, GROUND_Y);
-    var top = make_colour_rgb(117, 150, 82);
-    var base = make_colour_rgb(79, 108, 66);
-    if (lv.type == 1) {
-        top = make_colour_rgb(153, 102, 67);
-        base = make_colour_rgb(105, 73, 56);
-    } else if (lv.type == 2) {
-        top = make_colour_rgb(62, 76, 84);
-        base = make_colour_rgb(48, 61, 68);
-    }
-    draw_set_colour(base);
-    draw_rectangle(0, GROUND_Y, SW, SH, false);
-    draw_set_colour(top);
-    draw_rectangle(0, GROUND_Y, SW, GROUND_Y + 64, false);
+    var surface_color = make_colour_rgb(166, 185, 53);
+    if (lv.type == 1) surface_color = make_colour_rgb(175, 129, 79);
+    if (lv.type == 2) surface_color = make_colour_rgb(58, 70, 77);
+    draw_set_colour(surface_color);
+    draw_rectangle(0, GROUND_Y, SW, GROUND_Y + 33, false);
     if (lv.type == 2) {
-        draw_set_colour(COL_ACCENT);
+        draw_set_colour(make_colour_rgb(216, 191, 121));
         for (var xx = 0; xx < SW; xx += 110) {
-            draw_rectangle(xx, GROUND_Y + 52, xx + 57, GROUND_Y + 55, false);
+            draw_rectangle(xx, GROUND_Y + 24, xx + 57, GROUND_Y + 27, false);
         }
     }
+    draw_set_colour(COL_BG);
+    draw_rectangle(0, GROUND_Y + 34, SW, SH, false);
+    draw_set_colour(COL_SURFACE);
+    draw_rectangle(0, GROUND_Y + 34, SW, HUD_FOOT_TOP - 3, false);
+    draw_set_colour(COL_STROKE);
+    draw_line(0, GROUND_Y + 34, SW, GROUND_Y + 34);
+}
+
+function draw_contact_shadow(_cx, _cy, _rx, _ry) {
+    draw_set_colour(make_colour_rgb(26, 39, 30));
+    draw_set_alpha(0.20);
+    draw_ellipse(_cx - _rx, _cy - _ry, _cx + _rx, _cy + _ry, false);
+    draw_set_alpha(1);
+}
+
+function draw_distance_label(_cx, _cy, _label) {
+    draw_set_font(fonte_corpo);
+    var half_width = string_width(_label) * 0.43 + 13;
+    var center_x = clamp(_cx, half_width + 8, SW - half_width - 8);
+    ui_card(center_x - half_width, _cy, center_x + half_width, _cy + 28, COL_SURFACE, false);
+    ui_text(center_x, _cy + 4, _label, 0.94, COL_TEXT, fa_center);
 }
 
 function draw_menu_background() {
     draw_landscape_crop(menu_view == "phases" ? chosen_module : 0, 0, 0, SW, SH);
     draw_set_colour(COL_BG);
-    draw_set_alpha(0.55);
+    draw_set_alpha(0.46);
     draw_rectangle(0, 0, SW, SH, false);
     draw_set_alpha(1);
-    ui_card(45, 23, 1235, 85, COL_SURFACE, true);
+    ui_card(45, 23, 1235, 85, COL_SURFACE, false);
     ui_text(72, 39, "TRAJETÓRIA", 1.5, COL_TEXT, fa_left);
-    ui_text(1213, 42, "LABORATÓRIO INTERATIVO DE FÍSICA   /   v0.4.3", 0.92, COL_MUTED, fa_right);
+    ui_text(1213, 42, "LABORATÓRIO INTERATIVO DE FÍSICA   /   v0.4.4", 0.92, COL_MUTED, fa_right);
     ui_card(45, 671, 1235, 711, COL_SURFACE, false);
     ui_text(68, 679, "SETAS/TAB: NAVEGAR   ·   ENTER: CONFIRMAR   ·   ESC: VOLTAR   ·   F11: TELA CHEIA",
         0.9, COL_MUTED, fa_left);
 }
 
 function draw_menu_home() {
-    ui_text(73, 148, "TRAJETÓRIA", 3.1, COL_TEXT, fa_left);
+    ui_text(73, 136, "TRAJETÓRIA", 3.1, COL_TEXT, fa_left);
     ui_text(73, 202, "Laboratório de Física", 1.65, COL_ACCENT, fa_left);
-    ui_wrap(74, 286,
+    ui_wrap(74, 257,
         "Resolva desafios, teste hipóteses e entenda cada movimento. "
         + "A Física ganha vida quando você experimenta.",
         1.25, COL_MUTED, 480);
@@ -953,6 +977,11 @@ function guide_content() {
     }
 }
 
+function guide_tab_box(_index) {
+    var xx = 148 + 330 * _index;
+    return [xx, 223, xx + 315, 276];
+}
+
 function guide_input(_accept, _back, _prev, _next) {
     if (_back || keyboard_check_pressed(ord("H"))) {
         hint_open = false;
@@ -962,10 +991,10 @@ function guide_input(_accept, _back, _prev, _next) {
     if (_next) hint_focus = (hint_focus + 1) mod 4;
     if (mouse_clicked) {
         for (var i = 0; i < 3; i++) {
-            var xx = 148 + 330 * i;
-            if (hit(xx, 239, xx + 315, 294)) { hint_focus = i; _accept = true; }
+            var bounds = guide_tab_box(i);
+            if (hit(bounds[0], bounds[1], bounds[2], bounds[3])) { hint_focus = i; _accept = true; }
         }
-        if (hit(148, 504, 418, 559)) { hint_focus = 3; _accept = true; }
+        if (hit(GUIDE_CLOSE_X1, GUIDE_CLOSE_Y1, GUIDE_CLOSE_X2, GUIDE_CLOSE_Y2)) { hint_focus = 3; _accept = true; }
     }
     if (_accept) {
         if (hint_focus == 3) hint_open = false;
@@ -978,20 +1007,22 @@ function guide_input(_accept, _back, _prev, _next) {
 
 function draw_guide() {
     draw_set_colour(COL_BG);
-    draw_set_alpha(0.76);
+    draw_set_alpha(0.65);
     draw_rectangle(0, 0, SW, SH, false);
     draw_set_alpha(1);
-    ui_card(115, 151, 1164, 589, COL_SURFACE, true);
-    draw_sprite_ext(spr_dica, 0, 166, 198, 0.57, 0.57, 0, c_white, 1);
-    ui_text(190, 180, "Guia de Física", 2.15, COL_TEXT, fa_left);
+    ui_card(115, 142, 1164, 604, COL_SURFACE, true);
+    draw_sprite_ext(spr_dica, 0, 170, 182, 0.57, 0.57, 0, c_white, 1);
+    ui_text(205, 158, "Guia de Física", 2.15, COL_TEXT, fa_left);
+    ui_text(1130, 177, "H / ESC: fechar", 0.91, COL_MUTED, fa_right);
     for (var i = 0; i < 3; i++) {
-        var xx = 148 + 330 * i;
-        ui_button(xx, 239, xx + 315, 294, guide_titles[i], hint_focus == i, hint_tab == i);
+        var bounds = guide_tab_box(i);
+        ui_button(bounds[0], bounds[1], bounds[2], bounds[3], guide_titles[i], hint_focus == i, hint_tab == i);
     }
-    ui_card(147, 315, 1131, 484, COL_SURFACE_2, false);
-    draw_guide_diagram(165, 334);
-    ui_wrap(365, 324, guide_content(), 1.16, COL_TEXT, 735);
-    ui_button(148, 504, 418, 559, "VOLTAR AO JOGO", hint_focus == 3, false);
+    ui_card(147, 296, 1131, 507, COL_SURFACE_2, false);
+    draw_guide_diagram(165, 335);
+    ui_wrap(365, 312, guide_content(), 1.08, COL_TEXT, 740);
+    ui_text(151, 545, "Use as grandezas do exercício para calcular sua resposta.", 0.94, COL_MUTED, fa_left);
+    ui_button(GUIDE_CLOSE_X1, GUIDE_CLOSE_Y1, GUIDE_CLOSE_X2, GUIDE_CLOSE_Y2, "VOLTAR AO JOGO", hint_focus == 3, true);
 }
 
 // A arte e o elástico são apenas visuais; a física começa em to_x(0), to_y(lv.H).
@@ -999,12 +1030,12 @@ function sling_pull_distance(_angle) {
     var strength = clamp((lv.v0 - 16) / 9, 0, 1);
     // Mantém a bola acima do solo, inclusive nos ângulos mais altos.
     var clearance = GROUND_Y - BALL_R - 3 - to_y(lv.H);
-    var limit = min(48, max(0, clearance) / max(0.1, dsin(_angle)));
+    var limit = min(56, max(0, clearance) / max(0.1, dsin(_angle)));
     return limit * lerp(0.60, 1.0, strength);
 }
 
 function target_visual_half_width() {
-    return max(38, lv.tol * lv.ppm);
+    return max(35, lv.tol * lv.ppm);
 }
 
 function draw_sling_band_segment(_x1, _y1, _x2, _y2) {
@@ -1016,19 +1047,20 @@ function draw_sling_band_segment(_x1, _y1, _x2, _y2) {
 
 function draw_slingshot(_angle) {
     var origin_y = to_y(lv.H);
-    // Mantém a haste inteira apoiada no solo e centraliza as faixas no ponto de saída.
-    var sx = 1.0;
-    var sy = (GROUND_Y - origin_y) / 97;
-    var left = ORIGIN_X - 20 * sx;
-    var top = GROUND_Y - 112 * sy;
+    // Escala uniforme, sem recorte nem distorção. A média das faixas (20,15)
+    // coincide com o lançamento; a última linha visível da haste toca o chão.
+    var sling_scale = (GROUND_Y - origin_y) / 97;
+    var left = ORIGIN_X - 20 * sling_scale;
+    var top = GROUND_Y - 112 * sling_scale;
+    draw_contact_shadow(left + 9 * sling_scale, GROUND_Y + 1, 12 * sling_scale, 3);
     draw_sprite_part_ext(spr_estilingue, 0, 0, 0, sprite_get_width(spr_estilingue),
-        sprite_get_height(spr_estilingue), left, top, sx, sy, c_white, 1);
+        sprite_get_height(spr_estilingue), left, top, sling_scale, sling_scale, c_white, 1);
 
     // Pontos de fixação nas duas faixas da madeira.
-    var ax1 = left + 10 * sx;
-    var ay1 = top + 18 * sy;
-    var ax2 = left + 30 * sx;
-    var ay2 = top + 12 * sy;
+    var ax1 = left + 10 * sling_scale;
+    var ay1 = top + 18 * sling_scale;
+    var ax2 = left + 30 * sling_scale;
+    var ay2 = top + 12 * sling_scale;
     var held = state == "aim" || (state == "run" && sim.release_left > 0);
     if (held) {
         var remaining = state == "aim" ? 1 : clamp(sim.release_left / SLING_RELEASE_TIME, 0, 1);
@@ -1071,9 +1103,9 @@ function draw_projectile(_x, _y) {
 function draw_wind() {
     var direction_sign = sign(lv.wind);
     for (var i = 0; i < 5; i++) {
-        var xx = 215 + i * 188 + direction_sign * ((current_time div 20) mod 50);
-        var yy = 227 + 13 * (i mod 2);
-        draw_sprite_ext(spr_vento, 0, xx, yy, direction_sign * 0.55, 0.55, 0, c_white, 0.85);
+        var xx = 235 + i * 208 + direction_sign * ((current_time div 20) mod 50);
+        var yy = 164 + 10 * (i mod 2);
+        draw_sprite_ext(spr_vento, 0, xx, yy, direction_sign * 0.38, 0.38, 0, c_white, 0.75);
     }
 }
 

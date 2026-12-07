@@ -114,7 +114,7 @@ def test_responsive_layout() -> None:
                          .read_text(encoding="utf-8"))
     assert options["option_windows_resize_window"] is True
     assert options["option_windows_allow_fullscreen_switching"] is True
-    assert options["option_windows_version"] == "0.4.3.0"
+    assert options["option_windows_version"] == "0.4.4.0"
 
     # O tamanho lógico é sempre 1280x720; a janela pode mudar sem distorcer.
     assert "display_set_gui_size(1280, 720)" not in CREATE
@@ -156,7 +156,7 @@ def test_responsive_layout() -> None:
     for stale in ("SETAS/RODA:", "AJUSTE FINO", "ARRASTE PARA AJUSTAR"):
         assert f'"{stale}"' not in DRAW, f"Rótulo antigo sobreposto: {stale}"
     assert '"Arraste ou use as setas"' in DRAW
-    assert "ui_text(31, 643, lv.param_name" in DRAW
+    assert "ui_text(32, 641, lv.param_name" in DRAW
     # O valor não pode coincidir com as extremidades da régua ou ficar acima do marcador.
     assert "ui_text(marker_x, CTRL_SLIDER_VALUE_Y, fmt(param, lv.dec) + lv.unit" in DRAW
     assert "ui_text(CTRL_SLIDER_X1, CTRL_SLIDER_LIMITS_Y" in DRAW
@@ -210,7 +210,7 @@ def test_educational_hud() -> None:
     assert "sim.explain" in DRAW
     assert "fmt(sim.x_end, 1)" in DRAW
     assert "fmt(abs(sim.miss), 1)" in DRAW
-    assert '"ALVO " + string(lv.dist)' in DRAW
+    assert 'draw_distance_label(goal, GROUND_Y - goal_label_height, string(lv.dist)' in DRAW
     assert '"Margem: ±" + string(lv.tol)' not in DRAW, "Texto da margem deve sair"
     assert "abs(sim.miss) <= lv.tol" in CREATE, "Tolerancia de 2 m deve continuar"
 
@@ -224,13 +224,13 @@ def test_educational_hud() -> None:
         assert match, f"Constante de resultado ausente: {name}"
         rect[name] = int(match.group(1))
     assert 148 < rect["RESULT_ACTION_X1"] < rect["RESULT_ACTION_X2"] < 1132
-    assert 445 < rect["RESULT_ACTION_Y1"] < rect["RESULT_ACTION_Y2"] < 532
+    assert 480 < rect["RESULT_ACTION_Y1"] < rect["RESULT_ACTION_Y2"] < 578
 
     # Os textos da fase não atravessam a barra de interação inferior (inicia em 629).
-    assert "ui_card(15, 13, 1265, 174" in CREATE
-    assert "ui_chip(next_x, 121, lv.data3)" in CREATE
-    assert "draw_roundrect(seg_x, 161, seg_x + 26, 165" in CREATE
-    assert "ui_card(148, 175, 1132, 532" in DRAW
+    assert "ui_card(15, 12, 1265, HUD_TOP_BOTTOM" in CREATE
+    assert "ui_chip(next_x, 99, lv.data3)" in CREATE
+    assert "draw_roundrect(seg_x, 119, seg_x + 16, 124" in CREATE
+    assert "ui_card(148, 167, 1132, 578" in DRAW
     assert "draw_stage_terrain();" in DRAW
     assert "GROUND_Y" in CREATE[CREATE.index("function draw_stage_terrain()"):CREATE.index("function draw_menu_background()")]
     assert "CTRL_GUIDE_X1" in DRAW and "CTRL_GUIDE_X1" in STEP
@@ -245,7 +245,7 @@ def test_educational_hud() -> None:
     assert "draw_projectile(body_x, body_y);" in DRAW
     assert "draw_projectile(bx, by);" in CREATE
     assert "2 * BALL_R / 64" in CREATE
-    assert "draw_sprite_ext(spr_vento" in CREATE and "direction_sign * 0.55" in CREATE
+    assert "draw_sprite_ext(spr_vento" in CREATE and "direction_sign * 0.38" in CREATE
     assert "draw_sprite_ext(spr_estrela" in CREATE
     assert "draw_sprite_ext(spr_dica" in DRAW
     assert "draw_sling_band_segment(ax1, ay1" in CREATE
@@ -263,7 +263,7 @@ def test_educational_hud() -> None:
     assert "GROUND_Y + (carro_visual.y - 550)" in DRAW
     assert "draw_sprite_ext(carro_visual.sprite_index" in DRAW
     assert "instance_exists(obj_carro)" in DRAW
-    assert "ui_wrap(192, 382, sim.explain" in DRAW
+    assert "ui_wrap(192, 379, sim.explain" in DRAW
 
 
 def test_physics_regressions() -> None:
@@ -321,8 +321,8 @@ def test_slingshot_visual_regressions() -> None:
     assert '!(state == "run" && sim.release_left > 0)' in DRAW
     assert "var strength = clamp((lv.v0 - 16) / 9, 0, 1);" in CREATE
     assert "draw_projectile(bx, by);" in CREATE
-    assert "var sy = (GROUND_Y - origin_y) / 97;" in CREATE
-    assert "var top = GROUND_Y - 112 * sy;" in CREATE
+    assert "var sling_scale = (GROUND_Y - origin_y) / 97;" in CREATE
+    assert "var top = GROUND_Y - 112 * sling_scale;" in CREATE
     assert "sprite_get_height(spr_estilingue), left, top" in CREATE
     assert "draw_sling_band_segment(ax2, ay2, bx, by);" in CREATE
     assert "draw_sling_band_segment(bx, by, band_end_x, band_end_y);" in CREATE
@@ -331,29 +331,60 @@ def test_slingshot_visual_regressions() -> None:
     assert "darccos(" not in sling
     assert "abs(sim.miss) <= lv.tol" in CREATE
     assert "goal_width = lv.tol * lv.ppm" in DRAW
-    radius, ground, origin_x, ppm = 12, 550, 100, 9
-    origin_y = ground - 4 * ppm - radius
-    sy = (ground - origin_y) / 97
-    top = ground - 112 * sy
-    assert math.isclose(top + 112 * sy, ground)
-    assert math.isclose(top + (18 + 12) / 2 * sy, origin_y)
-    for angle in range(5, 86):
-        sine, cosine = math.sin(math.radians(angle)), math.cos(math.radians(angle))
-        limit = min(48, (ground - radius - 3 - origin_y) / max(0.1, sine))
-        previous = 0
-        for speed in (16, 19, 21, 22, 23, 25):
-            pull = limit * (0.60 + 0.40 * (speed - 16) / 9)
-            assert pull > previous
-            previous = pull
-            for remaining in (1, .75, .5, .25, 0):
-                stretch = pull * (1 - (1 - remaining) ** 2)
-                x, y = origin_x - stretch * cosine, origin_y + stretch * sine
-                assert x - radius >= 0 and y + radius <= ground
-                if remaining == 0:
-                    assert math.isclose(x, origin_x) and math.isclose(y, origin_y)
-    for pixels_per_meter in (8, 9, 10, 11, 12):
+    assert "ppm: easy ? 13 : 11, H: 4" in CREATE
+    assert "var limit = min(56, max(0, clearance)" in CREATE
+    radius, ground, origin_x = 12, 550, 100
+    for ppm in (11, 13):
+        origin_y = ground - 4 * ppm - radius
+        scale = (ground - origin_y) / 97
+        top = ground - 112 * scale
+        assert math.isclose(top + 112 * scale, ground)
+        assert math.isclose(top + (18 + 12) / 2 * scale, origin_y)
+        assert origin_x + 85 * ppm + 36 < 1280
+        for angle in range(5, 86) if ppm == 11 else (30, 40):
+            sine, cosine = math.sin(math.radians(angle)), math.cos(math.radians(angle))
+            limit = min(56, (ground - radius - 3 - origin_y) / max(0.1, sine))
+            previous = 0
+            for speed in (16, 19, 21, 22, 23, 25):
+                pull = limit * (0.60 + 0.40 * (speed - 16) / 9)
+                assert pull > previous
+                previous = pull
+                assert ground - (4 + (speed*sine)**2 / (2*9.8))*ppm - radius > 138
+                for remaining in (1, .75, .5, .25, 0):
+                    stretch = pull * (1 - (1 - remaining) ** 2)
+                    x, y = origin_x - stretch * cosine, origin_y + stretch * sine
+                    assert x - radius >= 0 and y + radius <= ground
+                    if remaining == 0:
+                        assert math.isclose(x, origin_x) and math.isclose(y, origin_y)
+    for pixels_per_meter in (8, 9, 10, 11, 12, 13):
         physical_half = 2 * pixels_per_meter
-        assert max(38, physical_half) >= physical_half
+        assert max(35, physical_half) >= physical_half
+
+
+def test_hud_layers_and_targets() -> None:
+    def val(name):
+        return int(re.search(r"^"+name+r"\s*=\s*(\d+);", CREATE, re.M).group(1))
+    assert val("HUD_TOP_BOTTOM") < 174
+    assert 792 < 824 < val("CTRL_GUIDE_X1") < val("CTRL_GUIDE_X2") < val("CTRL_ACTION_X1")
+    assert val("HUD_FOOT_TOP") < val("CTRL_ACTION_Y1") < val("CTRL_ACTION_Y2") < 720
+    assert DRAW.index("ui_card(15, HUD_FOOT_TOP, 824") < DRAW.index("ui_button(CTRL_GUIDE_X1")
+    assert "hit(CTRL_GUIDE_X1, CTRL_ACTION_Y1, CTRL_GUIDE_X2, CTRL_ACTION_Y2)" in STEP
+    assert "hit(PAUSE_X1, PAUSE_Y1, PAUSE_X2, PAUSE_Y2)" in STEP
+    assert "ui_button(PAUSE_X1, PAUSE_Y1, PAUSE_X2, PAUSE_Y2" in CREATE
+    assert "guide_tab_box(i)" in CREATE and CREATE.count("guide_tab_box(i)") == 2
+    assert "hit(GUIDE_CLOSE_X1, GUIDE_CLOSE_Y1, GUIDE_CLOSE_X2, GUIDE_CLOSE_Y2)" in CREATE
+    assert "ui_button(GUIDE_CLOSE_X1, GUIDE_CLOSE_Y1, GUIDE_CLOSE_X2, GUIDE_CLOSE_Y2" in CREATE
+    assert STEP.index("guide_input(accept, back, nav_prev, nav_next)") < STEP.index('case "aim":')
+    assert "draw_contact_shadow(goal, GROUND_Y + 3" in DRAW
+    assert "target_scale, target_scale" in DRAW
+    assert "GROUND_Y + 49" in DRAW and "margin_y" not in DRAW
+    assert "abs(sim.miss) <= lv.tol" in CREATE
+    assert "study_hint(hint_tab);" in STEP and "study_hint_category(hint_tab);" in CREATE
+    for path in (ROOT / "projeto-software-educativo/scripts").glob("*/*.gml"):
+        balanced_gml(path.read_text(encoding="utf-8"))
+    study = (ROOT / "projeto-software-educativo/scripts/study_ui/study_ui.gml").read_text(encoding="utf-8")
+    assert "study_difficulty == -1 ||" in study
+    assert "study_open_export(false)" in study
 
 if __name__ == "__main__":
     test_interface()
@@ -361,4 +392,5 @@ if __name__ == "__main__":
     test_educational_hud()
     test_physics_regressions()
     test_slingshot_visual_regressions()
+    test_hud_layers_and_targets()
     print("OK: GML delimitado, menu, interações, catálogo modular e modelos físicos.")
