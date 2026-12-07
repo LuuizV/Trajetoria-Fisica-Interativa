@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.5
+
+### Adicionado
+- Logotipo, menu centralizado, configurações locais de vídeo e vento nas fases difíceis de lançamento horizontal.
+- Vetor de velocidade inicial e guia com grandezas e etapas separadas.
+
+### Melhorado
+- Contraste, hierarquia, navegação e consistência visual das telas.
+- Trilha espaçada por distância e animação de vento contínua.
+
+### Removido
+- Tela de pausa, marcas do alvo, etiqueta de altura e textos redundantes.
+
 ## 0.4.4
 
 ### Melhorado

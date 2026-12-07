@@ -27,6 +27,7 @@
   },
   "name": "projeto-software-educativo",
   "resources": [
+    {"id":{"name":"spr_logo_trajetoria","path":"sprites/spr_logo_trajetoria/spr_logo_trajetoria.yy"}},
     {"id":{"name":"spr_projeteil_bola","path":"sprites/spr_projeteil_bola/spr_projeteil_bola.yy"}},
     {"id":{"name":"spr_estrela","path":"sprites/spr_estrela/spr_estrela.yy"}},
     {"id":{"name":"spr_vento","path":"sprites/spr_vento/spr_vento.yy"}},

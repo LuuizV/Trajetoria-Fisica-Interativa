@@ -65,7 +65,7 @@ function study_handle_dashboard(_accept, _back, _prev, _next) {
     }
     if (_back || chosen == 0) {
         menu_view = "home";
-        menu_focus = 4;
+        menu_focus = session_active ? 2 : 1;
     } else if (chosen == 1) study_open_export(false);
     else if (chosen >= 2 && chosen <= 5) {
         study_tab = chosen - 2;
@@ -91,6 +91,8 @@ function study_draw_dashboard() {
     draw_set_colour(COL_BG);
     draw_rectangle(0, 0, SW, SH, false);
     ui_card(26, 15, 1254, 91, COL_SURFACE, false);
+    draw_set_colour(COL_STROKE);
+    draw_line(42, 171, 1238, 171);
     study_nav_button(0, "VOLTAR");
     ui_text(245, 30, "Meu desempenho", 2.42, COL_TEXT, fa_left);
     var stats = study_summary(learning);
@@ -107,11 +109,11 @@ function study_draw_dashboard() {
         for (var i = 0; i < 6; i++) {
             var xx = 42 + (i mod 3) * 402;
             var yy = 186 + (i div 3) * 106;
-            ui_card(xx, yy, xx + 390, yy + 94, COL_SURFACE, false);
+            ui_card(xx, yy, xx + 390, yy + 94, COL_SURFACE, true);
             draw_set_colour(COL_OK);
             draw_roundrect(xx + 5, yy + 12, xx + 9, yy + 82, false);
-            ui_text(xx + 19, yy + 9, values[i], 2.14, COL_TEXT, fa_left);
-            ui_text(xx + 19, yy + 58, labels[i], 1.08, COL_MUTED, fa_left);
+            ui_text(xx + 19, yy + 9, values[i], 2.14, COL_ACCENT, fa_left);
+            ui_text(xx + 19, yy + 58, labels[i], 1.08, COL_TEXT, fa_left);
         }
         ui_card(42, 401, 1238, 610, COL_SURFACE, true);
         ui_text(61, 417, "Desempenho por modalidade", 1.55, COL_TEXT, fa_left);
@@ -129,6 +131,7 @@ function study_draw_dashboard() {
         for (var i = 1; i < array_length(topics); i++) {
             if (study_topic > 0 && study_topic != i) continue;
             var filtered = study_summary(learning, topics[i], study_difficulty);
+            ui_card(42, yy-10, 1238, yy+81, COL_SURFACE, true);
             study_draw_bar(topics[i], filtered, yy);
             ui_text(61, yy + 43, "Tentativas médias " + study_average(filtered.completed_attempts, filtered.completed)
                 + "   Dicas " + string(filtered.hints) + "   Estrelas " + string(filtered.stars), 1.02, COL_MUTED, fa_left);
@@ -137,13 +140,22 @@ function study_draw_dashboard() {
     } else if (study_tab == 2) {
         for (var tier = 0; tier < 3; tier++) {
             if (study_difficulty == -1 || (study_difficulty >= 0 && tier != study_difficulty)) continue;
-            study_draw_bar(study_tier(tier), study_summary(learning, topics[study_topic], tier), 258 + 102 * tier);
+            var yy = 258 + 102*tier;
+            ui_card(42,yy-10,1238,yy+72,COL_SURFACE,true);
+            study_draw_bar(study_tier(tier), study_summary(learning, topics[study_topic], tier), yy);
         }
-        if (study_difficulty == -1) study_draw_bar("Expedição", study_summary(learning, topics[study_topic], -1), 258);
+        if (study_difficulty == -1) {
+            ui_card(42,248,1238,330,COL_SURFACE,true);
+            study_draw_bar("Expedição", study_summary(learning, topics[study_topic], -1), 258);
+        }
     } else {
         var rows = study_records_filtered();
         var pages = max(1, ceil(array_length(rows) / 4));
-        if (!array_length(rows)) ui_text(63, 274, "Nenhum exercício com esses filtros.", 1.27, COL_MUTED, fa_left);
+        if (!array_length(rows)) {
+            ui_card(42, 248, 1238, 532, COL_SURFACE, true);
+            ui_text(640, 342, "Nenhum exercício com esses filtros", 1.55, COL_TEXT, fa_center);
+            ui_text(640, 389, "Escolha outra modalidade ou dificuldade.", 1.12, COL_MUTED, fa_center);
+        }
         study_nav_button(8, "ANTERIOR");
         study_nav_button(9, "PRÓXIMA");
         ui_text(452, 661, string(study_page + 1) + "/" + string(pages), 1.10, COL_MUTED, fa_left);
@@ -158,7 +170,7 @@ function study_draw_dashboard() {
                 + string(item.stars) + " estrela(s)", 1.02, COL_MUTED, fa_left);
             ui_text(1215, bounds[1] + 13, study_status(item.status), 1.10,
                 item.status == "won" ? COL_OK : (item.status == "lost" ? COL_BAD : COL_ACCENT), fa_right);
-            ui_text(1215, bounds[1] + 47, "Ver detalhes >", 1.02, COL_CYAN, fa_right);
+            ui_text(1215, bounds[1] + 47, "Detalhes >", 1.02, COL_CYAN, fa_right);
         }
     }
 }

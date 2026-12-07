@@ -18,7 +18,7 @@ def check():
     resources = project["resources"]
     assert {r["id"]["name"] for r in resources} == {
         "study_session", "study_pdf", "study_ui", "study_controller",
-        "spr_projeteil_bola", "spr_estrela", "spr_vento",
+        "spr_projeteil_bola", "spr_estrela", "spr_vento", "spr_logo_trajetoria",
         "rm_main", "obj_app", "obj_solo", "obj_bandeira", "obj_dica",
         "obj_carro", "obj_canhao",
         "spr_solo", "spr_alvo", "spr_dica", "spr_carro", "spr_cano", "spr_roda", "spr_estilingue", "spr_alvo_chao",

@@ -1,14 +1,14 @@
 # Trajetória — Laboratório Interativo de Física
 
-**v0.4.4 — Cenários, interface e controles reformulados.**
+**v0.4.5 — Cenários, interface e controles reformulados.**
 
 Os fundos de campo, penhasco e estrada ficam em `spr_campo_organico`, `spr_penhasco_organico` e `spr_estrada_organica`. Cada fundo tem um quadro e uma camada editável no Sprite Editor e é reutilizado nos cartões. As superfícies de jogo continuam desenhadas no Draw GUI a partir de `GROUND_Y`, e a plataforma do lançamento horizontal acompanha a altura do exercício. O HUD, as áreas clicáveis e os diagramas também são definidos em GML.
 
-Os sprites de estilingue, bola, alvo, carro, bandeira, guia, estrela e vento utilizam as artes aprovadas do projeto. Campo e penhasco foram atualizados com os novos fundos; a estrada conserva a direção visual do pack Background Elements, de Kenney ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). O elástico, a trajetória e as superfícies continuam em GML. A bola é puxada de acordo com a velocidade inicial e o ângulo; o elástico passa pelo centro da bola e a soltura antecede a simulação física. O alvo ampliado conserva a margem de acerto de 2 m, indicada pelas duas marcas na superfície junto à arte. A régua ocupa uma faixa separada, a escala do lançamento oblíquo varia conforme a dificuldade e os objetos respeitam o plano de contato.
+Os sprites de estilingue, bola, alvo, carro, bandeira, guia, estrela e vento utilizam as artes aprovadas do projeto. Campo e penhasco foram atualizados com os novos fundos; a estrada conserva a direção visual do pack Background Elements, de Kenney ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). O elástico, a trajetória e as superfícies continuam em GML. A bola é puxada de acordo com a velocidade inicial e o ângulo; o elástico passa pelo centro da bola e a soltura antecede a simulação física. O alvo ampliado conserva a margem de acerto de 2 m, sem marcas brancas redundantes no cenário. A régua ocupa uma faixa separada, a escala do lançamento oblíquo varia conforme a dificuldade e os objetos respeitam o plano de contato.
 
 Selecione **Jogar** para escolher uma das 18 fases ou iniciar uma expedição completa. O primeiro acerto vale três, duas ou uma estrela conforme a tentativa. O melhor resultado de cada fase é salvo localmente em `trajetoria-progresso.ini`. Use o botão **Dicas** ou a tecla **H** para consultar as explicações e pausar a simulação.
 
-Na prática de lançamento oblíquo, arraste o alvo nas fases fáceis, ajuste o ângulo nas intermediárias e inclua o vento nas difíceis. Os lançamentos usam um alvo deitado sobre o chão. A frenagem usa a bandeira.
+Na prática de lançamento oblíquo, arraste o alvo nas fases fáceis, ajuste o ângulo nas intermediárias e considere o vento nas difíceis. As fases 5 e 6 do lançamento horizontal também têm vento a favor e contrário, respectivamente. A seta horizontal pré-lançamento representa a velocidade inicial. Os lançamentos usam um alvo deitado sobre o chão. A frenagem usa a bandeira.
 
 Os detalhes a seguir registram a base histórica do projeto.
 
@@ -20,8 +20,8 @@ Este projeto GameMaker (GML) recupera os mecanismos úteis de `Simulador_Claude 
 - Valores gerados para cada rodada; até **3 tentativas** por fase.
 - Simulações analíticas dos movimentos, alvos e trajetórias anteriores.
 - Resultados com margem de 2 metros, explicações matemáticas e pontuação.
-- **Menu redesenhado** com Iniciar/Continuar expedição, Nova expedição, Como jogar, Sobre o jogo e confirmação para sair.
-- **Pausa segura** com Retomar, Menu principal e Reiniciar (mediante confirmação).
+- **Menu centralizado** com logotipo, Jogar, Continuar partida quando disponível, Meu desempenho, Como jogar, Configurações e Sair.
+- **Menu** com retorno à partida preservada e configurações de vídeo.
 - Navegação por mouse, roda e teclado, com **valor atual abaixo do marcador da régua**, sem botões − e +.
 - Janela redimensionável, **F11 para tela cheia** e preservação proporcional da cena (16:9) com margens laterais/superiores quando necessário.
 
@@ -56,7 +56,7 @@ A interface utiliza **Segoe UI** no Windows, em tamanhos diferentes para corpo, 
 - O jogo não distorce o cenário em resoluções 4:3, 16:10 ou ultrawide. O espaço excedente aparece como margens da mesma cor do fundo.
 - A janela pode ser redimensionada arrastando a borda; o limite mínimo é **960×540** para manter os textos legíveis.
 - O atalho **F11** alterna tela cheia. Os cliques são lidos nas coordenadas do GUI, compatíveis com a escala.
-- No painel inferior, o nome da grandeza fica à esquerda, a **régua com o valor móvel sob o marcador** ao centro e **Dicas** e **Testar** em áreas independentes à direita. A pausa também é acessível pelo botão no cabeçalho.
+- No painel inferior, o nome da grandeza fica à esquerda, a **régua com o valor móvel sob o marcador** ao centro e **Dicas** e **Testar** em áreas independentes à direita. O botão Menu retorna à tela principal sem perder a rodada.
 
 ## Correção do canhão articulado — v0.1.7
 
@@ -99,7 +99,7 @@ O botão **DICA** também é um sprite reposicionável. Ele explica o conceito f
 3. Pressione **F5**.
 4. No menu: mouse ou **setas/Tab** para selecionar, **Enter/Espaço** para confirmar, **Esc** para voltar.
 5. Durante uma fase: **↑↓** ajustam em passos maiores; **←→** em passos menores; clique/arraste a régua e veja o valor embaixo do marcador; **Enter/Espaço** ou **TESTAR** para executar.
-6. Durante uma animação, **Shift** acelera. **Esc** pausa; na pausa é possível retornar ao menu e continuar sem perder a rodada.
+6. Durante uma animação, **Shift** acelera. **Esc** volta ao menu; Continuar partida restaura a rodada.
 7. Redimensione a janela e pressione **F11** para verificar o ajuste proporcional. Teste o mouse novamente após mudar o tamanho.
 8. Ao final, use **Nova expedição** ou **Menu principal**.
 
@@ -113,7 +113,7 @@ Veja [Plano Mestre](docs/PLANO_MESTRE.md) e [Testes manuais](docs/TESTES.md).
 
 ## Sessão de aprendizagem e relatório
 
-Abra **Meu desempenho** no menu principal para acompanhar os exercícios da sessão atual. Use **Histórico** para filtrar por modalidade e dificuldade ou revisar cada tentativa. O tempo ativo exclui menus, pausas, perda de foco e animações.
+Abra **Meu desempenho** no menu principal para acompanhar os exercícios da sessão atual. Use **Histórico** para filtrar por modalidade e dificuldade ou revisar cada tentativa. O tempo ativo exclui menus, perda de foco e animações.
 
 **Exportar relatório** pede o nome completo e abre a caixa de salvamento do Windows. O PDF reúne o resumo, os recortes por modalidade e dificuldade e o histórico. O nome só é usado na exportação. O estudante compartilha o PDF com o professor fora do jogo.
 

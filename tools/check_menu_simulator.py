@@ -58,16 +58,15 @@ def test_interface() -> None:
     assert re.search(r'^\s*state\s*=\s*"menu"', CREATE, re.M)
     for method in ("start_game", "load_level", "state_at", "launch",
                    "finish_run", "make_explain", "go_to_menu", "resume_game",
-                   "draw_menu", "draw_menu_home", "draw_menu_help", "draw_menu_about"):
+                   "draw_menu", "draw_menu_home", "draw_menu_help", "draw_settings"):
         assert f"function {method}(" in CREATE, f"Falta {method}"
     assert "TOTAL_LEVELS = 6" in CREATE
     assert "MAX_TRIES = 3" in CREATE
     assert "[0, 1, 2, 0, 1, 2]" in CREATE
     for label in ("CONTINUAR PARTIDA", "JOGAR", "COMO JOGAR",
-                  "SOBRE O JOGO", "SAIR"):
+                  "CONFIGURAÇÕES", "SAIR"):
         assert label in CREATE, f"Opção do menu ausente: {label}"
-    for pattern in ('if (state == "menu")', "if (paused)", "if (back)",
-                    "if (pause_confirm)", "mouse_clicked", "device_mouse_x_to_gui",
+    for pattern in ('if (state == "menu")', "go_to_menu();", "if (back)", "mouse_clicked", "device_mouse_x_to_gui",
                     "mouse_check_button(mb_left)", "delta_time / 1000000"):
         assert pattern in STEP, f"Navegação/tempo ausente: {pattern}"
     assert "game_end()" not in STEP, "Esc não deve encerrar o jogo sem confirmação"
@@ -90,7 +89,7 @@ def test_interface() -> None:
     assert "fmt(param, lv.dec) + lv.unit" in DRAW, "Valor do cursor não pode ser fixo"
     assert "ui_text(marker_x, CTRL_SLIDER_VALUE_Y" in DRAW, "Valor sob o marcador ausente"
     assert "fmt(lv.pmin, lv.dec)" in DRAW and "fmt(lv.pmax, lv.dec)" in DRAW
-    assert '"Arraste ou use as setas"' in DRAW
+    assert '"Arraste ou use as setas"' not in DRAW
     assert "if (key_rep(vk_right)) delta = lv.fine;" in STEP
     assert "if (key_rep(vk_left)) delta = -lv.fine;" in STEP
     assert '"SOBRE O TRAJETÓRIA"' not in CREATE
@@ -114,7 +113,7 @@ def test_responsive_layout() -> None:
                          .read_text(encoding="utf-8"))
     assert options["option_windows_resize_window"] is True
     assert options["option_windows_allow_fullscreen_switching"] is True
-    assert options["option_windows_version"] == "0.4.4.0"
+    assert options["option_windows_version"] == "0.4.5.0"
 
     # O tamanho lógico é sempre 1280x720; a janela pode mudar sem distorcer.
     assert "display_set_gui_size(1280, 720)" not in CREATE
@@ -127,7 +126,7 @@ def test_responsive_layout() -> None:
     assert "window_set_min_height(540)" in CREATE
     assert "atualizar_gui_responsiva();" in STEP
     assert STEP.index("atualizar_gui_responsiva();") < STEP.index("device_mouse_x_to_gui(0)")
-    assert "window_set_fullscreen(!window_get_fullscreen())" in STEP
+    assert "window_set_fullscreen(!window_get_fullscreen())" in CREATE
     assert "CTRL_SLIDER_X1" in DRAW and "CTRL_SLIDER_X1" in STEP
     assert "CTRL_SLIDER_X2" in DRAW and "CTRL_SLIDER_X2" in STEP
 
@@ -155,7 +154,7 @@ def test_responsive_layout() -> None:
     # O problema visto na captura anterior: rótulos duplicados colidindo.
     for stale in ("SETAS/RODA:", "AJUSTE FINO", "ARRASTE PARA AJUSTAR"):
         assert f'"{stale}"' not in DRAW, f"Rótulo antigo sobreposto: {stale}"
-    assert '"Arraste ou use as setas"' in DRAW
+    assert '"Arraste ou use as setas"' not in DRAW
     assert "ui_text(32, 641, lv.param_name" in DRAW
     # O valor não pode coincidir com as extremidades da régua ou ficar acima do marcador.
     assert "ui_text(marker_x, CTRL_SLIDER_VALUE_Y, fmt(param, lv.dec) + lv.unit" in DRAW
@@ -203,10 +202,10 @@ def test_educational_hud() -> None:
     assert "draw_mission_header()" not in STEP, "Desenho não deve ocorrer no Step"
 
     # Feedback: distância alcançada, alvo e diferença são independentes.
-    for label in ("DISTÂNCIA ALCANÇADA", "DENTRO DA MARGEM", "FALTOU",
-                  "ULTRAPASSOU", "ENTENDA O RESULTADO", "PARA A PRÓXIMA TENTATIVA"):
+    for label in ("Distância alcançada", "DENTRO DA MARGEM", "FALTOU",
+                  "ULTRAPASSOU", "Entenda o resultado", "Para a próxima tentativa"):
         assert label in DRAW, f"Feedback educacional ausente: {label}"
-    assert "guide_content()" in CREATE and "attempt_feedback()" in DRAW
+    assert "guide_steps()" in CREATE and "attempt_feedback()" in DRAW
     assert "sim.explain" in DRAW
     assert "fmt(sim.x_end, 1)" in DRAW
     assert "fmt(abs(sim.miss), 1)" in DRAW
@@ -306,7 +305,7 @@ def test_physics_regressions() -> None:
             assert abs(speed*speed/(2*best_a) - target) <= 2
 
     for expr in ("oblique_position(sim.motion, _t)", "0.5 * _motion.wind * sqr(_time)",
-                 "sqrt(2 * lv.H / G)", "lv.v0 / param",
+                 "horizontal_time(lv.H)", "lv.v0 / param",
                  "abs(sim.miss) <= lv.tol"):
         assert expr in CREATE, "Física principal ausente: " + expr
 
@@ -369,8 +368,8 @@ def test_hud_layers_and_targets() -> None:
     assert val("HUD_FOOT_TOP") < val("CTRL_ACTION_Y1") < val("CTRL_ACTION_Y2") < 720
     assert DRAW.index("ui_card(15, HUD_FOOT_TOP, 824") < DRAW.index("ui_button(CTRL_GUIDE_X1")
     assert "hit(CTRL_GUIDE_X1, CTRL_ACTION_Y1, CTRL_GUIDE_X2, CTRL_ACTION_Y2)" in STEP
-    assert "hit(PAUSE_X1, PAUSE_Y1, PAUSE_X2, PAUSE_Y2)" in STEP
-    assert "ui_button(PAUSE_X1, PAUSE_Y1, PAUSE_X2, PAUSE_Y2" in CREATE
+    assert "hit(MENU_X1, MENU_Y1, MENU_X2, MENU_Y2)" in STEP
+    assert "ui_button(MENU_X1, MENU_Y1, MENU_X2, MENU_Y2" in CREATE
     assert "guide_tab_box(i)" in CREATE and CREATE.count("guide_tab_box(i)") == 2
     assert "hit(GUIDE_CLOSE_X1, GUIDE_CLOSE_Y1, GUIDE_CLOSE_X2, GUIDE_CLOSE_Y2)" in CREATE
     assert "ui_button(GUIDE_CLOSE_X1, GUIDE_CLOSE_Y1, GUIDE_CLOSE_X2, GUIDE_CLOSE_Y2" in CREATE
@@ -386,6 +385,61 @@ def test_hud_layers_and_targets() -> None:
     assert "study_difficulty == -1 ||" in study
     assert "study_open_export(false)" in study
 
+def test_v045_refinement() -> None:
+    # Horizontal difficulties: target and inverse solution must agree with the runtime model.
+    for phase, (h, v) in enumerate(zip((12,20,23,29,33,37),(10,14,15.5,18.3,21.7,23.4))):
+        a = 2 if phase == 4 else -2.5 if phase == 5 else 0
+        fall = math.sqrt(2*h/9.8)
+        d = round(v*fall + .5*a*fall**2)
+        answer = round((d-.5*a*fall**2)/fall,1)
+        assert 1 <= answer <= 30
+        assert abs(answer*fall+.5*a*fall**2-d) <= 2
+        ppm = min(11,350/h)
+        assert 100 + d*ppm + 35 < 1280
+        assert 550-h*ppm-12 > 138
+    for snippet in ("horizontal_reach(sim.p, lv.wind, _t)", "horizontal_required_speed(lv.dist, lv.H, lv.wind)",
+                    "L.wind = _phase == 4 ? 2 : (_phase == 5 ? -2.5 : 0)", "trail_carry = (trail_carry + length_px) mod spacing;"):
+        assert snippet in CREATE
+    controller = (ROOT / "projeto-software-educativo/scripts/study_controller/study_controller.gml").read_text(encoding="utf-8")
+    assert "horizontal_required_speed(lv.dist, lv.H, lv.wind)" in controller
+    assert '"0.4.5"' in controller
+    assert "if (paused)" not in STEP+DRAW
+    assert "pause_confirm" not in CREATE+STEP+DRAW
+    assert '"H / ESC: fechar"' not in CREATE
+    assert '"H " + string(lv.H)' not in DRAW
+    assert "GROUND_Y + 14" not in DRAW
+    assert 'spr_logo_trajetoria' in CREATE
+    assert 'menu_box(i)' in STEP and 'menu_box(i)' in CREATE
+    assert 'settings_input(accept,back,nav_prev,nav_next)' in STEP
+    assert 'ini_write_real("video", "fullscreen"' in CREATE
+    assert 'lv.type == 1 && state == "aim"' in DRAW
+    assert 'guide_arrow(body_x+BALL_R+5,body_y,arrow_length,0' in DRAW
+    assert 'span = SW + 160' in CREATE and 'mod span)-80' in CREATE
+    # Uniform arc-length marks, independent of frame step for a straight segment.
+    for increments in ([1]*140,[7]*20,[30]*4+[20]):
+        marks=[]; previous=0; carry=0
+        for length in increments:
+            offset=14-carry
+            while offset<=length:
+                marks.append(previous+offset); offset+=14
+            carry=(carry+length)%14; previous+=length
+        assert marks == list(range(14,141,14))
+    # Menu bounds and logo never overlap the buttons at either state.
+    for count in (5,6):
+        top=450-count*33
+        assert top-112-330*.6/2 >= 0
+        assert top-112+330*.6/2 < top
+        assert top+(count-1)*66+56 < 720
+    # WCAG contrast ratios of the approved text and action palette.
+    def lum(rgb):
+        x=[v/255 for v in rgb]
+        x=[v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in x]
+        return .2126*x[0]+.7152*x[1]+.0722*x[2]
+    for a,b in [((247,245,232),(23,55,67)),((190,216,208),(36,73,84)),((237,199,120),(36,73,84)),((17,40,49),(168,212,120))]:
+        l1,l2=sorted((lum(a),lum(b)))
+        assert (l2+.05)/(l1+.05)>=4.5
+
+
 if __name__ == "__main__":
     test_interface()
     test_responsive_layout()
@@ -393,4 +447,5 @@ if __name__ == "__main__":
     test_physics_regressions()
     test_slingshot_visual_regressions()
     test_hud_layers_and_targets()
+    test_v045_refinement()
     print("OK: GML delimitado, menu, interações, catálogo modular e modelos físicos.")

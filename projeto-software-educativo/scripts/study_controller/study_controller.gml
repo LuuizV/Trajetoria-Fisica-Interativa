@@ -7,7 +7,7 @@ function study_change() {
 function study_reference() {
     switch (lv.type) {
         case 0: return lv.easy ? lv.reach : lv.solution;
-        case 1: return lv.dist / sqrt(2 * lv.H / G);
+        case 1: return horizontal_required_speed(lv.dist, lv.H, lv.wind);
         default: return sqr(lv.v0) / (2 * lv.dist);
     }
 }
@@ -76,7 +76,7 @@ function study_tick() {
     var frame_seconds = max(0, delta_time / 1000000);
     learning.elapsed += frame_seconds;
     var active_study = !is_undefined(study_exercise) && study_exercise.status == "open"
-        && !paused && study_overlay == "" && window_has_focus() && frame_seconds <= 0.5
+        && study_overlay == "" && window_has_focus() && frame_seconds <= 0.5
         && (state == "aim" || (state == "run" && hint_open));
     if (active_study) {
         study_exercise.elapsed += frame_seconds;
@@ -125,7 +125,7 @@ function study_export() {
         previous_state = study_exercise.status;
         study_exercise.status = "left";
     }
-    var contents = study_pdf_build(study_pdf_pages(learning, student, module_titles, "0.4.4"));
+    var contents = study_pdf_build(study_pdf_pages(learning, student, module_titles, "0.4.5"));
     if (!study_pdf_save(chosen_file, contents)) {
         if (previous_state != "") study_exercise.status = previous_state;
         study_message = "Não foi possível confirmar o PDF. Escolha outro destino.";
@@ -224,6 +224,8 @@ function study_draw_overlay() {
     draw_rectangle(0, 0, SW, SH, false);
     draw_set_alpha(1);
     ui_card(283, 96, 997, 617, COL_SURFACE, true);
+    draw_set_colour(COL_STROKE);
+    draw_line(315, 199, 965, 199);
     switch (study_overlay) {
         case "recover": {
             var stats = study_summary(recovery_data);
@@ -259,7 +261,7 @@ function study_draw_overlay() {
             study_modal_actions(["SALVAR RELATÓRIO PDF", "CANCELAR"], 442);
             break;
         case "saved":
-            ui_text(640, 177, study_message, 2.20, COL_OK, fa_center);
+            ui_text(640, 153, study_message, 2.20, COL_OK, fa_center);
             study_modal_actions(["VOLTAR AO DESEMPENHO"], 427);
             break;
         case "detail": {

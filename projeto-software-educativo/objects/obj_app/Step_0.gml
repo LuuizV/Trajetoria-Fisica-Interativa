@@ -1,9 +1,7 @@
 /// TRAJETORIA - Navegação consistente e interface redimensionável
 // Sincronizar dimensões antes de consultar o mouse na camada GUI.
 if (keyboard_check_pressed(vk_f11)) {
-    window_set_fullscreen(!window_get_fullscreen());
-    gui_ultima_largura = -1;
-    gui_ultima_altura = -1;
+    toggle_fullscreen();
 }
 atualizar_gui_responsiva();
 // O solo posicionado no Room Editor define onde os objetos tocam o chão.
@@ -50,6 +48,7 @@ if (state == "menu" && menu_view == "study") {
 
 // Menu principal: opções e confirmações preservam a partida em memória.
 if (state == "menu") {
+    if (menu_view == "settings") { settings_input(accept,back,nav_prev,nav_next); exit; }
     if (menu_view == "modules" || menu_view == "phases") {
         catalog_input(accept, back, nav_prev, nav_next);
         exit;
@@ -69,11 +68,13 @@ if (state == "menu") {
     }
 
     if (menu_view == "home") {
-        if (nav_prev) menu_focus = (menu_focus + 4) mod 5;
-        if (nav_next) menu_focus = (menu_focus + 1) mod 5;
-        for (var i = 0; i < 5; i++) {
-            var y1 = 353 + i * 59;
-            if (hit(72, y1, 493, y1 + 51) && (mouse_moved || mouse_clicked)) {
+        var count = array_length(menu_items());
+        menu_focus = clamp(menu_focus,0,count-1);
+        if (nav_prev) menu_focus = (menu_focus + count-1) mod count;
+        if (nav_next) menu_focus = (menu_focus + 1) mod count;
+        for (var i = 0; i < count; i++) {
+            var b = menu_box(i);
+            if (hit(b[0],b[1],b[2],b[3]) && (mouse_moved || mouse_clicked)) {
                 menu_focus = i;
                 if (mouse_clicked) {
                     menu_select(i);
@@ -108,54 +109,9 @@ if (state == "menu") {
     exit;
 }
 
-// Ao pausar, o estado físico permanece intacto, inclusive no meio da animação.
-if (paused) {
-    if (pause_confirm) {
-        if (back) {
-            pause_confirm = false;
-            exit;
-        }
-        if (nav_prev || nav_next) pause_focus = 1 - pause_focus;
-        if (mouse_clicked && hit(372, 456, 627, 516)) {
-            restart_session();
-            exit;
-        }
-        if (mouse_clicked && hit(650, 456, 900, 516)) {
-            pause_confirm = false;
-            pause_focus = 0;
-            exit;
-        }
-        if (accept) {
-            if (pause_focus == 0) restart_session();
-            else { pause_confirm = false; pause_focus = 0; }
-        }
-    } else {
-        if (back) {
-            paused = false;
-            exit;
-        }
-        if (nav_prev) pause_focus = (pause_focus + 2) mod 3;
-        if (nav_next) pause_focus = (pause_focus + 1) mod 3;
 
-        for (var p = 0; p < 3; p++) {
-            var py = 258 + p * 78;
-            if (hit(410, py, 865, py + 62) && (mouse_moved || mouse_clicked)) {
-                pause_focus = p;
-                if (mouse_clicked) accept = true;
-            }
-        }
-        if (accept) {
-            switch (pause_focus) {
-                case 0: paused = false; break;
-                case 1: go_to_menu(); break;
-                case 2: pause_confirm = true; pause_focus = 1; break;
-            }
-        }
-    }
-    exit;
-}
 
-if (!paused && (state == "aim" || state == "run")) {
+if (state == "aim" || state == "run") {
     if (hint_open) {
         guide_input(accept, back, nav_prev, nav_next);
         exit;
@@ -170,13 +126,9 @@ if (!paused && (state == "aim" || state == "run")) {
     }
 }
 
-if (back || (state != "end" && mouse_clicked && hit(PAUSE_X1, PAUSE_Y1, PAUSE_X2, PAUSE_Y2))) {
-    if (state == "end") go_to_menu();
-    else {
-        dragging_target = false;
-        paused = true;
-        pause_focus = 0;
-    }
+if (back || (state != "end" && mouse_clicked && hit(MENU_X1, MENU_Y1, MENU_X2, MENU_Y2))) {
+    dragging_target = false;
+    go_to_menu();
     exit;
 }
 
@@ -234,7 +186,7 @@ switch (state) {
 
         if (lv.type != 2) {
             var particle = state_at(sim.t);
-            array_push(trail, [to_x(particle.x), to_y(particle.y)]);
+            trail_add(to_x(particle.x), to_y(particle.y));
         }
         if (sim.t >= sim.t_end) finish_run();
     } break;

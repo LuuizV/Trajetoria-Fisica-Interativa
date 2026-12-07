@@ -53,14 +53,14 @@ CTRL_ACTION_Y1 = 640;
 CTRL_ACTION_Y2 = 703;
 HUD_TOP_BOTTOM = 138;
 HUD_FOOT_TOP = 628;
-PAUSE_X1 = 1136;
-PAUSE_Y1 = 22;
-PAUSE_X2 = 1248;
-PAUSE_Y2 = 60;
-GUIDE_CLOSE_X1 = 865;
-GUIDE_CLOSE_X2 = 1131;
-GUIDE_CLOSE_Y1 = 530;
-GUIDE_CLOSE_Y2 = 580;
+MENU_X1 = 1136;
+MENU_Y1 = 22;
+MENU_X2 = 1248;
+MENU_Y2 = 60;
+GUIDE_CLOSE_X1 = 1080;
+GUIDE_CLOSE_X2 = 1128;
+GUIDE_CLOSE_Y1 = 148;
+GUIDE_CLOSE_Y2 = 196;
 // A área clicável do resultado compartilha valores com o desenho.
 RESULT_ACTION_X1 = 755;
 RESULT_ACTION_X2 = 1097;
@@ -118,14 +118,19 @@ function liberar_fontes_ui() {
 state = "menu";
 menu_view = "home"; // home | help | about | confirm
 menu_focus = 0;
+settings_tab = 0;
+ini_open("preferences.ini");
+var saved_fullscreen = ini_read_real("video", "fullscreen", 0) != 0;
+ini_close();
+window_set_fullscreen(saved_fullscreen);
 menu_confirm = ""; // replace | exit
 pending_module = -1;
 pending_phase = 0;
 confirm_from = "home";
 confirm_focus = 0;
-paused = false;
-pause_focus = 0;
-pause_confirm = false;
+
+
+
 session_active = false;
 resume_state = "aim";
 hint_open = false;
@@ -222,8 +227,24 @@ function make_oblique(_phase, _previous) {
     };
 }
 
+function toggle_fullscreen() {
+    window_set_fullscreen(!window_get_fullscreen());
+    gui_ultima_largura = -1;
+    gui_ultima_altura = -1;
+    ini_open("preferences.ini");
+    ini_write_real("video", "fullscreen", window_get_fullscreen());
+    ini_close();
+}
+
 function selected_angle() {
     return lv.easy ? lv.solution : param;
+}
+
+function horizontal_time(_height) { return sqrt(2 * _height / G); }
+function horizontal_reach(_speed, _wind, _time) { return _speed * _time + 0.5 * _wind * sqr(_time); }
+function horizontal_required_speed(_distance, _height, _wind) {
+    var duration = horizontal_time(_height);
+    return (_distance - horizontal_reach(0, _wind, duration)) / duration;
 }
 
 function make_level(_type, _phase = -1) {
@@ -242,7 +263,9 @@ function make_level(_type, _phase = -1) {
             L.title = "Lançamento horizontal";
             L.H = h;
             L.ppm = min(11, 350 / h);
-            L.dist = round(horizontal_speed * sqrt(2 * h / G));
+            L.wind = _phase == 4 ? 2 : (_phase == 5 ? -2.5 : 0);
+            var fall = horizontal_time(h);
+            L.dist = round(horizontal_reach(horizontal_speed, L.wind, fall));
             L.param_name = "Velocidade na borda";
             L.unit = " m/s";
             L.pmin = 1; L.pmax = 30; L.pstart = 10;
@@ -254,7 +277,7 @@ function make_level(_type, _phase = -1) {
                 + string(L.dist) + " m da base?";
             L.data1 = "Altura: " + string(h) + " m";
             L.data2 = "Gravidade: 9,8 m/s²";
-            L.data3 = "Sem resistência do ar";
+            L.data3 = L.wind == 0 ? "Sem vento" : (L.wind > 0 ? "Vento a favor: +" : "Vento contrário: ") + fmt(L.wind, 1) + " m/s²";
             L.hint = "A altura determina o tempo de queda. "
                 + "A velocidade horizontal muda o ponto de chegada.";
         } break;
@@ -300,8 +323,8 @@ function start_game() {
         array_push(levels, make_level(order[i]));
     }
     session_active = true;
-    paused = false;
-    pause_confirm = false;
+
+
     menu_view = "home";
     menu_focus = 0;
     load_level(0);
@@ -313,8 +336,8 @@ function start_phase(_module, _phase) {
     pontos = 0;
     levels = [make_level(_module, _phase)];
     session_active = true;
-    paused = false;
-    pause_confirm = false;
+
+
     load_level(0);
 }
 
@@ -346,8 +369,8 @@ function go_to_menu() {
     hint_open = false;
     if (state != "menu") resume_state = state;
     state = "menu";
-    paused = false;
-    pause_confirm = false;
+
+
     menu_view = "home";
     menu_focus = 0;
 }
@@ -355,8 +378,8 @@ function go_to_menu() {
 function resume_game() {
     if (session_active) {
         state = resume_state;
-        paused = false;
-        pause_confirm = false;
+
+
     } else start_game();
 }
 
@@ -370,9 +393,9 @@ function state_at(_t) {
     switch (lv.type) {
         case 0: return oblique_position(sim.motion, _t);
         case 1: {
-            s.x = sim.p * _t;
+            s.x = horizontal_reach(sim.p, lv.wind, _t);
             s.y = max(0, lv.H - 0.5 * G * _t * _t);
-            s.vx = sim.p;
+            s.vx = sim.p + lv.wind * _t;
             s.vy = -G * _t;
         } break;
         case 2: {
@@ -392,13 +415,21 @@ function launch() {
     sim.p = param;
     sim.t = 0;
     sim.release_left = lv.type == 0 ? SLING_RELEASE_TIME : 0;
+    if (lv.type != 2) {
+        trail_prev_x = to_x(0);
+        trail_prev_y = to_y(lv.H);
+        trail_carry = 0;
+    }
     switch (lv.type) {
         case 0: {
             sim.motion = oblique_motion(selected_angle(), lv.v0, lv.H, lv.wind);
             sim.t_end = sim.motion.duration;
             array_push(trail, [to_x(0), to_y(lv.H)]);
         } break;
-        case 1: sim.t_end = sqrt(2 * lv.H / G); break;
+        case 1: {
+            sim.t_end = horizontal_time(lv.H);
+            array_push(trail, [to_x(0), to_y(lv.H)]);
+        } break;
         case 2: sim.t_end = lv.v0 / param; break;
     }
     sim.rate = max(1, sim.t_end / 8);
@@ -419,12 +450,12 @@ function make_explain() {
                 + " = " + fmt(distance, 2) + " m.";
         }
         case 1: {
-            var t = sqrt(2 * lv.H / G);
-            var horizontal_speed = lv.dist / t;
+            var t = horizontal_time(lv.H);
+            var horizontal_speed = horizontal_required_speed(lv.dist, lv.H, lv.wind);
             return "Queda livre: t = raiz(2 · altura / g) = " + fmt(t, 2) + " s\n"
-                + "Movimento horizontal: distância = velocidade · tempo\n"
-                + "Velocidade aprox. " + fmt(lv.dist, 0) + " / " + fmt(t, 2)
-                + " = " + fmt(horizontal_speed, 2) + " m/s.";
+                + (lv.wind == 0 ? "d = v0·t; v0 = d/t\n" : "d = v0·t + aV·t²/2; v0 = (d - aV·t²/2)/t\n")
+                + "v0 = (" + fmt(lv.dist, 0) + (lv.wind == 0 ? "" : " - (" + fmt(lv.wind, 1) + ")·" + fmt(t, 2) + "²/2")
+                + ") / " + fmt(t, 2) + " = " + fmt(horizontal_speed, 2) + " m/s.";
         }
         case 2: {
             var a = sqr(lv.v0) / (2 * lv.dist);
@@ -498,48 +529,81 @@ function next_after_result() {
     }
 }
 
-// As 4 opções são alcançáveis por teclado e mouse.
-function menu_label(_index) {
-    if (_index == 4) return "MEU DESEMPENHO";
-    if (session_active) {
-        switch (_index) {
-            case 0: return "CONTINUAR PARTIDA";
-            case 1: return "JOGAR";
-            case 2: return "COMO JOGAR";
-            case 3: return "SAIR";
+// A lista e a geometria são compartilhadas pelo desenho e pela interação.
+function menu_items() {
+    var items = ["JOGAR", "MEU DESEMPENHO", "COMO JOGAR", "CONFIGURAÇÕES", "SAIR"];
+    if (session_active) array_insert(items, 0, "CONTINUAR PARTIDA");
+    return items;
+}
+function menu_box(_index) {
+    var count = array_length(menu_items());
+    var top = 450 - count * 33;
+    var yy = top + _index * 66;
+    return [414, yy, 866, yy + 56];
+}
+function menu_select(_index) {
+    var items = menu_items();
+    switch (items[clamp(_index, 0, array_length(items)-1)]) {
+        case "CONTINUAR PARTIDA": resume_game(); break;
+        case "JOGAR": menu_view = "modules"; break;
+        case "MEU DESEMPENHO": menu_view = "study"; study_focus = 2; break;
+        case "COMO JOGAR": menu_view = "help"; break;
+        case "CONFIGURAÇÕES": menu_view = "settings"; settings_tab = 0; break;
+        case "SAIR": study_request_exit(); break;
+    }
+    menu_focus = 0;
+}
+function settings_box(_index) {
+    if (_index < 3) return [260 + _index*254, 194, 500 + _index*254, 246];
+    if (_index == 3) return [800, 315, 984, 369];
+    return [260, 572, 526, 628];
+}
+function settings_input(_accept, _back, _prev, _next) {
+    var choices = settings_tab == 0 ? [0,1,2,3,4] : [0,1,2,4];
+    var idx = 0;
+    for (var k = 0; k < array_length(choices); k++) if (choices[k] == menu_focus) idx = k;
+    if (_prev) idx = (idx + array_length(choices)-1) mod array_length(choices);
+    if (_next) idx = (idx+1) mod array_length(choices);
+    menu_focus = choices[idx];
+    for (var k = 0; k < array_length(choices); k++) {
+        var b = settings_box(choices[k]);
+        if (mouse_clicked && hit(b[0],b[1],b[2],b[3])) { menu_focus = choices[k]; _accept = true; break; }
+    }
+    if (_back || (_accept && menu_focus == 4)) { menu_view = "home"; menu_focus = 0; return; }
+    if (_accept && menu_focus < 3) settings_tab = menu_focus;
+    else if (_accept && menu_focus == 3) toggle_fullscreen();
+}
+function draw_settings() {
+    ui_card(224, 110, 1056, 650, COL_SURFACE, true);
+    ui_text(260, 133, "Configurações", 2.45, COL_TEXT, fa_left);
+    var tabs = ["Vídeo", "Controles", "Sobre"];
+    for (var i = 0; i < 3; i++) {
+        var b = settings_box(i);
+        ui_button(b[0],b[1],b[2],b[3],tabs[i],menu_focus==i,settings_tab==i);
+    }
+    ui_card(260, 268, 1018, 548, COL_SURFACE_2, false);
+    if (settings_tab == 0) {
+        ui_text(288, 302, "Modo de exibição", 1.65, COL_TEXT, fa_left);
+        ui_text(288, 346, window_get_fullscreen() ? "Tela cheia" : "Janela", 1.24, COL_MUTED, fa_left);
+        var b = settings_box(3);
+        ui_button(b[0],b[1],b[2],b[3],"Alternar",menu_focus==3,true);
+    } else if (settings_tab == 1) {
+        var keys = ["Setas / Tab", "Enter / Espaço", "H", "Esc", "F11", "Shift"];
+        var meanings = ["Navegar ou ajustar valores", "Confirmar / testar", "Abrir ou fechar dicas", "Voltar / fechar", "Alternar tela cheia", "Acelerar a simulação"];
+        for (var i = 0; i < array_length(keys); i++) {
+            var yy = 284 + i*41;
+            ui_card(282,yy,475,yy+33,COL_SURFACE,false);
+            ui_text(378,yy+6,keys[i],1.05,COL_ACCENT,fa_center);
+            ui_text(505,yy+6,meanings[i],1.12,COL_TEXT,fa_left);
         }
     } else {
-        switch (_index) {
-            case 0: return "JOGAR";
-            case 1: return "COMO JOGAR";
-            case 2: return "SOBRE O JOGO";
-            case 3: return "SAIR";
-        }
+        ui_text(285, 286, "Trajetória  ·  v0.4.5", 1.65, COL_ACCENT, fa_left);
+        ui_text(285, 329, "Ciência da Computação - UESB", 1.13, COL_TEXT, fa_left);
+        ui_wrap(285, 365, "Luiz Vicente Gomes Jirardi · Isis Caroline Lima Viana · Raimundo José Santiago Netto · Marcus Vinicius Magalhães França Filho · Kauan Rocha Barbosa · Raí Baleeiro Alves Silva · Jader Levi Nascimento A. Azevedo", 1.05, COL_TEXT, 700);
+        ui_text(285, 482, "Recursos de cenário: Kenney Background Elements (CC0).", 1.02, COL_MUTED, fa_left);
     }
-    return "";
-}
-
-function menu_select(_index) {
-    switch (_index) {
-        case 0: {
-            if (session_active) resume_game();
-            else menu_view = "modules";
-        } break;
-        case 1: {
-            if (session_active) {
-                menu_view = "modules";
-            } else menu_view = "help";
-        } break;
-        case 2: {
-            menu_view = session_active ? "help" : "about";
-        } break;
-        case 3: study_request_exit(); break;
-        case 4:
-            menu_view = "study";
-            study_focus = 2;
-            break;
-    }
-    menu_focus = menu_view == "confirm" ? 1 : 0;
+    var b = settings_box(4);
+    ui_button(b[0],b[1],b[2],b[3],"VOLTAR",menu_focus==4,false);
 }
 
 function confirm_menu_action() {
@@ -605,7 +669,7 @@ function ui_chip(_x, _y, _label) {
 }
 
 function ui_button(_x1, _y1, _x2, _y2, _label, _selected, _primary) {
-    var active = _selected || (input_mode == "mouse" && hit(_x1, _y1, _x2, _y2));
+    var active = (input_mode == "keyboard" && _selected) || (input_mode == "mouse" && hit(_x1, _y1, _x2, _y2));
     var fill = _primary ? COL_OK : (active ? COL_SURFACE_2 : COL_SURFACE);
     var foreground = _primary ? COL_BG : COL_TEXT;
     if (active && hit(_x1, _y1, _x2, _y2) && mouse_check_button(mb_left)) {
@@ -614,8 +678,9 @@ function ui_button(_x1, _y1, _x2, _y2, _label, _selected, _primary) {
     ui_card(_x1, _y1 + 3, _x2, _y2 + 3, COL_BG, false);
     ui_card(_x1, _y1, _x2, _y2, fill, !_primary);
     if (active) {
-        draw_set_colour(_primary ? COL_TEXT : COL_CYAN);
+        draw_set_colour(_primary ? COL_BG : COL_CYAN);
         draw_roundrect(_x1 + 2, _y1 + 2, _x2 - 2, _y2 - 2, true);
+        draw_roundrect(_x1 + 3, _y1 + 3, _x2 - 3, _y2 - 3, true);
     }
     // Texto centralizado e ajustado à largura, inclusive nas abas e nos modais.
     draw_set_font(fonte_corpo);
@@ -645,11 +710,10 @@ function draw_mission_header() {
         var seg_x = 1240 - (array_length(levels) - progress_index) * 23;
         draw_roundrect(seg_x, 119, seg_x + 16, 124, false);
     }
-    ui_button(PAUSE_X1, PAUSE_Y1, PAUSE_X2, PAUSE_Y2, "", false, false);
+    ui_button(MENU_X1, MENU_Y1, MENU_X2, MENU_Y2, "", false, false);
     draw_set_colour(COL_TEXT);
-    draw_rectangle(PAUSE_X1 + 13, PAUSE_Y1 + 11, PAUSE_X1 + 17, PAUSE_Y2 - 11, false);
-    draw_rectangle(PAUSE_X1 + 21, PAUSE_Y1 + 11, PAUSE_X1 + 25, PAUSE_Y2 - 11, false);
-    ui_text(PAUSE_X1 + 34, PAUSE_Y1 + 10, "Pausa", 0.88, COL_TEXT, fa_left);
+    for (var i = 0; i < 3; i++) draw_line_width(MENU_X1+12,MENU_Y1+12+i*7,MENU_X1+28,MENU_Y1+12+i*7,2);
+    ui_text(MENU_X1 + 39, MENU_Y1 + 9, "Menu", 1.02, COL_TEXT, fa_left);
 }
 
 function landscape_sprite(_module) {
@@ -707,43 +771,27 @@ function draw_distance_label(_cx, _cy, _label) {
 function draw_menu_background() {
     draw_landscape_crop(menu_view == "phases" ? chosen_module : 0, 0, 0, SW, SH);
     draw_set_colour(COL_BG);
-    draw_set_alpha(0.46);
+    draw_set_alpha(menu_view == "home" ? 0.25 : 0.62);
     draw_rectangle(0, 0, SW, SH, false);
     draw_set_alpha(1);
-    ui_card(45, 23, 1235, 85, COL_SURFACE, false);
-    ui_text(72, 39, "TRAJETÓRIA", 1.5, COL_TEXT, fa_left);
-    ui_text(1213, 42, "LABORATÓRIO INTERATIVO DE FÍSICA   /   v0.4.4", 0.92, COL_MUTED, fa_right);
-    ui_card(45, 671, 1235, 711, COL_SURFACE, false);
-    ui_text(68, 679, "SETAS/TAB: NAVEGAR   ·   ENTER: CONFIRMAR   ·   ESC: VOLTAR   ·   F11: TELA CHEIA",
-        0.9, COL_MUTED, fa_left);
 }
-
 function draw_menu_home() {
-    ui_text(73, 136, "TRAJETÓRIA", 3.1, COL_TEXT, fa_left);
-    ui_text(73, 202, "Laboratório de Física", 1.65, COL_ACCENT, fa_left);
-    ui_wrap(74, 257,
-        "Resolva desafios, teste hipóteses e entenda cada movimento. "
-        + "A Física ganha vida quando você experimenta.",
-        1.25, COL_MUTED, 480);
-
-    for (var i = 0; i < 5; i++) {
-        var y1 = 353 + i * 59;
-        ui_button(72, y1, 493, y1 + 51,
-            menu_label(i), menu_focus == i, i == 0);
+    var items = menu_items();
+    var first = menu_box(0);
+    draw_sprite_ext(spr_logo_trajetoria,0,640,first[1]-112,0.60,0.60,0,c_white,1);
+    for (var i = 0; i < array_length(items); i++) {
+        var b = menu_box(i);
+        ui_button(b[0],b[1],b[2],b[3],items[i],menu_focus==i,i==0);
     }
-
-    ui_card(554, 160, 1207, 597, COL_SURFACE, true);
-    draw_landscape_crop(0, 566, 172, 629, 336);
-    ui_text(581, 531, "18 fases em 3 módulos", 1.5, COL_TEXT, fa_left);
-    ui_text(581, 566, "Selecione um movimento ou inicie a expedição.", 1.05, COL_MUTED, fa_left);
+    ui_text(1250, 690, "v0.4.5", 0.9, COL_TEXT, fa_right);
 }
 
 function draw_menu_help() {
-    ui_text(72, 126, "COMO JOGAR", 2.6, COL_TEXT, fa_left);
-    ui_text(74, 197, "Uma experiência em quatro passos.", 1.3, COL_MUTED, fa_left);
+    ui_text(640, 126, "Como jogar", 2.6, COL_TEXT, fa_center);
+    ui_text(640, 197, "Uma experiência em quatro passos", 1.3, COL_MUTED, fa_center);
 
-    var titles = ["01   LEIA O DESAFIO", "02   AJUSTE A GRANDEZA",
-                  "03   TESTE SUA HIPÓTESE", "04   ANALISE O RESULTADO"];
+    var titles = ["Leia o desafio", "Ajuste a grandeza",
+                  "Teste sua hipótese", "Analise o resultado"];
     var desc = [
         "Entenda os dados e descubra qual valor precisa encontrar.",
         "Use as setas ou o controle deslizante para ajustar o valor.",
@@ -754,32 +802,19 @@ function draw_menu_help() {
         var xx = 73 + (i mod 2) * 574;
         var yy = 245 + (i div 2) * 148;
         ui_card(xx, yy, xx + 540, yy + 129, COL_SURFACE, true);
-        ui_text(xx + 22, yy + 21, titles[i], 1.3, COL_ACCENT, fa_left);
-        ui_wrap(xx + 22, yy + 62, desc[i], 1.13, COL_TEXT, 490);
+        ui_card(xx + 16, yy + 16, xx + 84, yy + 113, COL_SURFACE_2, false);
+        ui_text(xx + 50, yy + 40, string(i+1), 2.15, COL_ACCENT, fa_center);
+        ui_text(xx + 104, yy + 18, titles[i], 1.52, COL_TEXT, fa_left);
+        ui_wrap(xx + 104, yy + 58, desc[i], 1.13, COL_MUTED, 410);
     }
-    ui_button(73, 582, 352, 642, "VOLTAR AO MENU", menu_focus == 0, true);
-    ui_text(415, 604, "SHIFT: acelerar a simulação  ·  ESC: pausar e voltar ao menu", 1.06, COL_MUTED, fa_left);
-}
-
-function draw_menu_about() {
-    ui_text(73, 131, "SOBRE O JOGO", 2.4, COL_TEXT, fa_left);
-    ui_text(74, 199, "Aprender Física é investigar, não apenas decorar fórmulas.", 1.28, COL_CYAN, fa_left);
-    ui_card(73, 257, 1206, 549, COL_SURFACE, true);
-    ui_text(101, 293, "UM LABORATÓRIO PARA EXPLORAR", 1.42, COL_ACCENT, fa_left);
-    ui_wrap(101, 344,
-        "Trajetória é um laboratório de Física com dezoito fases de movimento. "
-        + "Em cada etapa, você altera uma grandeza, testa sua hipótese "
-        + "e compara a previsão com a simulação. "
-        + "O importante não é apenas acertar: é compreender o que aconteceu.",
-        1.33, COL_TEXT, 1046);
     ui_button(73, 582, 352, 642, "VOLTAR AO MENU", menu_focus == 0, true);
 }
 
 function draw_menu_confirm() {
     ui_card(295, 184, 986, 567, COL_SURFACE, true);
     var restart = menu_confirm == "replace";
-    ui_text(330, 223, restart ? "COMEÇAR NOVAMENTE?" : "DESEJA SAIR?",
-            2.0, COL_TEXT, fa_left);
+    ui_text(640, 223, restart ? "Começar novamente?" : "Deseja sair?",
+            2.3, COL_TEXT, fa_center);
     ui_wrap(332, 300,
         restart
         ? "A nova partida substitui a partida em andamento. As estrelas registradas ficam salvas."
@@ -788,7 +823,6 @@ function draw_menu_confirm() {
     ui_button(332, 448, 625, 516,
               restart ? "SIM, RECOMEÇAR" : "SIM, SAIR", menu_focus == 0, false);
     ui_button(648, 448, 951, 516, "CANCELAR", menu_focus == 1, true);
-    ui_text(332, 533, "ESC cancela esta ação.", 1.0, COL_MUTED, fa_left);
 }
 
 function draw_menu() {
@@ -802,7 +836,7 @@ function draw_menu() {
         case "modules":
         case "phases": draw_catalog(); break;
         case "help": draw_menu_help(); break;
-        case "about": draw_menu_about(); break;
+        case "settings": draw_settings(); break;
         case "confirm": draw_menu_confirm(); break;
     }
 }
@@ -910,13 +944,13 @@ function cancel_menu_confirmation() {
 function draw_catalog() {
     var modules = menu_view == "modules";
     var count = modules ? 4 : 6;
-    ui_text(75, 126, modules ? "Escolha um módulo" : module_titles[chosen_module],
-        2.65, COL_TEXT, fa_left);
+    ui_text(640, 107, modules ? "Escolha um módulo" : module_titles[chosen_module],
+        2.65, COL_TEXT, fa_center);
     for (var i = 0; i < count; i++) {
         var box = catalog_box(i);
         var xx = box[0];
         var yy = box[1];
-        var selected = menu_focus == i;
+        var selected = menu_focus == i || (input_mode == "mouse" && hit(box[0],box[1],box[2],box[3]));
         ui_card(xx, yy, box[2], box[3], selected ? COL_SURFACE_2 : COL_SURFACE, true);
         if (selected) {
             draw_set_colour(COL_CYAN);
@@ -936,9 +970,10 @@ function draw_catalog() {
         } else {
             if (i mod 2 == 0) ui_text(xx, yy - 42, difficulty_name(i), 1.25, COL_CYAN, fa_left);
             var rating = progress[chosen_module * 6 + i];
-            draw_landscape_crop(chosen_module, xx + 13, yy + 13, 108, 92);
-            ui_text(xx + 140, yy + 20, "Fase " + string(i + 1), 1.52, COL_TEXT, fa_left);
-            ui_text(xx + 140, yy + 68, rating > 0 ? "Concluída" : "Disponível", 1.05, COL_MUTED, fa_left);
+            ui_card(xx+14, yy+14, xx+100, yy+104, COL_BG, false);
+            ui_text(xx+57, yy+33, string(i+1), 2.45, COL_ACCENT, fa_center);
+            ui_text(xx + 118, yy + 20, "Fase " + string(i + 1), 1.52, COL_TEXT, fa_left);
+            ui_text(xx + 118, yy + 68, rating > 0 ? "Concluída" : "Disponível", 1.05, COL_MUTED, fa_left);
             for (var index = 0; index < 3; index++) {
                 draw_rating_star(box[2] - 29 - (2 - index) * 27, yy + 79,
                     index < rating ? COL_ACCENT : COL_STROKE);
@@ -956,30 +991,33 @@ function draw_rating_star(_x, _y, _color) {
         earned ? c_white : c_gray, earned ? 1 : 0.42);
 }
 
-function guide_content() {
-    switch (lv.type) {
-        case 0:
-            if (hint_tab == 0) return "A velocidade inicial tem uma parte horizontal e outra vertical. A gravidade acelera a bola para baixo. No modelo com vento, só a velocidade horizontal muda por causa do vento.";
-            if (hint_tab == 1) return "v0: velocidade inicial (m/s). a: ângulo de lançamento (°). h: altura inicial (m). g: gravidade (m/s²). aV: aceleração horizontal do vento (m/s²).\n"
-                + "v0x = v0·cos(a), v0y = v0·sen(a). t é o tempo de voo (s).\n"
-                + "t = (v0y + raiz(v0y² + 2·g·h)) / g. Distância d (m) = v0x·t + aV·t²/2.";
-            if (lv.easy) return "1. Separe a velocidade inicial em duas componentes.\n2. Use a componente vertical e a altura para achar o tempo de voo.\n3. Multiplique a componente horizontal pelo tempo e posicione o alvo nessa distância.";
-            return "1. Escolha um ângulo e calcule as duas componentes da velocidade.\n2. Resolva o tempo de voo com a componente vertical e a altura.\n3. Compare o alcance calculado com o alvo."
-                + (lv.wind != 0 ? " Some o termo do vento com o sinal informado no desafio." : " Dois ângulos podem alcançar o mesmo alvo.");
-        case 1:
-            if (hint_tab == 0) return "A bola sai da borda com velocidade horizontal. A gravidade muda apenas o movimento vertical. A altura define quanto tempo ela fica no ar.";
-            if (hint_tab == 1) return "h: altura da plataforma (m). g: gravidade (m/s²). t: tempo de queda (s). v: velocidade horizontal (m/s). d: distância da base ao alvo (m).\nt = raiz(2·h/g). d = v·t.";
-            return "1. Calcule o tempo de queda usando a altura.\n2. Divida a distância ao alvo pelo tempo.\n3. Ajuste a velocidade horizontal com o valor encontrado.";
-        default:
-            if (hint_tab == 0) return "Na frenagem, a velocidade cai a uma taxa constante até zero. Quanto maior a velocidade inicial, mais espaço o veículo precisa para parar. Aumentar a desaceleração encurta a parada.";
-            if (hint_tab == 1) return "v0: velocidade inicial (m/s). v: velocidade final (m/s). a: módulo da desaceleração (m/s²). d: distância de parada (m).\nTorricelli: v² = v0² - 2·a·d.";
-            return "1. Substitua a velocidade final por zero.\n2. Isole a desaceleração: a = v0² / (2·d).\n3. Use a distância do desafio e ajuste o controle.";
+function guide_concepts() {
+    if (lv.type == 0) return [["Horizontal", lv.wind == 0 ? "Sem vento, a velocidade horizontal permanece constante." : "O vento acelera ou desacelera a bola horizontalmente."], ["Vertical", "A gravidade reduz a velocidade de subida e acelera a queda."]];
+    if (lv.type == 1) return [["Horizontal", lv.wind == 0 ? "A velocidade na borda determina o alcance." : "O vento altera a velocidade horizontal durante a queda."], ["Vertical", "A altura determina o tempo de queda. O vento horizontal não altera esse tempo."]];
+    return [["Velocidade", "O veículo perde velocidade de forma constante até parar."], ["Desaceleração", "Quanto maior a desaceleração, menor a distância de parada."]];
+}
+function guide_quantities() {
+    if (lv.type == 0) {
+        var items = [["v0", "Velocidade inicial", "m/s"], ["a", "Ângulo de lançamento", "°"], ["h", "Altura inicial", "m"], ["g", "Gravidade", "m/s²"], ["v0x", "Velocidade horizontal", "m/s"], ["v0y", "Velocidade vertical", "m/s"], ["t", "Tempo de voo", "s"], ["d", "Alcance", "m"]];
+        if (lv.wind != 0) array_push(items,["aV", "Aceleração do vento", "m/s²"]);
+        return items;
     }
+    if (lv.type == 1) {
+        var items = [["v0", "Velocidade na borda", "m/s"], ["h", "Altura inicial", "m"], ["g", "Gravidade", "m/s²"], ["t", "Tempo de queda", "s"], ["d", "Alcance", "m"]];
+        if (lv.wind != 0) array_push(items,["aV", "Aceleração do vento", "m/s²"]);
+        return items;
+    }
+    return [["v0", "Velocidade inicial", "m/s"], ["v", "Velocidade final", "m/s"], ["a", "Desaceleração", "m/s²"], ["d", "Distância de parada", "m"]];
+}
+function guide_steps() {
+    if (lv.type == 0) return [["Separe a velocidade", "v0x = v0·cos(a)     v0y = v0·sen(a)", lv.easy ? "Use o ângulo informado." : "Escolha um ângulo para investigar."], ["Encontre o tempo de voo", "t = (v0y + raiz(v0y² + 2·g·h)) / g", "Use a componente vertical e a altura."], ["Calcule o alcance", lv.wind == 0 ? "d = v0x·t" : "d = v0x·t + aV·t²/2", lv.easy ? "Posicione o alvo nessa distância." : "Compare o alcance com o alvo e ajuste o ângulo."]];
+    if (lv.type == 1) return [["Encontre o tempo de queda", "t = raiz(2·h/g)", "Use a altura e a gravidade."], ["Relacione distância e tempo", lv.wind == 0 ? "d = v0·t" : "d = v0·t + aV·t²/2", lv.wind == 0 ? "A velocidade horizontal é constante." : "Respeite o sinal da aceleração do vento."], ["Isole a velocidade inicial", lv.wind == 0 ? "v0 = d/t" : "v0 = (d - aV·t²/2)/t", "Ajuste a velocidade na borda com o valor encontrado."]];
+    return [["Use a equação de Torricelli", "v² = v0² - 2·a·d", "A velocidade final é zero."], ["Isole a desaceleração", "a = v0² / (2·d)", "Use a velocidade inicial e a distância."], ["Ajuste o controle", "a em m/s²", "Compare a parada com o alvo."]];
 }
 
 function guide_tab_box(_index) {
     var xx = 148 + 330 * _index;
-    return [xx, 223, xx + 315, 276];
+    return [xx, 205, xx + 315, 258];
 }
 
 function guide_input(_accept, _back, _prev, _next) {
@@ -1007,22 +1045,55 @@ function guide_input(_accept, _back, _prev, _next) {
 
 function draw_guide() {
     draw_set_colour(COL_BG);
-    draw_set_alpha(0.65);
-    draw_rectangle(0, 0, SW, SH, false);
+    draw_set_alpha(0.80);
+    draw_rectangle(0,0,SW,SH,false);
     draw_set_alpha(1);
-    ui_card(115, 142, 1164, 604, COL_SURFACE, true);
-    draw_sprite_ext(spr_dica, 0, 170, 182, 0.57, 0.57, 0, c_white, 1);
-    ui_text(205, 158, "Guia de Física", 2.15, COL_TEXT, fa_left);
-    ui_text(1130, 177, "H / ESC: fechar", 0.91, COL_MUTED, fa_right);
-    for (var i = 0; i < 3; i++) {
-        var bounds = guide_tab_box(i);
-        ui_button(bounds[0], bounds[1], bounds[2], bounds[3], guide_titles[i], hint_focus == i, hint_tab == i);
+    ui_card(115,128,1164,624,COL_SURFACE,true);
+    draw_sprite_ext(spr_dica,0,170,169,0.57,0.57,0,c_white,1);
+    ui_text(205,145,"Guia de Física",2.15,COL_TEXT,fa_left);
+    ui_button(GUIDE_CLOSE_X1, GUIDE_CLOSE_Y1, GUIDE_CLOSE_X2, GUIDE_CLOSE_Y2,"",hint_focus==3,false);
+    draw_set_colour(COL_TEXT);
+    draw_line_width(1096,164,1112,180,2);
+    draw_line_width(1112,164,1096,180,2);
+    if (input_mode == "mouse" && hit(GUIDE_CLOSE_X1, GUIDE_CLOSE_Y1, GUIDE_CLOSE_X2, GUIDE_CLOSE_Y2)) {
+        ui_text(1066, 162, "Fechar", 0.94, COL_MUTED, fa_right);
     }
-    ui_card(147, 296, 1131, 507, COL_SURFACE_2, false);
-    draw_guide_diagram(165, 335);
-    ui_wrap(365, 312, guide_content(), 1.08, COL_TEXT, 740);
-    ui_text(151, 545, "Use as grandezas do exercício para calcular sua resposta.", 0.94, COL_MUTED, fa_left);
-    ui_button(GUIDE_CLOSE_X1, GUIDE_CLOSE_Y1, GUIDE_CLOSE_X2, GUIDE_CLOSE_Y2, "VOLTAR AO JOGO", hint_focus == 3, true);
+    for (var i=0;i<3;i++) {
+        var b=guide_tab_box(i);
+        ui_button(b[0],b[1],b[2],b[3],guide_titles[i],hint_focus==i,hint_tab==i);
+    }
+    if (hint_tab == 0) {
+        ui_card(148,278,465,590,COL_SURFACE_2,false);
+        ui_text(306,298,"Esquema do movimento",1.15,COL_ACCENT,fa_center);
+        draw_guide_diagram(199,374);
+        var items=guide_concepts();
+        for (var i=0;i<2;i++) {
+            var yy=278+i*160;
+            ui_card(481,yy,1130,yy+146,COL_SURFACE_2,false);
+            ui_text(506,yy+18,items[i][0],1.65,i==0?COL_CYAN:COL_OK,fa_left);
+            ui_wrap(506,yy+65,items[i][1],1.20,COL_TEXT,596);
+        }
+    } else if (hint_tab == 1) {
+        var items=guide_quantities();
+        for (var i=0;i<array_length(items);i++) {
+            var xx=148+(i mod 3)*330;
+            var yy=278+(i div 3)*107;
+            ui_card(xx,yy,xx+315,yy+96,COL_SURFACE_2,false);
+            ui_text(xx+18,yy+10,items[i][0],1.75,COL_ACCENT,fa_left);
+            ui_text(xx+18,yy+49,items[i][1],1.03,COL_TEXT,fa_left);
+            ui_text(xx+298,yy+12,items[i][2],1.02,COL_MUTED,fa_right);
+        }
+    } else {
+        var items=guide_steps();
+        for (var i=0;i<3;i++) {
+            var yy=278+i*106;
+            ui_card(148,yy,1130,yy+96,COL_SURFACE_2,false);
+            ui_text(170,yy+12,string(i+1),1.65,COL_ACCENT,fa_left);
+            ui_text(217,yy+10,items[i][0],1.35,COL_TEXT,fa_left);
+            ui_text(217,yy+50,items[i][1],1.18,COL_ACCENT,fa_left);
+            ui_wrap(732,yy+16,items[i][2],1.03,COL_MUTED,370);
+        }
+    }
 }
 
 // A arte e o elástico são apenas visuais; a física começa em to_x(0), to_y(lv.H).
@@ -1102,11 +1173,28 @@ function draw_projectile(_x, _y) {
 
 function draw_wind() {
     var direction_sign = sign(lv.wind);
+    var span = SW + 160;
+    var shift = (current_time / 1000 * (50 + abs(lv.wind)*24)) mod span;
     for (var i = 0; i < 5; i++) {
-        var xx = 235 + i * 208 + direction_sign * ((current_time div 20) mod 50);
-        var yy = 164 + 10 * (i mod 2);
+        var xx = ((i*span/5 + direction_sign*shift + span) mod span)-80;
+        var yy = (lv.type == 1 ? 224 : 166) + 14 * (i mod 2);
         draw_sprite_ext(spr_vento, 0, xx, yy, direction_sign * 0.38, 0.38, 0, c_white, 0.75);
     }
+}
+function trail_add(_x, _y) {
+    var length_px = point_distance(trail_prev_x, trail_prev_y, _x, _y);
+    var spacing = 14;
+    if (length_px > 0.0001) {
+        var offset = spacing - trail_carry;
+        while (offset <= length_px) {
+            var ratio = offset / length_px;
+            array_push(trail, [lerp(trail_prev_x, _x, ratio), lerp(trail_prev_y, _y, ratio)]);
+            offset += spacing;
+        }
+        trail_carry = (trail_carry + length_px) mod spacing;
+    }
+    trail_prev_x = _x;
+    trail_prev_y = _y;
 }
 
 function guide_arrow(_x, _y, _dx, _dy, _color) {
@@ -1135,6 +1223,10 @@ function draw_guide_diagram(_x, _y) {
         guide_arrow(_x + 54, _y + 40, 0, 69, COL_CYAN);
         ui_text(_x + 145, _y + 23, "v", 1, COL_TEXT, fa_left);
         ui_text(_x + 63, _y + 78, "g", 1, COL_TEXT, fa_left);
+        if (lv.wind != 0) {
+            guide_arrow(_x+92,_y+135,sign(lv.wind)*50,0,COL_CYAN);
+            ui_text(_x+95,_y+149,"aV",1,COL_CYAN,fa_center);
+        }
     } else {
         draw_set_colour(COL_STROKE);
         draw_line_width(_x + 5, _y + 90, _x + 182, _y + 90, 4);
