@@ -1,10 +1,10 @@
 # Trajetória — Laboratório Interativo de Física
 
-**v0.4.1 — Identidade visual dos exercícios e da interface.**
+**v0.4.2 — Escala dos objetos e animação do estilingue.**
 
 Os fundos de campo, penhasco e estrada ficam em `spr_campo_organico`, `spr_penhasco_organico` e `spr_estrada_organica`. Cada fundo tem um quadro e uma camada editável no Sprite Editor e é reutilizado nos cartões. As superfícies de jogo continuam desenhadas no Draw GUI a partir de `GROUND_Y`, e a plataforma do lançamento horizontal acompanha a altura do exercício. O HUD, as áreas clicáveis e os diagramas também são definidos em GML.
 
-Os sprites de estilingue, bola, alvo, carro, bandeira, guia, estrela e vento utilizam as artes aprovadas do projeto. Campo e penhasco foram atualizados com os novos fundos; a estrada conserva a direção visual do pack Background Elements, de Kenney ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). O elástico, a trajetória e as superfícies continuam em GML.
+Os sprites de estilingue, bola, alvo, carro, bandeira, guia, estrela e vento utilizam as artes aprovadas do projeto. Campo e penhasco foram atualizados com os novos fundos; a estrada conserva a direção visual do pack Background Elements, de Kenney ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). O elástico, a trajetória e as superfícies continuam em GML. A bola é puxada de acordo com a velocidade inicial e o ângulo; o elástico acompanha seu contorno e a soltura antecede a simulação física. O alvo ampliado conserva a margem de acerto de 2 m, indicada pela marca fina acima da arte.
 
 Selecione **Jogar** para escolher uma das 18 fases ou iniciar uma expedição completa. O primeiro acerto vale três, duas ou uma estrela conforme a tentativa. O melhor resultado de cada fase é salvo localmente em `trajetoria-progresso.ini`. Use o botão **Guia** ou a tecla **H** para consultar as explicações e pausar a simulação.
 

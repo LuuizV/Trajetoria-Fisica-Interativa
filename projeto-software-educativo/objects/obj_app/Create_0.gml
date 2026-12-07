@@ -61,7 +61,8 @@ atualizar_gui_responsiva();
 G = 9.8;
 GROUND_Y = 550; // referência de fallback; obj_solo na sala define a altura
 ORIGIN_X = 100;
-BALL_R = 8;
+BALL_R = 12;
+SLING_RELEASE_TIME = 0.16;
 MAX_TRIES = 3;
 TOTAL_LEVELS = 6;
 
@@ -380,6 +381,7 @@ function launch() {
     trail = [];
     sim.p = param;
     sim.t = 0;
+    sim.release_left = lv.type == 0 ? SLING_RELEASE_TIME : 0;
     switch (lv.type) {
         case 0: {
             sim.motion = oblique_motion(selected_angle(), lv.v0, lv.H, lv.wind);
@@ -686,7 +688,7 @@ function draw_menu_background() {
     draw_set_alpha(1);
     ui_card(45, 23, 1235, 85, COL_SURFACE, true);
     ui_text(72, 39, "TRAJETÓRIA", 1.5, COL_TEXT, fa_left);
-    ui_text(1213, 42, "LABORATÓRIO INTERATIVO DE FÍSICA   /   v0.4.1", 0.92, COL_MUTED, fa_right);
+    ui_text(1213, 42, "LABORATÓRIO INTERATIVO DE FÍSICA   /   v0.4.2", 0.92, COL_MUTED, fa_right);
     ui_card(45, 671, 1235, 711, COL_SURFACE, false);
     ui_text(68, 679, "SETAS/TAB: NAVEGAR   ·   ENTER: CONFIRMAR   ·   ESC: VOLTAR   ·   F11: TELA CHEIA",
         0.9, COL_MUTED, fa_left);
@@ -992,21 +994,100 @@ function draw_guide() {
     ui_button(148, 504, 418, 559, "VOLTAR AO JOGO", hint_focus == 3, false);
 }
 
+// A arte e o elástico são apenas visuais; a física começa em to_x(0), to_y(lv.H).
+function sling_pull_distance(_angle) {
+    var strength = clamp((lv.v0 - 16) / 9, 0, 1);
+    // Mantém a bola acima do solo, inclusive nos ângulos mais altos.
+    var clearance = GROUND_Y - BALL_R - 3 - to_y(lv.H);
+    var limit = min(48, max(0, clearance) / max(0.1, dsin(_angle)));
+    return limit * lerp(0.60, 1.0, strength);
+}
+
+function target_visual_half_width() {
+    return max(38, lv.tol * lv.ppm);
+}
+
+function draw_sling_band_segment(_x1, _y1, _x2, _y2) {
+    draw_set_colour(make_colour_rgb(105, 65, 36));
+    draw_line_width(_x1, _y1, _x2, _y2, 6);
+    draw_set_colour(make_colour_rgb(244, 204, 139));
+    draw_line_width(_x1, _y1, _x2, _y2, 3.5);
+}
+
 function draw_slingshot(_angle) {
     var origin_y = to_y(lv.H);
-    draw_sprite_ext(spr_estilingue, 0, ORIGIN_X, GROUND_Y, 0.5, 0.5, 0, c_white, 1);
-    var dash = state == "run" ? 7 * sin(sim.t * 32) * max(0, 1 - sim.t * 4) : 0;
-    draw_set_colour(COL_ACCENT);
-    // Os pontos de fixação correspondem às duas faixas do sprite.
-    draw_line_width(ORIGIN_X - 5, GROUND_Y - 46, ORIGIN_X + dash, origin_y, 2);
-    draw_line_width(ORIGIN_X + dash, origin_y, ORIGIN_X + 5, GROUND_Y - 49, 2);
-    if (state == "aim") {
-        draw_projectile(ORIGIN_X, origin_y);
-        draw_set_colour(COL_ACCENT);
-        for (var i = 1; i <= 3; i++) {
-            draw_circle(ORIGIN_X + lengthdir_x(17 + i * 8, _angle),
-                origin_y + lengthdir_y(17 + i * 8, _angle), 2, false);
+    // Amplia a peça mantendo os encaixes na altura física de lançamento.
+    // A haste é recortada no solo, sem deslocar a origem nem a trajetória.
+    var sx = 1.25;
+    var sy = 0.78;
+    var left = ORIGIN_X - 20 * sx;
+    var top = origin_y - 15 * sy;
+    var visible_h = min(sprite_get_height(spr_estilingue), floor((GROUND_Y - top) / sy));
+    if (visible_h > 0) {
+        draw_sprite_part_ext(spr_estilingue, 0, 0, 0, sprite_get_width(spr_estilingue),
+            visible_h, left, top, sx, sy, c_white, 1);
+    }
+
+    // Pontos de fixação nas duas faixas da madeira.
+    var ax1 = left + 10 * sx;
+    var ay1 = top + 18 * sy;
+    var ax2 = left + 30 * sx;
+    var ay2 = top + 12 * sy;
+    var held = state == "aim" || (state == "run" && sim.release_left > 0);
+    if (held) {
+        var remaining = state == "aim" ? 1 : clamp(sim.release_left / SLING_RELEASE_TIME, 0, 1);
+        // A soltura acelera em direção à origem, antes de avançar sim.t.
+        var pull = sling_pull_distance(_angle) * (1 - sqr(1 - remaining));
+        var bx = ORIGIN_X - lengthdir_x(pull, _angle);
+        var by = origin_y - lengthdir_y(pull, _angle);
+
+        // As pontas do elástico tangenciam a bola e a faixa abraça seu lado traseiro.
+        var band_r = BALL_R - 0.7;
+        var d1 = point_distance(bx, by, ax1, ay1);
+        var d2 = point_distance(bx, by, ax2, ay2);
+        if (d1 > band_r && d2 > band_r && pull > 5) {
+            var dir1 = point_direction(bx, by, ax1, ay1);
+            var dir2 = point_direction(bx, by, ax2, ay2);
+            var t1 = _angle + ((dir1 - _angle + 540) mod 360) - 180
+                + darccos(clamp(band_r / d1, 0, 1));
+            var t2 = _angle + ((dir2 - _angle + 540) mod 360) - 180
+                - darccos(clamp(band_r / d2, 0, 1));
+            if (t2 <= t1) t2 += 360;
+            var cx1 = bx + lengthdir_x(band_r, t1);
+            var cy1 = by + lengthdir_y(band_r, t1);
+            var cx2 = bx + lengthdir_x(band_r, t2);
+            var cy2 = by + lengthdir_y(band_r, t2);
+            draw_sling_band_segment(ax1, ay1, cx1, cy1);
+            draw_sling_band_segment(ax2, ay2, cx2, cy2);
+            draw_projectile(bx, by);
+            // A faixa sobre a bola fica contínua entre os dois pontos de contato.
+            for (var k = 0; k < 16; k++) {
+                var aa = lerp(t1, t2, k / 16);
+                var ab = lerp(t1, t2, (k + 1) / 16);
+                draw_sling_band_segment(bx + lengthdir_x(band_r, aa), by + lengthdir_y(band_r, aa),
+                    bx + lengthdir_x(band_r, ab), by + lengthdir_y(band_r, ab));
+            }
+        } else {
+            // Últimos instantes da soltura: o elástico relaxa junto à bola.
+            draw_sling_band_segment(ax1, ay1, bx, by);
+            draw_sling_band_segment(ax2, ay2, bx, by);
+            draw_projectile(bx, by);
         }
+
+        if (state == "aim") {
+            draw_set_colour(COL_ACCENT);
+            for (var i = 1; i <= 3; i++) {
+                draw_circle(ORIGIN_X + lengthdir_x(18 + i * 9, _angle),
+                    origin_y + lengthdir_y(18 + i * 9, _angle), 2, false);
+            }
+        }
+    } else {
+        // Depois da soltura, só o elástico oscila; a bola segue a física.
+        var sway = state == "run" ? 6 * sin(sim.t * 34) * max(0, 1 - sim.t * 5) : 0;
+        var mx = ORIGIN_X + lengthdir_x(sway, _angle);
+        var my = origin_y + lengthdir_y(sway, _angle);
+        draw_sling_band_segment(ax1, ay1, mx, my);
+        draw_sling_band_segment(mx, my, ax2, ay2);
     }
 }
 

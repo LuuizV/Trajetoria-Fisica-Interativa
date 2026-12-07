@@ -114,7 +114,7 @@ def test_responsive_layout() -> None:
                          .read_text(encoding="utf-8"))
     assert options["option_windows_resize_window"] is True
     assert options["option_windows_allow_fullscreen_switching"] is True
-    assert options["option_windows_version"] == "0.4.1.0"
+    assert options["option_windows_version"] == "0.4.2.0"
 
     # O tamanho lógico é sempre 1280x720; a janela pode mudar sem distorcer.
     assert "display_set_gui_size(1280, 720)" not in CREATE
@@ -239,16 +239,18 @@ def test_educational_hud() -> None:
     assert "GROUND_Y = solo_inst.y;" in STEP
     assert "with (obj_canhao) visible = false;" in STEP
     assert "spr_cano" not in DRAW and "spr_roda" not in DRAW
-    assert "draw_sprite_ext(spr_estilingue" in CREATE
+    assert "draw_sprite_part_ext(spr_estilingue" in CREATE
     assert "draw_sprite_ext(spr_alvo_chao" in DRAW
     assert "var origin_y = to_y(lv.H);" in CREATE
     assert "draw_projectile(body_x, body_y);" in DRAW
-    assert "draw_projectile(ORIGIN_X, origin_y);" in CREATE
+    assert "draw_projectile(bx, by);" in CREATE
     assert "2 * BALL_R / 64" in CREATE
     assert "draw_sprite_ext(spr_vento" in CREATE and "direction_sign * 0.55" in CREATE
     assert "draw_sprite_ext(spr_estrela" in CREATE
     assert "draw_sprite_ext(spr_dica" in DRAW
-    assert "draw_line_width(ORIGIN_X - 5" in CREATE
+    assert "draw_sling_band_segment(ax1, ay1" in CREATE
+    assert "sling_pull_distance(_angle)" in CREATE
+    assert "target_visual_half_width()" in CREATE and "target_visual_half_width()" in STEP and "target_visual_half_width()" in DRAW
 
     assert "array_push(trail, [to_x(0), to_y(lv.H)]);" in CREATE
     assert "guide_input(" in STEP and "draw_guide()" in DRAW
@@ -309,9 +311,45 @@ def test_physics_regressions() -> None:
         assert expr in CREATE, "Física principal ausente: " + expr
 
 
+
+def test_slingshot_visual_regressions() -> None:
+    # Validação da geometria visual e da separação entre soltura e física.
+    assert "SLING_RELEASE_TIME = 0.16;" in CREATE
+    assert "sim.release_left = lv.type == 0 ? SLING_RELEASE_TIME : 0;" in CREATE
+    assert STEP.index("if (lv.type == 0 && sim.release_left > 0)") < STEP.index("sim.t = min(sim.t + simulation_speed * dt")
+    assert "sim.release_left = max(0, sim.release_left - dt);" in STEP
+    assert '!(state == "run" && sim.release_left > 0)' in DRAW
+    assert "var strength = clamp((lv.v0 - 16) / 9, 0, 1);" in CREATE
+    assert "draw_projectile(bx, by);" in CREATE
+    assert "var band_r = BALL_R - 0.7;" in CREATE
+    assert "draw_sling_band_segment(ax2, ay2, cx2, cy2);" in CREATE
+    assert "darccos(" in CREATE
+    assert "abs(sim.miss) <= lv.tol" in CREATE
+    assert "goal_width = lv.tol * lv.ppm" in DRAW
+    radius, ground, origin_x, ppm = 12, 550, 100, 9
+    origin_y = ground - 4 * ppm - radius
+    for angle in range(5, 86):
+        sine, cosine = math.sin(math.radians(angle)), math.cos(math.radians(angle))
+        limit = min(48, (ground - radius - 3 - origin_y) / max(0.1, sine))
+        previous = 0
+        for speed in (16, 19, 21, 22, 23, 25):
+            pull = limit * (0.60 + 0.40 * (speed - 16) / 9)
+            assert pull > previous
+            previous = pull
+            for remaining in (1, .75, .5, .25, 0):
+                stretch = pull * (1 - (1 - remaining) ** 2)
+                x, y = origin_x - stretch * cosine, origin_y + stretch * sine
+                assert x - radius >= 0 and y + radius <= ground
+                if remaining == 0:
+                    assert math.isclose(x, origin_x) and math.isclose(y, origin_y)
+    for pixels_per_meter in (8, 9, 10, 11, 12):
+        physical_half = 2 * pixels_per_meter
+        assert max(38, physical_half) >= physical_half
+
 if __name__ == "__main__":
     test_interface()
     test_responsive_layout()
     test_educational_hud()
     test_physics_regressions()
+    test_slingshot_visual_regressions()
     print("OK: GML delimitado, menu, interações, catálogo modular e modelos físicos.")

@@ -45,13 +45,24 @@ if (state == "menu") {
     draw_set_colour((state == "result" && solved) ? COL_OK : COL_ACCENT);
     if (lv.type == 2) draw_rectangle(goal - goal_width, GROUND_Y - 7, goal + goal_width, GROUND_Y, false);
     if (lv.type != 2) {
+        var visual_half = target_visual_half_width();
         draw_sprite_ext(spr_alvo_chao, 0, goal, GROUND_Y,
-            goal_width / 40, 1, 0, c_white, 1);
+            visual_half / 40, 1.9, 0, c_white, 1);
+        // A marca fina indica a margem física, independente da arte ampliada.
+        var margin_y = GROUND_Y - 20;
+        draw_set_colour(COL_BG);
+        draw_line_width(goal - goal_width, margin_y, goal + goal_width, margin_y, 5);
+        draw_line_width(goal - goal_width, margin_y - 3, goal - goal_width, margin_y + 3, 5);
+        draw_line_width(goal + goal_width, margin_y - 3, goal + goal_width, margin_y + 3, 5);
+        draw_set_colour(COL_ACCENT);
+        draw_line_width(goal - goal_width, margin_y, goal + goal_width, margin_y, 2);
+        draw_line_width(goal - goal_width, margin_y - 3, goal - goal_width, margin_y + 3, 2);
+        draw_line_width(goal + goal_width, margin_y - 3, goal + goal_width, margin_y + 3, 2);
         if (lv.easy && state == "aim"
-            && (dragging_target || hit(goal - goal_width, GROUND_Y - 34, goal + goal_width, GROUND_Y + 18))) {
+            && (dragging_target || hit(goal - visual_half, GROUND_Y - 36, goal + visual_half, GROUND_Y + 18))) {
             draw_set_colour(COL_TEXT);
-            draw_ellipse(goal - goal_width - 5, GROUND_Y - 12,
-                         goal + goal_width + 5, GROUND_Y + 12, true);
+            draw_ellipse(goal - visual_half - 5, GROUND_Y - 20,
+                         goal + visual_half + 5, GROUND_Y + 20, true);
         }
         if (state == "result" && !solved) {
             draw_set_colour(COL_BAD);
@@ -62,8 +73,8 @@ if (state == "menu") {
             if (pulse < 1) {
                 draw_set_alpha(1 - pulse);
                 draw_set_colour(COL_OK);
-                draw_ellipse(goal - goal_width - 20 * pulse, GROUND_Y - 9 - 12 * pulse,
-                             goal + goal_width + 20 * pulse, GROUND_Y + 9 + 12 * pulse, true);
+                draw_ellipse(goal - visual_half - 20 * pulse, GROUND_Y - 17 - 12 * pulse,
+                             goal + visual_half + 20 * pulse, GROUND_Y + 17 + 12 * pulse, true);
                 draw_set_alpha(1);
             }
         }
@@ -82,7 +93,8 @@ if (state == "menu") {
         draw_triangle(goal, GROUND_Y - 64, goal + 29, GROUND_Y - 54,
                       goal, GROUND_Y - 43, false);
     }
-    ui_text(goal, GROUND_Y - (lv.type == 2 ? 110 : 43), "ALVO " + string(lv.dist) + " m",
+    var goal_label_height = lv.type == 2 ? 110 : (lv.type == 0 && goal < ORIGIN_X + 110 ? 87 : 53);
+    ui_text(goal, GROUND_Y - goal_label_height, "ALVO " + string(lv.dist) + " m",
             1.04, COL_TEXT, fa_center);
 
     if (lv.type == 0) {
@@ -131,7 +143,7 @@ if (state == "menu") {
             draw_circle(trail[q][0], trail[q][1], 2, false);
         }
         draw_set_alpha(1);
-        if (state != "aim" || lv.type != 0) {
+        if (lv.type != 0 || (state != "aim" && !(state == "run" && sim.release_left > 0))) {
             var body = state_at(sim.t);
             var body_x = to_x(body.x);
             var body_y = to_y(body.y);

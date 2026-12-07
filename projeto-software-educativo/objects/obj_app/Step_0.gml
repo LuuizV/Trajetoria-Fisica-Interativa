@@ -180,8 +180,8 @@ switch (state) {
     case "aim": {
         if (lv.easy) {
             var goal = to_x(lv.dist);
-            if (mouse_clicked && hit(goal - max(24, lv.tol * lv.ppm), GROUND_Y - 36,
-                                    goal + max(24, lv.tol * lv.ppm), GROUND_Y + 18)) {
+            if (mouse_clicked && hit(goal - target_visual_half_width(), GROUND_Y - 36,
+                                    goal + target_visual_half_width(), GROUND_Y + 18)) {
                 dragging_target = true;
             }
             if (!mouse_check_button(mb_left)) dragging_target = false;
@@ -222,6 +222,10 @@ switch (state) {
     case "run": {
         var simulation_speed = sim.rate * (keyboard_check(vk_shift) ? 3 : 1);
         var dt = clamp(delta_time / 1000000, 0, 0.05);
+        if (lv.type == 0 && sim.release_left > 0) {
+            sim.release_left = max(0, sim.release_left - dt);
+            break;
+        }
         sim.t = min(sim.t + simulation_speed * dt, sim.t_end);
 
         if (lv.type != 2) {

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.2
+
+### Melhorado
+
+- Estilingue, bola e alvo com maior presença visual e área de arraste compatível.
+- Elástico acompanha a bola, com tensão proporcional à velocidade inicial, direção conforme o ângulo e animação de soltura antes da trajetória.
+- Margem física de acerto sinalizada separadamente do alvo ilustrado.
+
 ## 0.4.1
 
 ### Melhorado
