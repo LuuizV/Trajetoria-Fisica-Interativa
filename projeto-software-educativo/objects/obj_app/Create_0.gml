@@ -2,7 +2,7 @@
 /// Um controlador único: estado de jogo, física e interface separados por funções.
 
 randomize();
-window_set_caption("Trajetória - Laboratório Interativo de Física");
+window_set_caption("Trajetória - Física Interativa");
 
 // Sistema de coordenadas lógico: o cenário mantém 16:9, sem esticar a arte.
 SW = 1280;
@@ -86,6 +86,10 @@ COL_ACCENT = make_colour_rgb(237, 199, 120);
 COL_CYAN = make_colour_rgb(163, 216, 218);
 COL_OK = make_colour_rgb(168, 212, 120);
 COL_BAD = make_colour_rgb(255, 124, 136);
+COL_EASY = make_colour_rgb(155, 211, 123);
+COL_MEDIUM = make_colour_rgb(239, 172, 82);
+COL_HARD = make_colour_rgb(237, 116, 116);
+COL_HARD_TEXT = make_colour_rgb(255, 150, 150);
 COL_GROUND = make_colour_rgb(59, 49, 62);
 COL_GRASS = make_colour_rgb(87, 164, 132);
 window_set_colour(COL_BG);
@@ -119,6 +123,15 @@ state = "menu";
 menu_view = "home"; // home | help | about | confirm
 menu_focus = 0;
 settings_tab = 0;
+match_menu = ""; // options | restart | settings
+match_focus = 0;
+catalog_scroll = 0;
+catalog_drag = false;
+catalog_drag_offset = 0;
+CAT_TOP = 96;
+CAT_BOTTOM = 688;
+CAT_CARD_HEIGHT = 180;
+CAT_GAP = 16;
 ini_open("preferences.ini");
 var saved_fullscreen = ini_read_real("video", "fullscreen", 0) != 0;
 ini_close();
@@ -347,6 +360,7 @@ function restart_session() {
 }
 
 function load_level(_index) {
+    match_menu = "";
     hint_open = false;
     hint_tab = 0;
     dragging_target = false;
@@ -366,6 +380,7 @@ function load_level(_index) {
 }
 
 function go_to_menu() {
+    match_menu = "";
     hint_open = false;
     if (state != "menu") resume_state = state;
     state = "menu";
@@ -545,7 +560,7 @@ function menu_select(_index) {
     var items = menu_items();
     switch (items[clamp(_index, 0, array_length(items)-1)]) {
         case "CONTINUAR PARTIDA": resume_game(); break;
-        case "JOGAR": menu_view = "modules"; break;
+        case "JOGAR": menu_view = "modules"; catalog_scroll = 0; catalog_drag = false; break;
         case "MEU DESEMPENHO": menu_view = "study"; study_focus = 2; break;
         case "COMO JOGAR": menu_view = "help"; break;
         case "CONFIGURAÇÕES": menu_view = "settings"; settings_tab = 0; break;
@@ -569,7 +584,11 @@ function settings_input(_accept, _back, _prev, _next) {
         var b = settings_box(choices[k]);
         if (mouse_clicked && hit(b[0],b[1],b[2],b[3])) { menu_focus = choices[k]; _accept = true; break; }
     }
-    if (_back || (_accept && menu_focus == 4)) { menu_view = "home"; menu_focus = 0; return; }
+    if (_back || (_accept && menu_focus == 4)) {
+        if (match_menu == "settings") { match_menu = "options"; match_focus = 2; }
+        else { menu_view = "home"; menu_focus = 0; }
+        return;
+    }
     if (_accept && menu_focus < 3) settings_tab = menu_focus;
     else if (_accept && menu_focus == 3) toggle_fullscreen();
 }
@@ -589,7 +608,7 @@ function draw_settings() {
         ui_button(b[0],b[1],b[2],b[3],"Alternar",menu_focus==3,true);
     } else if (settings_tab == 1) {
         var keys = ["Setas / Tab", "Enter / Espaço", "H", "Esc", "F11", "Shift"];
-        var meanings = ["Navegar ou ajustar valores", "Confirmar / testar", "Abrir ou fechar dicas", "Voltar / fechar", "Alternar tela cheia", "Acelerar a simulação"];
+        var meanings = ["Navegar ou ajustar valores", "Confirmar / testar", "Abrir ou fechar dicas", "Abrir menu / voltar / fechar", "Alternar tela cheia", "Acelerar a simulação"];
         for (var i = 0; i < array_length(keys); i++) {
             var yy = 284 + i*41;
             ui_card(282,yy,475,yy+33,COL_SURFACE,false);
@@ -597,13 +616,102 @@ function draw_settings() {
             ui_text(505,yy+6,meanings[i],1.12,COL_TEXT,fa_left);
         }
     } else {
-        ui_text(285, 286, "Trajetória  ·  v0.4.5", 1.65, COL_ACCENT, fa_left);
+        ui_text(285, 286, "Trajetória - Física Interativa  ·  v0.4.6", 1.65, COL_ACCENT, fa_left);
         ui_text(285, 329, "Ciência da Computação - UESB", 1.13, COL_TEXT, fa_left);
         ui_wrap(285, 365, "Luiz Vicente Gomes Jirardi · Isis Caroline Lima Viana · Raimundo José Santiago Netto · Marcus Vinicius Magalhães França Filho · Kauan Rocha Barbosa · Raí Baleeiro Alves Silva · Jader Levi Nascimento A. Azevedo", 1.05, COL_TEXT, 700);
         ui_text(285, 482, "Recursos de cenário: Kenney Background Elements (CC0).", 1.02, COL_MUTED, fa_left);
     }
     var b = settings_box(4);
     ui_button(b[0],b[1],b[2],b[3],"VOLTAR",menu_focus==4,false);
+}
+
+function match_menu_box(_index) {
+    if (_index == 4) return [874, 136, 922, 184];
+    var yy=208+_index*75;
+    return [368, yy, 912, yy+62];
+}
+function match_menu_open() {
+    dragging_target=false;
+    match_menu="options";
+    match_focus=0;
+}
+function match_menu_close() { match_menu=""; match_focus=0; }
+function match_restart_level() {
+    // Um acerto já contabilizado não pode ser somado de novo à expedição.
+    if (state=="result" && solved) pontos=max(0,pontos-level_pts);
+    if (lv.easy) lv.dist = lv.pstart;
+    load_level(level); // study_begin_exercise encerra o registro anterior sem apagar tentativas.
+}
+function match_menu_input(_accept,_back,_prev,_next) {
+    if (match_menu=="settings") { settings_input(_accept,_back,_prev,_next); return; }
+    if (match_menu=="restart") {
+        if (_back) { match_menu="options"; match_focus=1; return; }
+        if (_prev || _next) match_focus=1-match_focus;
+        if (mouse_clicked && hit(338,410,628,472)) { match_focus=0; _accept=true; }
+        if (mouse_clicked && hit(652,410,942,472)) { match_focus=1; _accept=true; }
+        if (_accept) {
+            if (match_focus==0) match_restart_level();
+            else { match_menu="options"; match_focus=1; }
+        }
+        return;
+    }
+    if (_back || (mouse_clicked && hit(MENU_X1,MENU_Y1,MENU_X2,MENU_Y2))) { match_menu_close(); return; }
+    if (_prev) match_focus=(match_focus+4) mod 5;
+    if (_next) match_focus=(match_focus+1) mod 5;
+    for (var i=0;i<5;i++) {
+        var b=match_menu_box(i);
+        if (hit(b[0],b[1],b[2],b[3]) && (mouse_clicked || (input_mode=="mouse" && mouse_moved))) {
+            match_focus=i; _accept=_accept || mouse_clicked; break;
+        }
+    }
+    if (!_accept) return;
+    switch (match_focus) {
+        case 0: case 4: match_menu_close(); break;
+        case 1: match_menu="restart"; match_focus=1; break;
+        case 2: match_menu="settings"; settings_tab=0; menu_focus=0; break;
+        case 3: go_to_menu(); break;
+    }
+}
+function draw_match_menu() {
+    draw_set_colour(COL_BG); draw_set_alpha(0.72);
+    draw_rectangle(0,0,SW,SH,false); draw_set_alpha(1);
+    if (match_menu=="settings") { draw_settings(); return; }
+    if (match_menu=="restart") {
+        ui_card(300,245,980,511,COL_SURFACE,true);
+        ui_text(640,272,"Reiniciar fase?",2.3,COL_TEXT,fa_center);
+        ui_wrap(338,333,"Você recomeçará o desafio. As tentativas já registradas no desempenho serão preservadas.",1.12,COL_MUTED,600);
+        ui_button(338,410,628,472,"REINICIAR",match_focus==0,false);
+        ui_button(652,410,942,472,"CANCELAR",match_focus==1,true);
+        return;
+    }
+    ui_card(334,116,946,540,COL_SURFACE,true);
+    ui_text(368,142,"Menu",2.4,COL_TEXT,fa_left);
+    var close_b=match_menu_box(4);
+    ui_button(close_b[0],close_b[1],close_b[2],close_b[3],"",match_focus==4,false);
+    draw_set_colour(COL_TEXT);
+    draw_line_width(889,151,907,169,2); draw_line_width(907,151,889,169,2);
+    var labels=["CONTINUAR JOGANDO","REINICIAR FASE","CONFIGURAÇÕES","MENU PRINCIPAL"];
+    for (var i=0;i<array_length(labels);i++) {
+        var b=match_menu_box(i);
+        ui_button(b[0],b[1],b[2],b[3],labels[i],match_focus==i,i==0);
+        var ix=b[0]+38, iy=(b[1]+b[3])/2;
+        draw_set_colour(i==0 ? COL_BG : COL_MUTED);
+        switch (i) {
+            case 0: draw_triangle(ix-6,iy-9,ix-6,iy+9,ix+9,iy,false); break;
+            case 1:
+                draw_circle(ix,iy,9,true);
+                draw_triangle(ix+3,iy-12,ix+12,iy-8,ix+3,iy-3,false);
+                break;
+            case 2:
+                draw_circle(ix,iy,8,true); draw_circle(ix,iy,3,true);
+                for (var j=0;j<8;j++) draw_line_width(ix+lengthdir_x(8,j*45),iy+lengthdir_y(8,j*45),ix+lengthdir_x(12,j*45),iy+lengthdir_y(12,j*45),2);
+                break;
+            case 3:
+                draw_line_width(ix-11,iy-1,ix,iy-11,2); draw_line_width(ix,iy-11,ix+11,iy-1,2);
+                draw_rectangle(ix-8,iy-2,ix+8,iy+10,true);
+                break;
+        }
+    }
 }
 
 function confirm_menu_action() {
@@ -697,7 +805,11 @@ function draw_mission_header() {
     ui_card(15, 12, 1265, HUD_TOP_BOTTOM, COL_SURFACE, false);
     ui_card(29, 23, 260, 54, COL_SURFACE_2, false);
     ui_text(42, 29, current_module >= 0 ? "FASE " + string(current_phase + 1) + " · " + difficulty_name(current_phase) : "DESAFIO " + string(level + 1) + "/" + string(TOTAL_LEVELS),
-        0.91, COL_ACCENT, fa_left);
+        0.91, current_module >= 0 ? difficulty_text_color(current_phase) : COL_ACCENT, fa_left);
+    if (current_module >= 0) {
+        draw_set_colour(difficulty_color(current_phase));
+        draw_roundrect(29, 23, 260, 54, true);
+    }
     ui_text(280, 23, lv.title, 1.57, COL_TEXT, fa_left);
     ui_text(1114, 29, "Pontos " + string(pontos) + "   ·   Tentativa " + string(min(tries + (state == "aim" ? 1 : 0), MAX_TRIES)) + "/" + string(MAX_TRIES), 0.92, COL_MUTED, fa_right);
     ui_text(30, 65, lv.objective, 1.13, COL_TEXT, fa_left);
@@ -736,13 +848,29 @@ function draw_stage_terrain() {
     draw_sprite_stretched(landscape_sprite(lv.type), 0, 0, 0, SW, GROUND_Y);
     var surface_color = make_colour_rgb(166, 185, 53);
     if (lv.type == 1) surface_color = make_colour_rgb(175, 129, 79);
-    if (lv.type == 2) surface_color = make_colour_rgb(58, 70, 77);
     draw_set_colour(surface_color);
     draw_rectangle(0, GROUND_Y, SW, GROUND_Y + 33, false);
     if (lv.type == 2) {
-        draw_set_colour(make_colour_rgb(216, 191, 121));
+        // A pista é uma faixa dentro do terreno, não o limite inferior do cenário.
+        // GROUND_Y continua sendo o plano de contato físico das rodas e da bandeira.
+        draw_set_colour(make_colour_rgb(142, 174, 111));
+        draw_rectangle(0, GROUND_Y - 38, SW, GROUND_Y + 33, false);
+        draw_set_colour(make_colour_rgb(189, 173, 136));
+        draw_rectangle(0, GROUND_Y - 31, SW, GROUND_Y + 14, false);
+        draw_set_colour(make_colour_rgb(58, 70, 77));
+        draw_rectangle(0, GROUND_Y - 28, SW, GROUND_Y + 10, false);
+        draw_set_colour(make_colour_rgb(229, 219, 196));
+        draw_line_width(0, GROUND_Y - 27, SW, GROUND_Y - 27, 2);
+        draw_line_width(0, GROUND_Y + 9, SW, GROUND_Y + 9, 2);
+        draw_set_colour(make_colour_rgb(238, 199, 110));
         for (var xx = 0; xx < SW; xx += 110) {
-            draw_rectangle(xx, GROUND_Y + 24, xx + 57, GROUND_Y + 27, false);
+            draw_rectangle(xx, GROUND_Y - 19, xx + 57, GROUND_Y - 16, false);
+        }
+        draw_set_colour(make_colour_rgb(98, 144, 77));
+        for (var grass_x = 28; grass_x < SW; grass_x += 113) {
+            var gy = GROUND_Y + 27 + ((grass_x div 113) mod 2) * 2;
+            draw_triangle(grass_x,gy,grass_x-7,gy-9,grass_x+2,gy-4,false);
+            draw_triangle(grass_x,gy,grass_x+7,gy-10,grass_x+4,gy,false);
         }
     }
     draw_set_colour(COL_BG);
@@ -783,7 +911,7 @@ function draw_menu_home() {
         var b = menu_box(i);
         ui_button(b[0],b[1],b[2],b[3],items[i],menu_focus==i,i==0);
     }
-    ui_text(1250, 690, "v0.4.5", 0.9, COL_TEXT, fa_right);
+    ui_text(1250, 690, "v0.4.6", 0.9, COL_TEXT, fa_right);
 }
 
 function draw_menu_help() {
@@ -850,8 +978,13 @@ hint_tab = 0;
 hint_focus = 0;
 impact_at = 0;
 module_titles = ["Lançamento oblíquo", "Lançamento horizontal", "Frenagem (MRUV)", "Expedição completa"];
-module_details = ["Ângulo, tempo de voo e vento", "Queda livre e velocidade horizontal",
-    "Desaceleração e distância de parada", "Seis desafios com os três movimentos"];
+// Catálogo declarativo; IDs e slots existentes permanecem estáveis para os saves.
+module_catalog = [
+    {mode_id: 0, title: module_titles[0], details: "Ângulo, velocidade inicial e influência do vento.", phase_count: 6, slot: 0, logo: spr_logo_obliquo, art: spr_card_obliquo},
+    {mode_id: 1, title: module_titles[1], details: "Queda livre, velocidade horizontal e vento.", phase_count: 6, slot: 6, logo: spr_logo_horizontal, art: spr_card_horizontal},
+    {mode_id: 2, title: module_titles[2], details: "Desaceleração e distância de parada.", phase_count: 6, slot: 12, logo: spr_logo_frenagem, art: spr_card_frenagem},
+    {mode_id: -1, title: module_titles[3], details: "Seis desafios envolvendo os três movimentos.", phase_count: 0, slot: -1, logo: spr_logo_expedicao, art: spr_card_expedicao}
+];
 guide_titles = ["Entenda o movimento", "Identifique as grandezas", "Encontre a solução"];
 progress = load_progress();
 
@@ -881,42 +1014,112 @@ function difficulty_name(_phase) {
     return labels[_phase div 2];
 }
 
+function difficulty_color(_phase) {
+    if (_phase < 2) return COL_EASY;
+    if (_phase < 4) return COL_MEDIUM;
+    return COL_HARD;
+}
+
+function difficulty_text_color(_phase) {
+    return _phase >= 4 ? COL_HARD_TEXT : difficulty_color(_phase);
+}
+
+function module_progress(_entry) {
+    var completed = 0, stars = 0;
+    for (var j = 0; j < _entry.phase_count; j++) {
+        var slot = _entry.slot + j;
+        var rating = slot >= 0 && slot < array_length(progress) ? clamp(progress[slot], 0, 3) : 0;
+        completed += (rating > 0);
+        stars += rating;
+    }
+    return {completed: completed, stars: stars, total: _entry.phase_count};
+}
+function catalog_total() {
+    var completed = 0, stars = 0, total = 0;
+    for (var i = 0; i < array_length(module_catalog); i++) {
+        var value = module_progress(module_catalog[i]);
+        completed += value.completed; stars += value.stars; total += value.total;
+    }
+    return {completed: completed, stars: stars, total: total};
+}
+function catalog_index_for_module(_module) {
+    for (var i = 0; i < array_length(module_catalog); i++) if (module_catalog[i].mode_id == _module) return i;
+    return 0;
+}
+function catalog_max_scroll() {
+    return max(0, array_length(module_catalog)*(CAT_CARD_HEIGHT+CAT_GAP)-CAT_GAP-(CAT_BOTTOM-CAT_TOP));
+}
 function catalog_box(_index) {
     if (menu_view == "modules") {
-        if (_index == 4) return [75, 590, 300, 645];
-        var x1 = 75 + (_index mod 2) * 577;
-        var y1 = 202 + (_index div 2) * 178;
-        return [x1, y1, x1 + 545, y1 + 155];
+        if (_index == array_length(module_catalog)) return [72, 19, 276, 71];
+        var y1 = CAT_TOP + _index*(CAT_CARD_HEIGHT+CAT_GAP)-catalog_scroll;
+        return [146, y1, 1120, y1+CAT_CARD_HEIGHT];
     }
     if (_index == 6) return [75, 590, 300, 645];
     var x2 = 75 + (_index div 2) * 385;
     var y2 = 246 + (_index mod 2) * 142;
     return [x2, y2, x2 + 355, y2 + 118];
 }
-
+function catalog_scrollbar() {
+    var view_h = CAT_BOTTOM-CAT_TOP;
+    var full_h = view_h + catalog_max_scroll();
+    var thumb_h = max(44, view_h*view_h/max(1,full_h));
+    var thumb_y = CAT_TOP + (view_h-thumb_h)*catalog_scroll/max(1,catalog_max_scroll());
+    return [1140, thumb_y, 1156, thumb_y+thumb_h];
+}
+function catalog_reveal(_index) {
+    if (_index >= array_length(module_catalog)) return;
+    var y = _index*(CAT_CARD_HEIGHT+CAT_GAP);
+    if (y < catalog_scroll) catalog_scroll = y;
+    if (y+CAT_CARD_HEIGHT > catalog_scroll+CAT_BOTTOM-CAT_TOP)
+        catalog_scroll = y+CAT_CARD_HEIGHT-(CAT_BOTTOM-CAT_TOP);
+    catalog_scroll = clamp(catalog_scroll,0,catalog_max_scroll());
+}
 function catalog_input(_accept, _back, _prev, _next) {
     var modules = menu_view == "modules";
-    var last = modules ? 4 : 6;
+    var last = modules ? array_length(module_catalog) : 6;
+    menu_focus = clamp(menu_focus,0,last);
     if (_prev) menu_focus = (menu_focus + last) mod (last + 1);
     if (_next) menu_focus = (menu_focus + 1) mod (last + 1);
+    if (modules) {
+        if (_prev || _next || _accept) catalog_reveal(menu_focus);
+        if (mouse_wheel_up()) { catalog_scroll -= 96; input_mode = "mouse"; }
+        if (mouse_wheel_down()) { catalog_scroll += 96; input_mode = "mouse"; }
+        var bar = catalog_scrollbar();
+        if (mouse_clicked && hit(1128,CAT_TOP,1170,CAT_BOTTOM) && catalog_max_scroll()>0) {
+            catalog_drag = true;
+            catalog_drag_offset = hit(1128,bar[1],1170,bar[3]) ? mouse_gui_y-bar[1] : (bar[3]-bar[1])/2;
+        }
+        if (!mouse_check_button(mb_left)) catalog_drag = false;
+        if (catalog_drag) {
+            var thumb_h = bar[3]-bar[1];
+            catalog_scroll = (mouse_gui_y-CAT_TOP-catalog_drag_offset)/max(1,CAT_BOTTOM-CAT_TOP-thumb_h)*catalog_max_scroll();
+        }
+        catalog_scroll = clamp(catalog_scroll,0,catalog_max_scroll());
+    }
     for (var i = 0; i <= last; i++) {
-        var box = catalog_box(i);
-        if (hit(box[0], box[1], box[2], box[3]) && (mouse_moved || mouse_clicked)) {
+        var b = catalog_box(i);
+        if (modules && i < last && !hit(146,CAT_TOP,1120,CAT_BOTTOM)) continue;
+        if (hit(b[0],b[1],b[2],b[3]) && (mouse_clicked || (input_mode=="mouse" && mouse_moved)) && !catalog_drag) {
             menu_focus = i;
             _accept = _accept || mouse_clicked;
             break;
         }
     }
     if (_back || (_accept && menu_focus == last)) {
+        catalog_drag = false;
         menu_view = modules ? "home" : "modules";
-        menu_focus = modules ? 0 : chosen_module;
+        menu_focus = modules ? 0 : catalog_index_for_module(chosen_module);
     } else if (_accept) {
         if (!modules) request_session(chosen_module, menu_focus);
-        else if (menu_focus == 3) request_session(-1, 0);
         else {
-            chosen_module = menu_focus;
-            menu_view = "phases";
-            menu_focus = 0;
+            var entry = module_catalog[menu_focus];
+            if (entry.mode_id < 0) request_session(-1,0);
+            else {
+                chosen_module = entry.mode_id;
+                menu_view = "phases";
+                menu_focus = 0;
+            }
         }
     }
 }
@@ -941,48 +1144,88 @@ function cancel_menu_confirmation() {
     menu_focus = confirm_focus;
 }
 
-function draw_catalog() {
-    var modules = menu_view == "modules";
-    var count = modules ? 4 : 6;
-    ui_text(640, 107, modules ? "Escolha um módulo" : module_titles[chosen_module],
-        2.65, COL_TEXT, fa_center);
+function draw_logo_fit(_sprite, _cx, _cy, _max_w, _max_h) {
+    var factor = min(_max_w/sprite_get_width(_sprite),_max_h/sprite_get_height(_sprite));
+    draw_sprite_ext(_sprite,0,_cx,_cy,factor,factor,0,c_white,1);
+}
+function draw_module_catalog() {
+    var count = array_length(module_catalog);
     for (var i = 0; i < count; i++) {
-        var box = catalog_box(i);
-        var xx = box[0];
-        var yy = box[1];
-        var selected = menu_focus == i || (input_mode == "mouse" && hit(box[0],box[1],box[2],box[3]));
-        ui_card(xx, yy, box[2], box[3], selected ? COL_SURFACE_2 : COL_SURFACE, true);
+        var b = catalog_box(i);
+        if (b[3] <= CAT_TOP || b[1] >= CAT_BOTTOM) continue;
+        var xx=b[0], yy=b[1];
+        var entry=module_catalog[i];
+        var value=module_progress(entry);
+        var selected=(input_mode=="keyboard" && menu_focus==i) ||
+            (input_mode=="mouse" && hit(xx,max(yy,CAT_TOP),b[2],min(b[3],CAT_BOTTOM)));
+        ui_card(xx,yy,b[2],b[3],selected ? COL_SURFACE_2 : COL_SURFACE,true);
+        draw_sprite_stretched(entry.art,0,xx+12,yy+12,250,156);
+        draw_logo_fit(entry.logo,xx+540,yy+43,520,82);
+        ui_wrap(xx+282,yy+82,entry.details,1.05,COL_MUTED,650);
+        if (entry.phase_count>0) {
+            ui_text(xx+282,yy+113,string(value.completed)+"/"+string(value.total)+" concluídas",1.05,COL_TEXT,fa_left);
+            draw_rating_star(xx+510,yy+126,COL_ACCENT);
+            ui_text(xx+526,yy+113,string(value.stars)+"/"+string(value.total*3)+" estrelas",1.05,COL_ACCENT,fa_left);
+            ui_card(xx+282,yy+150,xx+687,yy+158,COL_STROKE,false);
+            if (value.completed>0) ui_card(xx+282,yy+150,xx+282+405*value.completed/value.total,yy+158,COL_OK,false);
+        } else {
+            ui_text(xx+282,yy+115,"Desafio misto · 6 etapas",1.05,COL_ACCENT,fa_left);
+        }
+        ui_button(xx+752,yy+112,xx+954,yy+160,entry.mode_id<0 ? "INICIAR" : "VER FASES",selected,true);
         if (selected) {
             draw_set_colour(COL_CYAN);
-            draw_roundrect(xx, yy, box[2], box[3], true);
-        }
-        if (modules) {
-            draw_landscape_crop(i mod 3, xx + 12, yy + 11, 178, 132);
-            ui_text(xx + 211, yy + 19, module_titles[i], 1.48, COL_TEXT, fa_left);
-            ui_wrap(xx + 211, yy + 58, module_details[i], 1.08, COL_MUTED, 309);
-            var completed = 0;
-            if (i < 3) {
-                for (var j = 0; j < 6; j++) completed += (progress[i * 6 + j] > 0);
-            }
-            ui_text(xx + 211, yy + 108, i < 3 ? string(completed) + "/6 concluídas" : "Iniciar expedição",
-                1.05, COL_ACCENT, fa_left);
-
-        } else {
-            if (i mod 2 == 0) ui_text(xx, yy - 42, difficulty_name(i), 1.25, COL_CYAN, fa_left);
-            var rating = progress[chosen_module * 6 + i];
-            ui_card(xx+14, yy+14, xx+100, yy+104, COL_BG, false);
-            ui_text(xx+57, yy+33, string(i+1), 2.45, COL_ACCENT, fa_center);
-            ui_text(xx + 118, yy + 20, "Fase " + string(i + 1), 1.52, COL_TEXT, fa_left);
-            ui_text(xx + 118, yy + 68, rating > 0 ? "Concluída" : "Disponível", 1.05, COL_MUTED, fa_left);
-            for (var index = 0; index < 3; index++) {
-                draw_rating_star(box[2] - 29 - (2 - index) * 27, yy + 79,
-                    index < rating ? COL_ACCENT : COL_STROKE);
-            }
+            draw_roundrect(xx+2,yy+2,b[2]-2,b[3]-2,true);
+            draw_roundrect(xx+3,yy+3,b[2]-3,b[3]-3,true);
         }
     }
-    var back_box = catalog_box(count);
-    ui_button(back_box[0], back_box[1], back_box[2], back_box[3],
-        "VOLTAR", menu_focus == count, false);
+    // Cabeçalho e rodapé opacos recortam visualmente cartões parcialmente visíveis.
+    draw_set_colour(COL_BG);
+    draw_rectangle(0,0,SW,CAT_TOP-1,false);
+    draw_rectangle(0,CAT_BOTTOM+1,SW,SH,false);
+    draw_set_colour(COL_SURFACE);
+    draw_rectangle(0,0,SW,84,false);
+    var back_box=catalog_box(count);
+    ui_button(back_box[0],back_box[1],back_box[2],back_box[3],"VOLTAR",menu_focus==count,false);
+    var totals=catalog_total();
+    draw_rating_star(888,44,COL_ACCENT);
+    ui_text(908,30,string(totals.stars)+"/"+string(totals.total*3)+" estrelas",1.12,COL_ACCENT,fa_left);
+    ui_text(1210,30,string(totals.completed)+"/"+string(totals.total)+" fases",1.12,COL_TEXT,fa_right);
+    if (catalog_max_scroll()>0) {
+        ui_card(1140,CAT_TOP,1156,CAT_BOTTOM,COL_BG,false);
+        var thumb=catalog_scrollbar();
+        ui_card(thumb[0],thumb[1],thumb[2],thumb[3],COL_MUTED,false);
+    }
+}
+function draw_catalog() {
+    if (menu_view=="modules") { draw_module_catalog(); return; }
+    var entry=module_catalog[catalog_index_for_module(chosen_module)];
+    draw_logo_fit(entry.logo,640,113,800,135);
+    for (var i=0; i<entry.phase_count; i++) {
+        var b=catalog_box(i);
+        var xx=b[0], yy=b[1];
+        var color=difficulty_color(i);
+        var selected=(input_mode=="keyboard" && menu_focus==i) || (input_mode=="mouse" && hit(b[0],b[1],b[2],b[3]));
+        ui_card(xx,yy,b[2],b[3],selected ? COL_SURFACE_2 : COL_SURFACE,false);
+        draw_set_colour(color);
+        draw_roundrect(xx,yy,b[2],b[3],true);
+        draw_roundrect(xx+1,yy+1,b[2]-1,b[3]-1,true);
+        if (selected) {
+            draw_set_colour(COL_TEXT);
+            draw_roundrect(xx+4,yy+4,b[2]-4,b[3]-4,true);
+            draw_roundrect(xx+5,yy+5,b[2]-5,b[3]-5,true);
+        }
+        if (i mod 2 == 0) ui_text(xx,yy-42,difficulty_name(i),1.25,difficulty_text_color(i),fa_left);
+        var rating=progress[entry.slot+i];
+        ui_card(xx+14,yy+14,xx+100,yy+104,merge_colour(COL_BG,color,0.13),false);
+        ui_text(xx+57,yy+33,string(i+1),2.45,difficulty_text_color(i),fa_center);
+        ui_text(xx+118,yy+20,"Fase "+string(i+1),1.52,COL_TEXT,fa_left);
+        ui_text(xx+118,yy+68,rating>0 ? "Concluída" : "Disponível",1.05,COL_MUTED,fa_left);
+        for (var star_index=0;star_index<3;star_index++) {
+            draw_rating_star(b[2]-29-(2-star_index)*27,yy+79,star_index<rating ? COL_ACCENT : COL_STROKE);
+        }
+    }
+    var back_box=catalog_box(entry.phase_count);
+    ui_button(back_box[0],back_box[1],back_box[2],back_box[3],"VOLTAR",menu_focus==entry.phase_count,false);
 }
 
 function draw_rating_star(_x, _y, _color) {

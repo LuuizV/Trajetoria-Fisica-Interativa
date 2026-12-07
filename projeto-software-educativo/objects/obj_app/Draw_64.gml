@@ -10,9 +10,9 @@ if (state == "menu") {
 } else if (state == "end") {
     draw_menu_background();
     ui_card(164, 148, 1117, 637, COL_SURFACE, true);
-    ui_text(640, 188, "Expedição concluída", 2.65, COL_ACCENT, fa_center);
+    draw_logo_fit(spr_logo_expedicao,640,205,590,104);
     ui_card(320, 258, 960, 402, COL_SURFACE_2, false);
-    ui_text(640, 273, "Pontuação da expedição", 1.12, COL_MUTED, fa_center);
+    ui_text(640, 273, "Expedição concluída · Pontuação", 1.12, COL_MUTED, fa_center);
     ui_text(640, 303, string(pontos) + " / " + string(TOTAL_LEVELS * 100),
             3.25, COL_TEXT, fa_center);
 
@@ -256,6 +256,7 @@ if (state == "menu") {
     }
 
     if (hint_open) draw_guide();
+    if (match_menu != "") draw_match_menu();
 
 
 

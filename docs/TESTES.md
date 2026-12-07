@@ -1,8 +1,25 @@
-# Testes de aceitação — v0.1.4, régua simplificada
+# Testes de aceitação — Trajetória
+
+## v0.4.6 — Identidade, catálogo e menu sobreposto
+
+- [ ] Abrir `desenvolvimento-seguro` e executar F5; conferir o nome Física Interativa na janela, menu, Sobre e PDF.
+- [ ] Rolar os quatro cartões pela roda e arrastar a barra; clicar nas partes visíveis, inclusive no título e na arte.
+- [ ] Navegar por setas/Tab, Enter e Esc; a seleção deve permanecer visível e Voltar fixo.
+- [ ] Retornar das fases ao catálogo sem perder sua posição de rolagem.
+- [ ] Verificar os três títulos, a arte da expedição e os contadores de fases e estrelas; repetir uma fase sem duplicar estrelas.
+- [ ] Conferir bordas verde, laranja e vermelha nas fases 1–2, 3–4 e 5–6 e o foco visível.
+- [ ] Na frenagem, rodas e bandeira sobre o asfalto, linhas amarelas ao fundo da pista e vegetação nos acostamentos.
+- [ ] Abrir Menu durante ajuste, simulação e resultado; o relógio físico e as tentativas não avançam.
+- [ ] Fechar com X, Esc e Continuar jogando; abrir Configurações e voltar ao mesmo menu.
+- [ ] Cancelar e confirmar Reiniciar fase; o histórico anterior permanece e a pontuação não duplica.
+- [ ] Ir ao menu principal e Continuar partida; restaurar o estado e os valores anteriores.
+- [ ] Verificar a interface em 960×540, 1280×720 e tela cheia.
+
+A lista abaixo mantém os testes históricos; onde houver diferenças de interface, prevalecem os requisitos da versão atual.
 
 ## Preparação
 
-1. No GitHub Desktop, selecione `main` e execute **Fetch origin → Pull origin**.
+1. No GitHub Desktop, selecione `desenvolvimento-seguro` e execute **Fetch origin → Pull origin**.
 2. Abra `projeto-software-educativo/projeto-software-educativo.yyp` no GameMaker 2024.14.x.
 3. Pressione F5. Verifique se não surgem erros de carregamento, compilação ou runtime.
 

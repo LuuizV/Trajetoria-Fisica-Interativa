@@ -76,7 +76,7 @@ function study_tick() {
     var frame_seconds = max(0, delta_time / 1000000);
     learning.elapsed += frame_seconds;
     var active_study = !is_undefined(study_exercise) && study_exercise.status == "open"
-        && study_overlay == "" && window_has_focus() && frame_seconds <= 0.5
+        && study_overlay == "" && match_menu == "" && window_has_focus() && frame_seconds <= 0.5
         && (state == "aim" || (state == "run" && hint_open));
     if (active_study) {
         study_exercise.elapsed += frame_seconds;
@@ -125,7 +125,7 @@ function study_export() {
         previous_state = study_exercise.status;
         study_exercise.status = "left";
     }
-    var contents = study_pdf_build(study_pdf_pages(learning, student, module_titles, "0.4.5"));
+    var contents = study_pdf_build(study_pdf_pages(learning, student, module_titles, "0.4.6"));
     if (!study_pdf_save(chosen_file, contents)) {
         if (previous_state != "") study_exercise.status = previous_state;
         study_message = "Não foi possível confirmar o PDF. Escolha outro destino.";

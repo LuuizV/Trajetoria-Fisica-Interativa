@@ -1,6 +1,6 @@
 # PLANO MESTRE v1.0 — Trajetória
 
-**Projeto:** Trajetória — Laboratório Interativo de Física
+**Projeto:** Trajetória — Física Interativa
 **Repositório:** `LuuizV/projeto-software-educativo`
 **Plataforma inicial:** Windows / GameMaker 2024.14.x
 **Linguagem:** GML

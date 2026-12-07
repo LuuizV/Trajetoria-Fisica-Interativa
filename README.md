@@ -1,12 +1,12 @@
-# Trajetória — Laboratório Interativo de Física
+# Trajetória — Física Interativa
 
-**v0.4.5 — Cenários, interface e controles reformulados.**
+**v0.4.6 — Identidade visual, catálogo vertical e menu durante a partida.**
 
 Os fundos de campo, penhasco e estrada ficam em `spr_campo_organico`, `spr_penhasco_organico` e `spr_estrada_organica`. Cada fundo tem um quadro e uma camada editável no Sprite Editor e é reutilizado nos cartões. As superfícies de jogo continuam desenhadas no Draw GUI a partir de `GROUND_Y`, e a plataforma do lançamento horizontal acompanha a altura do exercício. O HUD, as áreas clicáveis e os diagramas também são definidos em GML.
 
 Os sprites de estilingue, bola, alvo, carro, bandeira, guia, estrela e vento utilizam as artes aprovadas do projeto. Campo e penhasco foram atualizados com os novos fundos; a estrada conserva a direção visual do pack Background Elements, de Kenney ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). O elástico, a trajetória e as superfícies continuam em GML. A bola é puxada de acordo com a velocidade inicial e o ângulo; o elástico passa pelo centro da bola e a soltura antecede a simulação física. O alvo ampliado conserva a margem de acerto de 2 m, sem marcas brancas redundantes no cenário. A régua ocupa uma faixa separada, a escala do lançamento oblíquo varia conforme a dificuldade e os objetos respeitam o plano de contato.
 
-Selecione **Jogar** para escolher uma das 18 fases ou iniciar uma expedição completa. O primeiro acerto vale três, duas ou uma estrela conforme a tentativa. O melhor resultado de cada fase é salvo localmente em `trajetoria-progresso.ini`. Use o botão **Dicas** ou a tecla **H** para consultar as explicações e pausar a simulação.
+Selecione **Jogar** para navegar pelo catálogo vertical e escolher uma das 18 fases ou iniciar uma expedição completa. Cada modalidade apresenta fases concluídas e estrelas (até 18 por modalidade, 54 no total). O primeiro acerto vale três, duas ou uma estrela conforme a tentativa. O melhor resultado de cada fase é salvo localmente em `trajetoria-progresso.ini`. Use o botão **Dicas** ou a tecla **H** para consultar as explicações e pausar a simulação.
 
 Na prática de lançamento oblíquo, arraste o alvo nas fases fáceis, ajuste o ângulo nas intermediárias e considere o vento nas difíceis. As fases 5 e 6 do lançamento horizontal também têm vento a favor e contrário, respectivamente. A seta horizontal pré-lançamento representa a velocidade inicial. Os lançamentos usam um alvo deitado sobre o chão. A frenagem usa a bandeira.
 
@@ -99,7 +99,7 @@ O botão **DICA** também é um sprite reposicionável. Ele explica o conceito f
 3. Pressione **F5**.
 4. No menu: mouse ou **setas/Tab** para selecionar, **Enter/Espaço** para confirmar, **Esc** para voltar.
 5. Durante uma fase: **↑↓** ajustam em passos maiores; **←→** em passos menores; clique/arraste a régua e veja o valor embaixo do marcador; **Enter/Espaço** ou **TESTAR** para executar.
-6. Durante uma animação, **Shift** acelera. **Esc** volta ao menu; Continuar partida restaura a rodada.
+6. Durante uma animação, **Shift** acelera. **Esc** ou **Menu** abre as opções sobre a partida; Continuar jogando fecha o painel sem avançar a simulação.
 7. Redimensione a janela e pressione **F11** para verificar o ajuste proporcional. Teste o mouse novamente após mudar o tamanho.
 8. Ao final, use **Nova expedição** ou **Menu principal**.
 

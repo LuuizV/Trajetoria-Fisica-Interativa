@@ -110,6 +110,10 @@ if (state == "menu") {
 }
 
 
+if (match_menu != "") {
+    match_menu_input(accept,back,nav_prev,nav_next);
+    exit;
+}
 
 if (state == "aim" || state == "run") {
     if (hint_open) {
@@ -126,11 +130,11 @@ if (state == "aim" || state == "run") {
     }
 }
 
-if (back || (state != "end" && mouse_clicked && hit(MENU_X1, MENU_Y1, MENU_X2, MENU_Y2))) {
-    dragging_target = false;
-    go_to_menu();
+if (state != "end" && (back || (mouse_clicked && hit(MENU_X1, MENU_Y1, MENU_X2, MENU_Y2)))) {
+    match_menu_open();
     exit;
 }
+if (state == "end" && back) { go_to_menu(); exit; }
 
 switch (state) {
     case "aim": {

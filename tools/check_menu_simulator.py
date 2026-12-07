@@ -113,7 +113,7 @@ def test_responsive_layout() -> None:
                          .read_text(encoding="utf-8"))
     assert options["option_windows_resize_window"] is True
     assert options["option_windows_allow_fullscreen_switching"] is True
-    assert options["option_windows_version"] == "0.4.5.0"
+    assert options["option_windows_version"] == "0.4.6.0"
 
     # O tamanho lógico é sempre 1280x720; a janela pode mudar sem distorcer.
     assert "display_set_gui_size(1280, 720)" not in CREATE
@@ -402,7 +402,7 @@ def test_v045_refinement() -> None:
         assert snippet in CREATE
     controller = (ROOT / "projeto-software-educativo/scripts/study_controller/study_controller.gml").read_text(encoding="utf-8")
     assert "horizontal_required_speed(lv.dist, lv.H, lv.wind)" in controller
-    assert '"0.4.5"' in controller
+    assert '"0.4.6"' in controller
     assert "if (paused)" not in STEP+DRAW
     assert "pause_confirm" not in CREATE+STEP+DRAW
     assert '"H / ESC: fechar"' not in CREATE
@@ -440,6 +440,71 @@ def test_v045_refinement() -> None:
         assert (l2+.05)/(l1+.05)>=4.5
 
 
+def test_v046_catalog_and_overlay() -> None:
+    # Simula limites, foco e posição da lista para 4 e para mais modalidades.
+    def get_int(name):
+        return int(re.search(r"^"+name+r"\s*=\s*(\d+);", CREATE, re.M).group(1))
+    top, bottom, card, gap = (get_int(name) for name in ("CAT_TOP", "CAT_BOTTOM", "CAT_CARD_HEIGHT", "CAT_GAP"))
+    view = bottom-top
+    assert 71 < top < bottom < 720 and card >= 160
+    for count in (4, 5, 8, 20):
+        limit=max(0,count*(card+gap)-gap-view)
+        for order in (range(count),range(count-1,-1,-1)):
+            scroll=0
+            for i in order:
+                yy=i*(card+gap)
+                if yy<scroll: scroll=yy
+                if yy+card>scroll+view: scroll=yy+card-view
+                scroll=max(0,min(limit,scroll))
+                assert 0<=scroll<=limit
+                assert top<=top+yy-scroll<top+yy-scroll+card<=bottom
+        thumb=max(44,view*view/(view+limit))
+        assert 44<=thumb<=view
+        assert math.isclose(top+(view-thumb)*limit/max(1,limit)+thumb,bottom)
+    assert 'catalog_reveal(menu_focus)' in CREATE
+    assert 'hit(146,CAT_TOP,1120,CAT_BOTTOM)' in CREATE
+    assert 'catalog_scrollbar()' in CREATE and 'catalog_drag_offset' in CREATE
+    assert 'draw_module_catalog()' in CREATE and 'Escolha um módulo' not in CREATE
+    # Melhor estrela por fase; expedição não conta como um quarto conjunto de fases.
+    assert 'if (_stars <= progress[slot]) return;' in CREATE
+    assert 'completed += (rating > 0);' in CREATE and 'stars += rating;' in CREATE
+    assert 'phase_count: 0, slot: -1' in CREATE
+    ratings=[3,0,0,0,0,0,3,2,2,3,2,0,2,0,0,0,0,0]
+    completed=[sum(v>0 for v in ratings[i:i+6]) for i in (0,6,12)]
+    stars=[sum(ratings[i:i+6]) for i in (0,6,12)]
+    assert completed==[1,5,1] and sum(completed)==7
+    assert stars==[3,12,2] and sum(stars)==17
+    assert sum([3]*18)==54
+    # Menu capture precedes physics; settings returns to options, restart preserves records.
+    assert STEP.index('match_menu_input(accept,back,nav_prev,nav_next)') < STEP.index('case "aim":')
+    assert STEP.index('match_menu_open();') < STEP.index('case "run":')
+    assert 'if (match_menu != "") draw_match_menu();' in DRAW
+    assert 'if (match_menu == "settings") { match_menu = "options"; match_focus = 2; }' in CREATE
+    assert 'load_level(level); // study_begin_exercise' in CREATE
+    assert 'if (state=="result" && solved) pontos=max(0,pontos-level_pts);' in CREATE
+    controller=(ROOT/'projeto-software-educativo/scripts/study_controller/study_controller.gml').read_text(encoding='utf-8')
+    assert '&& study_overlay == "" && match_menu == "" && window_has_focus()' in controller
+    assert 'study_abandon();' in controller and 'array_push(learning.records, study_exercise)' in controller
+    # The road includes the unchanged contact plane, yellow lines behind and verge below it.
+    assert 'draw_rectangle(0, GROUND_Y - 28, SW, GROUND_Y + 10, false)' in CREATE
+    assert 'GROUND_Y - 19, xx + 57, GROUND_Y - 16' in CREATE
+    assert 'GROUND_Y + 27' in CREATE and 'GROUND_Y + 34' in CREATE
+    assert 'GROUND_Y + (carro_visual.y - 550)' in DRAW
+    assert -28 < -19 < -16 < 0 < 10 < 33 < 34
+    # Contrast for small difficulty text on every relevant panel; red borders retain original color.
+    def lum(rgb):
+        x=[v/255 for v in rgb];x=[v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in x]
+        return .2126*x[0]+.7152*x[1]+.0722*x[2]
+    for name in ('COL_EASY','COL_MEDIUM','COL_HARD_TEXT'):
+        color=tuple(map(int,re.search(r'^'+name+r' = make_colour_rgb\((\d+), (\d+), (\d+)\);', CREATE, re.M).groups()))
+        for bg in ((23,55,67),(36,73,84),(17,40,49)):
+            assert (lum(color)+.05)/(lum(bg)+.05)>=4.5
+    assert 'difficulty_color(current_phase)' in CREATE and 'difficulty_text_color(current_phase)' in CREATE
+    assert 'Laboratório' not in CREATE and 'Física Interativa' in CREATE
+    pdf=(ROOT/'projeto-software-educativo/scripts/study_pdf/study_pdf.gml').read_text(encoding='utf-8')
+    assert 'TRAJETÓRIA - Física Interativa' in pdf
+
+
 if __name__ == "__main__":
     test_interface()
     test_responsive_layout()
@@ -448,4 +513,5 @@ if __name__ == "__main__":
     test_slingshot_visual_regressions()
     test_hud_layers_and_targets()
     test_v045_refinement()
+    test_v046_catalog_and_overlay()
     print("OK: GML delimitado, menu, interações, catálogo modular e modelos físicos.")

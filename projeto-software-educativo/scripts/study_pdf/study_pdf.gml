@@ -50,7 +50,7 @@ function study_pdf_trial(_trial) {
 function study_pdf_pages(_data, _student, _topics, _version) {
     var stats = study_summary(_data);
     var first = "0.09 0.20 0.25 rg" + chr(10)
-        + study_pdf_line("TRAJETÓRIA", 785, 34, true)
+        + study_pdf_line("TRAJETÓRIA - Física Interativa", 785, 25, true)
         + study_pdf_line("Relatório individual de aprendizagem", 757, 14)
         + study_pdf_line(_student, 717, 18, true)
         + study_pdf_line(date_datetime_string(_data.started) + " | Sessão " + _data.token + " | v" + _version, 690, 10)

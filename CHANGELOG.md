@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.6
+
+### Adicionado
+- Menu sobreposto durante a partida, com retomada, reinício confirmado, configurações e retorno ao menu principal.
+- Catálogo vertical com rolagem, progresso por modalidade, estrelas e ilustrações exclusivas.
+- Logotipos das modalidades e expedição.
+
+### Melhorado
+- Identidade Trajetória — Física Interativa; cores de dificuldade nos cartões e na HUD.
+- Pista de frenagem integrada ao terreno, com acostamento e linhas deslocadas, sem alterar a física.
+
+### Corrigido
+- Tempo ativo não inclui menu sobreposto; reinício mantém tentativas no histórico.
+
+### Removido
+- Título redundante de seleção de módulos e repetição dos fundos das fases nos cartões.
+
 ## 0.4.5
 
 ### Adicionado
