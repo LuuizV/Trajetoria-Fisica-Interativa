@@ -1,6 +1,11 @@
 # Changelog
 
-## Em desenvolvimento
+## 0.4.0
+
+### Adicionado
+
+- Desempenho por sessão, modalidade e dificuldade, histórico detalhado e registro de tentativas e dicas.
+- Exportação de relatório individual em PDF, recuperação de sessão interrompida e confirmação de saída.
 
 ### Melhorado
 

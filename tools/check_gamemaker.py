@@ -17,6 +17,7 @@ def check():
     assert project["resourceType"] == "GMProject"
     resources = project["resources"]
     assert {r["id"]["name"] for r in resources} == {
+        "study_session", "study_pdf", "study_ui", "study_controller",
         "rm_main", "obj_app", "obj_solo", "obj_bandeira", "obj_dica",
         "obj_carro", "obj_canhao",
         "spr_solo", "spr_alvo", "spr_dica", "spr_carro", "spr_cano", "spr_roda", "spr_estilingue", "spr_alvo_chao",
@@ -125,7 +126,7 @@ def check():
     obj = load(ROOT / "objects/obj_app/obj_app.yy")
     assert obj["resourceType"] == "GMObject"
     event_map = {(e["eventType"], e["eventNum"]) for e in obj["eventList"]}
-    assert event_map == {(0, 0), (3, 0), (8, 64)}
+    assert event_map == {(0, 0), (3, 0), (7, 3), (8, 64)}
     for filename in ("Create_0.gml", "Step_0.gml", "Draw_64.gml"):
         code = (ROOT / "objects/obj_app" / filename).read_text(encoding="utf-8")
         assert code.strip(), f"Evento vazio: {filename}"

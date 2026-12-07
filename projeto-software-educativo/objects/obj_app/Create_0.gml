@@ -328,6 +328,7 @@ function load_level(_index) {
     level_pts = 0;
     sim = {t: 0, t_end: 1, rate: 1, p: param, x_end: 0, miss: 0, explain: ""};
     state = "aim";
+    study_begin_exercise();
 }
 
 function go_to_menu() {
@@ -446,6 +447,7 @@ function finish_run() {
         }
     }
     resolved = solved || tries >= MAX_TRIES;
+    study_attempt();
     if (resolved) {
         sim.explain = make_explain();
         if (current_module >= 0 && solved) record_progress(MAX_TRIES + 1 - tries);
@@ -486,6 +488,7 @@ function next_after_result() {
 
 // As 4 opções são alcançáveis por teclado e mouse.
 function menu_label(_index) {
+    if (_index == 4) return "MEU DESEMPENHO";
     if (session_active) {
         switch (_index) {
             case 0: return "CONTINUAR PARTIDA";
@@ -518,12 +521,11 @@ function menu_select(_index) {
         case 2: {
             menu_view = session_active ? "help" : "about";
         } break;
-        case 3: {
-            confirm_from = "home";
-            confirm_focus = _index;
-            menu_confirm = "exit";
-            menu_view = "confirm";
-        } break;
+        case 3: study_request_exit(); break;
+        case 4:
+            menu_view = "study";
+            study_focus = 2;
+            break;
     }
     menu_focus = menu_view == "confirm" ? 1 : 0;
 }
@@ -534,8 +536,7 @@ function confirm_menu_action() {
         else start_phase(pending_module, pending_phase);
     }
     else if (menu_confirm == "exit") {
-        liberar_fontes_ui();
-        game_end();
+        study_request_exit();
     }
 }
 
@@ -685,7 +686,7 @@ function draw_menu_background() {
     draw_set_alpha(1);
     ui_card(45, 23, 1235, 85, COL_SURFACE, true);
     ui_text(72, 39, "TRAJETÓRIA", 1.5, COL_TEXT, fa_left);
-    ui_text(1213, 42, "LABORATÓRIO INTERATIVO DE FÍSICA   /   v0.3.0", 0.92, COL_MUTED, fa_right);
+    ui_text(1213, 42, "LABORATÓRIO INTERATIVO DE FÍSICA   /   v0.4.0", 0.92, COL_MUTED, fa_right);
     ui_card(45, 671, 1235, 711, COL_SURFACE, false);
     ui_text(68, 679, "SETAS/TAB: NAVEGAR   ·   ENTER: CONFIRMAR   ·   ESC: VOLTAR   ·   F11: TELA CHEIA",
         0.9, COL_MUTED, fa_left);
@@ -699,9 +700,9 @@ function draw_menu_home() {
         + "A Física ganha vida quando você experimenta.",
         1.25, COL_MUTED, 480);
 
-    for (var i = 0; i < 4; i++) {
-        var y1 = 384 + i * 66;
-        ui_button(72, y1, 493, y1 + 57,
+    for (var i = 0; i < 5; i++) {
+        var y1 = 353 + i * 59;
+        ui_button(72, y1, 493, y1 + 51,
             menu_label(i), menu_focus == i, i == 0);
     }
 
@@ -765,6 +766,10 @@ function draw_menu_confirm() {
 }
 
 function draw_menu() {
+    if (menu_view == "study") {
+        study_draw_dashboard();
+        return;
+    }
     draw_menu_background();
     switch (menu_view) {
         case "home": draw_menu_home(); break;
@@ -967,7 +972,10 @@ function guide_input(_accept, _back, _prev, _next) {
     }
     if (_accept) {
         if (hint_focus == 3) hint_open = false;
-        else hint_tab = hint_focus;
+        else if (hint_tab != hint_focus) {
+            hint_tab = hint_focus;
+            study_hint_category(hint_tab);
+        }
     }
 }
 
@@ -1054,3 +1062,20 @@ function draw_guide_diagram(_x, _y) {
         ui_text(_x + 20, _y + 55, "a", 1, COL_TEXT, fa_left);
     }
 }
+
+learning = study_new();
+recovery_data = study_recover();
+study_exercise = undefined;
+study_overlay = is_undefined(recovery_data) ? "" : "recover";
+study_focus = 0;
+study_tab = 0;
+study_topic = 0;
+study_difficulty = -2;
+study_page = 0;
+study_detail = undefined;
+study_detail_page = 0;
+study_export_exit = false;
+study_message = "";
+study_save_error = false;
+study_normal_exit = false;
+study_checkpoint_seconds = 0;

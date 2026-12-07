@@ -27,6 +27,10 @@
   },
   "name": "projeto-software-educativo",
   "resources": [
+    {"id":{"name":"study_session","path":"scripts/study_session/study_session.yy"}},
+    {"id":{"name":"study_pdf","path":"scripts/study_pdf/study_pdf.yy"}},
+    {"id":{"name":"study_ui","path":"scripts/study_ui/study_ui.yy"}},
+    {"id":{"name":"study_controller","path":"scripts/study_controller/study_controller.yy"}},
     {"id":{"name":"spr_estrada_organica","path":"sprites/spr_estrada_organica/spr_estrada_organica.yy"}},
     {"id":{"name":"spr_penhasco_organico","path":"sprites/spr_penhasco_organico/spr_penhasco_organico.yy"}},
     {"id":{"name":"spr_campo_organico","path":"sprites/spr_campo_organico/spr_campo_organico.yy"}},

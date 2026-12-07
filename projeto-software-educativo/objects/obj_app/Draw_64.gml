@@ -267,6 +267,12 @@ if (state == "menu") {
     }
 }
 
+if (study_save_error && study_overlay == "") {
+    ui_card(443, 670, 870, 706, COL_BG, true);
+    ui_text(656, 678, "O checkpoint local não pôde ser salvo.", 1.02, COL_ACCENT, fa_center);
+}
+if (study_overlay != "") study_draw_overlay();
+
 // Não deixar alinhamento/alpha/color contaminarem outros objetos.
 draw_set_halign(fa_left);
 draw_set_valign(fa_top);

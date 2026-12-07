@@ -30,6 +30,20 @@ var nav_next = keyboard_check_pressed(vk_down) || keyboard_check_pressed(vk_righ
              || (tab_pressed && !keyboard_check(vk_shift));
 if (accept || back || nav_prev || nav_next) input_mode = "keyboard";
 
+study_tick();
+if (study_overlay != "") {
+    study_handle_overlay(accept, back, nav_prev, nav_next);
+    exit;
+}
+if (keyboard_check(vk_alt) && keyboard_check_pressed(vk_f4)) {
+    study_request_exit();
+    exit;
+}
+if (state == "menu" && menu_view == "study") {
+    study_handle_dashboard(accept, back, nav_prev, nav_next);
+    exit;
+}
+
 // Menu principal: opções e confirmações preservam a partida em memória.
 if (state == "menu") {
     if (menu_view == "modules" || menu_view == "phases") {
@@ -45,21 +59,17 @@ if (state == "menu") {
         } else if (session_active) {
             resume_game();
         } else {
-            confirm_from = "home";
-            confirm_focus = menu_focus;
-            menu_confirm = "exit";
-            menu_view = "confirm";
-            menu_focus = 1;
+            study_request_exit();
         }
         exit;
     }
 
     if (menu_view == "home") {
-        if (nav_prev) menu_focus = (menu_focus + 3) mod 4;
-        if (nav_next) menu_focus = (menu_focus + 1) mod 4;
-        for (var i = 0; i < 4; i++) {
-            var y1 = 384 + i * 66;
-            if (hit(72, y1, 493, y1 + 57) && (mouse_moved || mouse_clicked)) {
+        if (nav_prev) menu_focus = (menu_focus + 4) mod 5;
+        if (nav_next) menu_focus = (menu_focus + 1) mod 5;
+        for (var i = 0; i < 5; i++) {
+            var y1 = 353 + i * 59;
+            if (hit(72, y1, 493, y1 + 51) && (mouse_moved || mouse_clicked)) {
                 menu_focus = i;
                 if (mouse_clicked) {
                     menu_select(i);
@@ -150,6 +160,7 @@ if (!paused && (state == "aim" || state == "run")) {
         || (mouse_clicked && hit(CTRL_GUIDE_X1, CTRL_ACTION_Y1, CTRL_GUIDE_X2, CTRL_ACTION_Y2))) {
         hint_open = true;
         hint_focus = hint_tab;
+        study_hint(hint_tab);
         dragging_target = false;
         exit;
     }

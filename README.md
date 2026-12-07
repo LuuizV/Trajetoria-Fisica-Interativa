@@ -1,6 +1,6 @@
 # Trajetória — Laboratório Interativo de Física
 
-**v0.3.0 — Arte 2D vetorial orgânica.**
+**v0.4.0 — Sessão de aprendizagem e relatório individual.**
 
 Os fundos de campo, penhasco e estrada ficam em `spr_campo_organico`, `spr_penhasco_organico` e `spr_estrada_organica`. Cada fundo tem um quadro e uma camada editável no Sprite Editor e é reutilizado nos cartões. As superfícies de jogo continuam desenhadas no Draw GUI a partir de `GROUND_Y`, e a plataforma do lançamento horizontal acompanha a altura do exercício. O HUD, as áreas clicáveis e os diagramas também são definidos em GML.
 
@@ -66,7 +66,7 @@ A **bolinha nasce na boca do cano** — não no centro da roda — e a trilha co
 
 As duas imagens permanecem editáveis no Sprite Editor. Para modificar o pivô, as origens ou a boca do canhão, consulte o [manual de edição visual](docs/EDICAO_VISUAL_GAMEMAKER.md) antes de mudar as coordenadas.
 
-**Fonte oficial do código: a branch `main` deste repositório.** Não há dependência de projetos ZIP separados.
+**Fonte oficial do código consolidado: a branch `main`; desenvolvimento na branch `desenvolvimento-seguro`.** Não há dependência de projetos ZIP separados.
 
 ## Artes ilustradas integradas — v0.1.6
 
@@ -110,3 +110,7 @@ O botão **DICA** também é um sprite reposicionável. Ele explica o conceito f
 Esta versão não inclui o Caderno Investigativo, removido após avaliação de uso. O banco de 40 questões, sprites externos e a calculadora também não estão integrados.
 
 Veja [Plano Mestre](docs/PLANO_MESTRE.md) e [Testes manuais](docs/TESTES.md).
+
+## Sessão de aprendizagem e relatório
+
+Abra **Meu desempenho** no menu principal para acompanhar a sessão atual, consultar estatísticas, filtrar o histórico e revisar tentativas. **Exportar relatório** pede o nome do estudante e permite salvar um PDF individual. O compartilhamento com o professor ocorre fora do jogo. A recuperação de sessão interrompida restaura o histórico e marca exercícios em andamento como abandonados. O fechamento direto pelo Windows pode contornar o diálogo interno de saída. Validação manual com F5 e exportação real pendentes.
