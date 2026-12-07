@@ -1,10 +1,10 @@
 # Trajetória — Laboratório Interativo de Física
 
-**v0.4.0 — Sessão de aprendizagem e relatório individual.**
+**v0.4.1 — Identidade visual dos exercícios e da interface.**
 
 Os fundos de campo, penhasco e estrada ficam em `spr_campo_organico`, `spr_penhasco_organico` e `spr_estrada_organica`. Cada fundo tem um quadro e uma camada editável no Sprite Editor e é reutilizado nos cartões. As superfícies de jogo continuam desenhadas no Draw GUI a partir de `GROUND_Y`, e a plataforma do lançamento horizontal acompanha a altura do exercício. O HUD, as áreas clicáveis e os diagramas também são definidos em GML.
 
-Os três fundos utilizam composições geométricas recoloridas e adaptadas de **Background Elements**, de Kenney (https://kenney.nl/), sob licença [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Campo com colinas e árvores, penhasco com montanhas em planos e estrada com vila ao fundo. As imagens de 1280 × 550 não incluem as superfícies jogáveis, que permanecem dinâmicas.
+Os sprites de estilingue, bola, alvo, carro, bandeira, guia, estrela e vento utilizam as artes aprovadas do projeto. Campo e penhasco foram atualizados com os novos fundos; a estrada conserva a direção visual do pack Background Elements, de Kenney ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). O elástico, a trajetória e as superfícies continuam em GML.
 
 Selecione **Jogar** para escolher uma das 18 fases ou iniciar uma expedição completa. O primeiro acerto vale três, duas ou uma estrela conforme a tentativa. O melhor resultado de cada fase é salvo localmente em `trajetoria-progresso.ini`. Use o botão **Guia** ou a tecla **H** para consultar as explicações e pausar a simulação.
 
@@ -107,10 +107,14 @@ O botão **DICA** também é um sprite reposicionável. Ele explica o conceito f
 
 **Ainda não validado com F5 nesta máquina.** Os testes do GitHub Actions verificam estrutura, invariantes do fluxo e as fórmulas; não substituem compilação e navegação manual.
 
-Esta versão não inclui o Caderno Investigativo, removido após avaliação de uso. O banco de 40 questões, sprites externos e a calculadora também não estão integrados.
+Esta versão não inclui o Caderno Investigativo, removido após avaliação de uso. O banco de 40 questões e a calculadora também não estão integrados.
 
 Veja [Plano Mestre](docs/PLANO_MESTRE.md) e [Testes manuais](docs/TESTES.md).
 
 ## Sessão de aprendizagem e relatório
 
-Abra **Meu desempenho** no menu principal para acompanhar a sessão atual, consultar estatísticas, filtrar o histórico e revisar tentativas. **Exportar relatório** pede o nome do estudante e permite salvar um PDF individual. O compartilhamento com o professor ocorre fora do jogo. A recuperação de sessão interrompida restaura o histórico e marca exercícios em andamento como abandonados. O fechamento direto pelo Windows pode contornar o diálogo interno de saída. Validação manual com F5 e exportação real pendentes.
+Abra **Meu desempenho** no menu principal para acompanhar os exercícios da sessão atual. Use **Histórico** para filtrar por modalidade e dificuldade ou revisar cada tentativa. O tempo ativo exclui menus, pausas, perda de foco e animações.
+
+**Exportar relatório** pede o nome completo e abre a caixa de salvamento do Windows. O PDF reúne o resumo, os recortes por modalidade e dificuldade e o histórico. O nome só é usado na exportação. O estudante compartilha o PDF com o professor fora do jogo.
+
+Use **Sair** no menu para encerrar normalmente. O fechamento direto pelo Windows pode contornar o diálogo do jogo; nesse caso, os dados pendentes são recuperáveis na próxima abertura. A recuperação restaura o histórico e marca o exercício que estava em andamento como abandonado. Os checkpoints temporários são alternados em dois arquivos e separados das estrelas permanentes.

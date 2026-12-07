@@ -114,7 +114,7 @@ def test_responsive_layout() -> None:
                          .read_text(encoding="utf-8"))
     assert options["option_windows_resize_window"] is True
     assert options["option_windows_allow_fullscreen_switching"] is True
-    assert options["option_windows_version"] == "0.4.0.0"
+    assert options["option_windows_version"] == "0.4.1.0"
 
     # O tamanho lógico é sempre 1280x720; a janela pode mudar sem distorcer.
     assert "display_set_gui_size(1280, 720)" not in CREATE
@@ -242,6 +242,14 @@ def test_educational_hud() -> None:
     assert "draw_sprite_ext(spr_estilingue" in CREATE
     assert "draw_sprite_ext(spr_alvo_chao" in DRAW
     assert "var origin_y = to_y(lv.H);" in CREATE
+    assert "draw_projectile(body_x, body_y);" in DRAW
+    assert "draw_projectile(ORIGIN_X, origin_y);" in CREATE
+    assert "2 * BALL_R / 64" in CREATE
+    assert "draw_sprite_ext(spr_vento" in CREATE and "direction_sign * 0.55" in CREATE
+    assert "draw_sprite_ext(spr_estrela" in CREATE
+    assert "draw_sprite_ext(spr_dica" in DRAW
+    assert "draw_line_width(ORIGIN_X - 5" in CREATE
+
     assert "array_push(trail, [to_x(0), to_y(lv.H)]);" in CREATE
     assert "guide_input(" in STEP and "draw_guide()" in DRAW
     assert "if (dragging_target)" in STEP

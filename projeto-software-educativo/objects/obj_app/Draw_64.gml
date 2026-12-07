@@ -135,10 +135,7 @@ if (state == "menu") {
             var body = state_at(sim.t);
             var body_x = to_x(body.x);
             var body_y = to_y(body.y);
-            draw_set_colour(COL_ACCENT);
-            draw_circle(body_x, body_y, BALL_R, false);
-            draw_set_colour(c_white);
-            draw_circle(body_x - 2, body_y - 2, 2, false);
+            draw_projectile(body_x, body_y);
         }
     }
 
@@ -146,7 +143,9 @@ if (state == "menu") {
     draw_mission_header();
 
     if (state == "aim" || state == "run") {
-        ui_button(CTRL_GUIDE_X1, CTRL_ACTION_Y1, CTRL_GUIDE_X2, CTRL_ACTION_Y2, "GUIA", false, false);
+        ui_button(CTRL_GUIDE_X1, CTRL_ACTION_Y1, CTRL_GUIDE_X2, CTRL_ACTION_Y2, "", false, false);
+        draw_sprite_ext(spr_dica, 0, CTRL_GUIDE_X1 + 19, (CTRL_ACTION_Y1 + CTRL_ACTION_Y2) / 2, 0.49, 0.49, 0, c_white, 1);
+        ui_text(CTRL_GUIDE_X1 + 37, (CTRL_ACTION_Y1 + CTRL_ACTION_Y2) / 2 - 9, "GUIA", 1.05, COL_TEXT, fa_left);
     }
 
     // Painel inferior: rótulo | controle contínuo | ação.

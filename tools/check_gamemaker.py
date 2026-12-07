@@ -18,6 +18,7 @@ def check():
     resources = project["resources"]
     assert {r["id"]["name"] for r in resources} == {
         "study_session", "study_pdf", "study_ui", "study_controller",
+        "spr_projeteil_bola", "spr_estrela", "spr_vento",
         "rm_main", "obj_app", "obj_solo", "obj_bandeira", "obj_dica",
         "obj_carro", "obj_canhao",
         "spr_solo", "spr_alvo", "spr_dica", "spr_carro", "spr_cano", "spr_roda", "spr_estilingue", "spr_alvo_chao",
@@ -60,8 +61,16 @@ def check():
 
     # Arte aprovada: dimensoes e origens que mantem o posicionamento fisico.
     illustrated = {
-        "spr_carro": (86, 56, 85, 55, "941a84461cef5156975f0bed5107703f8bc8ce37db7d7746e55983de32b5e458"),
-        "spr_alvo": (72, 95, 14, 94, "42d0279a964faf7fd7818b10db58b3ad3f4058ea6c28ff1b9a13e6190afd7da2"),
+        "spr_penhasco_organico": (1280, 550, 0, 0, "c5ed583b432b25b27b3ed450d56225ce1a06b4ec602f5b7ace5ebb157d8cc532"),
+        "spr_campo_organico": (1280, 550, 0, 0, "62c045c06f92e0620bf01dc9c2958268a8e1a8ea2ce03af983ab318b9daf87aa"),
+        "spr_vento": (96, 80, 48, 40, "dd64aac2d9b4f3ab6c41f6c93a9024735788e199532f5ba1fa691ebb1684a76f"),
+        "spr_estrela": (64, 64, 32, 32, "e1f329f6f361b2ed5341ea2e129952ed21f4fe26942a61d530f8c27c413fecf8"),
+        "spr_projeteil_bola": (64, 64, 32, 32, "6718a433adb50dc742cbbee3373b6934990e4c72e120a3fcb98d9fba433b1e18"),
+        "spr_dica": (48, 64, 24, 32, "bed5c0991524760dfc7fc3a2d890e71206e3eaf41650879d310bab7b401ea6db"),
+        "spr_alvo_chao": (81, 17, 40, 8, "32e04daabdc466508e2410727ab9baa89d28f9d55700f0686ccfe682e2964f30"),
+        "spr_estilingue": (40, 112, 20, 110, "4ca04adba2e4e0bdfe3b5375b6cfd62966a0f80d5ace2c48240dc87ba1755302"),
+        "spr_carro": (86, 56, 85, 55, "02e5e8444769e318780fce9569875910a9b3c590d063d4c0111d656af78baef0"),
+        "spr_alvo": (37, 95, 3, 94, "9e049e52a0090fc5687eeda09dceb22b428c74994ee4253e4028cc4b24f10677"),
         "spr_roda": (100, 98, 50, 31, "395ef966d2e6091c8c8ec59b1ef1627833be27d0d94e2db68f56017c53ad592c"),
         "spr_cano": (124, 113, 57, 64, "b6b440d2d44c51423a466d7c1b63f5fbe2b32aaddd8762d53cfcefed3cb6cfc3"),
     }

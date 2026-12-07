@@ -2,14 +2,14 @@
   "$GMSprite": "v2",
   "%Name": "spr_estilingue",
   "bboxMode": 0,
-  "bbox_bottom": 55,
+  "bbox_bottom": 111,
   "bbox_left": 0,
-  "bbox_right": 63,
+  "bbox_right": 39,
   "bbox_top": 0,
   "collisionKind": 1,
   "collisionTolerance": 0,
   "DynamicTexturePage": false,
-  "edgeFiltering": false,
+  "edgeFiltering": true,
   "For3D": false,
   "frames": [
     {
@@ -22,7 +22,7 @@
   ],
   "gridX": 0,
   "gridY": 0,
-  "height": 56,
+  "height": 112,
   "HTile": false,
   "layers": [
     {
@@ -131,8 +131,8 @@
     ],
     "visibleRange": null,
     "volume": 1,
-    "xorigin": 32,
-    "yorigin": 55,
+    "xorigin": 20,
+    "yorigin": 110,
     "resourceVersion": "2.0"
   },
   "swatchColours": null,
@@ -143,5 +143,5 @@
   },
   "type": 0,
   "VTile": false,
-  "width": 64
+  "width": 40
 }

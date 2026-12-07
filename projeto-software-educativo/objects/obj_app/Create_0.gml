@@ -686,7 +686,7 @@ function draw_menu_background() {
     draw_set_alpha(1);
     ui_card(45, 23, 1235, 85, COL_SURFACE, true);
     ui_text(72, 39, "TRAJETÓRIA", 1.5, COL_TEXT, fa_left);
-    ui_text(1213, 42, "LABORATÓRIO INTERATIVO DE FÍSICA   /   v0.4.0", 0.92, COL_MUTED, fa_right);
+    ui_text(1213, 42, "LABORATÓRIO INTERATIVO DE FÍSICA   /   v0.4.1", 0.92, COL_MUTED, fa_right);
     ui_card(45, 671, 1235, 711, COL_SURFACE, false);
     ui_text(68, 679, "SETAS/TAB: NAVEGAR   ·   ENTER: CONFIRMAR   ·   ESC: VOLTAR   ·   F11: TELA CHEIA",
         0.9, COL_MUTED, fa_left);
@@ -925,14 +925,9 @@ function draw_catalog() {
 }
 
 function draw_rating_star(_x, _y, _color) {
-    draw_set_colour(_color);
-    draw_primitive_begin(pr_trianglefan);
-    draw_vertex(_x, _y);
-    for (var j = 0; j <= 10; j++) {
-        var radius = j mod 2 == 0 ? 11 : 5;
-        draw_vertex(_x + lengthdir_x(radius, 90 + j * 36), _y + lengthdir_y(radius, 90 + j * 36));
-    }
-    draw_primitive_end();
+    var earned = _color == COL_ACCENT;
+    draw_sprite_ext(spr_estrela, 0, _x, _y, 22/64, 22/64, 0,
+        earned ? c_white : c_gray, earned ? 1 : 0.42);
 }
 
 function guide_content() {
@@ -985,7 +980,8 @@ function draw_guide() {
     draw_rectangle(0, 0, SW, SH, false);
     draw_set_alpha(1);
     ui_card(115, 151, 1164, 589, COL_SURFACE, true);
-    ui_text(148, 180, "Guia de Física", 2.15, COL_TEXT, fa_left);
+    draw_sprite_ext(spr_dica, 0, 166, 198, 0.57, 0.57, 0, c_white, 1);
+    ui_text(190, 180, "Guia de Física", 2.15, COL_TEXT, fa_left);
     for (var i = 0; i < 3; i++) {
         var xx = 148 + 330 * i;
         ui_button(xx, 239, xx + 315, 294, guide_titles[i], hint_focus == i, hint_tab == i);
@@ -998,13 +994,15 @@ function draw_guide() {
 
 function draw_slingshot(_angle) {
     var origin_y = to_y(lv.H);
-    draw_sprite_ext(spr_estilingue, 0, ORIGIN_X, GROUND_Y, 1, 1, 0, c_white, 1);
+    draw_sprite_ext(spr_estilingue, 0, ORIGIN_X, GROUND_Y, 0.5, 0.5, 0, c_white, 1);
     var dash = state == "run" ? 7 * sin(sim.t * 32) * max(0, 1 - sim.t * 4) : 0;
     draw_set_colour(COL_ACCENT);
-    draw_line_width(ORIGIN_X - 14, origin_y - 5, ORIGIN_X + dash, origin_y, 3);
-    draw_line_width(ORIGIN_X + dash, origin_y, ORIGIN_X + 14, origin_y - 5, 3);
+    // Os pontos de fixação correspondem às duas faixas do sprite.
+    draw_line_width(ORIGIN_X - 5, GROUND_Y - 46, ORIGIN_X + dash, origin_y, 2);
+    draw_line_width(ORIGIN_X + dash, origin_y, ORIGIN_X + 5, GROUND_Y - 49, 2);
     if (state == "aim") {
-        draw_circle(ORIGIN_X, origin_y, BALL_R, false);
+        draw_projectile(ORIGIN_X, origin_y);
+        draw_set_colour(COL_ACCENT);
         for (var i = 1; i <= 3; i++) {
             draw_circle(ORIGIN_X + lengthdir_x(17 + i * 8, _angle),
                 origin_y + lengthdir_y(17 + i * 8, _angle), 2, false);
@@ -1012,19 +1010,18 @@ function draw_slingshot(_angle) {
     }
 }
 
+function draw_projectile(_x, _y) {
+    var scale_ball = 2 * BALL_R / 64;
+    draw_sprite_ext(spr_projeteil_bola, 0, _x, _y, scale_ball, scale_ball, 0, c_white, 1);
+}
+
 function draw_wind() {
     var direction_sign = sign(lv.wind);
-    draw_set_colour(COL_CYAN);
-    draw_set_alpha(0.32);
     for (var i = 0; i < 5; i++) {
         var xx = 215 + i * 188 + direction_sign * ((current_time div 20) mod 50);
         var yy = 227 + 13 * (i mod 2);
-        var tip = xx + direction_sign * 32;
-        draw_line(xx, yy, tip, yy);
-        draw_line(tip, yy, tip - direction_sign * 7, yy - 4);
-        draw_line(tip, yy, tip - direction_sign * 7, yy + 4);
+        draw_sprite_ext(spr_vento, 0, xx, yy, direction_sign * 0.55, 0.55, 0, c_white, 0.85);
     }
-    draw_set_alpha(1);
 }
 
 function guide_arrow(_x, _y, _dx, _dy, _color) {

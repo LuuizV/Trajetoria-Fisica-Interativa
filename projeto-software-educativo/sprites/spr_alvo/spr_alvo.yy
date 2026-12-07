@@ -4,12 +4,12 @@
   "bboxMode": 0,
   "bbox_bottom": 94,
   "bbox_left": 0,
-  "bbox_right": 71,
+  "bbox_right": 36,
   "bbox_top": 0,
   "collisionKind": 1,
   "collisionTolerance": 0,
   "DynamicTexturePage": false,
-  "edgeFiltering": false,
+  "edgeFiltering": true,
   "For3D": false,
   "frames": [
     {
@@ -131,7 +131,7 @@
     ],
     "visibleRange": null,
     "volume": 1,
-    "xorigin": 14,
+    "xorigin": 3,
     "yorigin": 94,
     "resourceVersion": "2.0"
   },
@@ -143,5 +143,5 @@
   },
   "type": 0,
   "VTile": false,
-  "width": 72
+  "width": 37
 }

@@ -27,6 +27,9 @@
   },
   "name": "projeto-software-educativo",
   "resources": [
+    {"id":{"name":"spr_projeteil_bola","path":"sprites/spr_projeteil_bola/spr_projeteil_bola.yy"}},
+    {"id":{"name":"spr_estrela","path":"sprites/spr_estrela/spr_estrela.yy"}},
+    {"id":{"name":"spr_vento","path":"sprites/spr_vento/spr_vento.yy"}},
     {"id":{"name":"study_session","path":"scripts/study_session/study_session.yy"}},
     {"id":{"name":"study_pdf","path":"scripts/study_pdf/study_pdf.yy"}},
     {"id":{"name":"study_ui","path":"scripts/study_ui/study_ui.yy"}},

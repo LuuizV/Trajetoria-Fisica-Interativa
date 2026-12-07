@@ -2,14 +2,14 @@
   "$GMSprite": "v2",
   "%Name": "spr_dica",
   "bboxMode": 0,
-  "bbox_bottom": 41,
+  "bbox_bottom": 63,
   "bbox_left": 0,
-  "bbox_right": 119,
+  "bbox_right": 47,
   "bbox_top": 0,
   "collisionKind": 1,
   "collisionTolerance": 0,
   "DynamicTexturePage": false,
-  "edgeFiltering": false,
+  "edgeFiltering": true,
   "For3D": false,
   "frames": [
     {
@@ -22,7 +22,7 @@
   ],
   "gridX": 0,
   "gridY": 0,
-  "height": 42,
+  "height": 64,
   "HTile": false,
   "layers": [
     {
@@ -40,7 +40,7 @@
   ],
   "name": "spr_dica",
   "nineSlice": null,
-  "origin": 0,
+  "origin": 9,
   "parent": {
     "name": "projeto-software-educativo",
     "path": "projeto-software-educativo.yyp"
@@ -131,8 +131,8 @@
     ],
     "visibleRange": null,
     "volume": 1,
-    "xorigin": 0,
-    "yorigin": 0,
+    "xorigin": 24,
+    "yorigin": 32,
     "resourceVersion": "2.0"
   },
   "swatchColours": null,
@@ -143,5 +143,5 @@
   },
   "type": 0,
   "VTile": false,
-  "width": 120
+  "width": 48
 }

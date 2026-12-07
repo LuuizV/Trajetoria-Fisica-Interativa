@@ -1,15 +1,22 @@
 # Changelog
 
+## 0.4.1
+
+### Melhorado
+
+- Dez artes aprovadas integradas aos exercícios e à interface: estilingue, projétil, alvo, carro, bandeira, guia, estrela, vento, campo e penhasco.
+- Origens e escalas ajustadas sem modificar a física.
+
 ## 0.4.0
 
 ### Adicionado
 
-- Desempenho por sessão, modalidade e dificuldade, histórico detalhado e registro de tentativas e dicas.
-- Exportação de relatório individual em PDF, recuperação de sessão interrompida e confirmação de saída.
+- Painel Meu desempenho com indicadores da sessão, filtros por modalidade e dificuldade e histórico de tentativas.
+- Recuperação local de sessão interrompida e exportação de PDF individual offline pelo estudante.
 
 ### Melhorado
 
-- Fundos de campo, penhasco e estrada recompostos com formas de Background Elements (Kenney, CC0), mantendo a superfície de jogo e a simulação inalteradas.
+- Fundos recompostos com elementos Background Elements (Kenney, CC0).
 
 ## 0.3.0
 
