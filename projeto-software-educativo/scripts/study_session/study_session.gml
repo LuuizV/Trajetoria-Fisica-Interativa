@@ -5,6 +5,50 @@ function study_new() {
         started: started, elapsed: 0, revision: 0, saved_revision: -1, sequence: 0, records: []};
 }
 
+// Converte a submissão pendente em exatamente um registro, inclusive após interrupção.
+function study_commit_pending(_item) {
+    var pending = _item[$ "pending"];
+    if (_item.status != "open" || !is_struct(pending)) return false;
+    var count = array_length(_item.attempts);
+    if (count >= 3) return false;
+    var before = count > 0 ? _item.attempts[count - 1].total_seconds : 0;
+    var selected_hints = [];
+    for (var i = 0; i < array_length(_item.hints); i++) {
+        var hint = _item.hints[i];
+        if (hint.trial == count + 1) array_push(selected_hints, hint.category);
+    }
+    array_push(_item.attempts, {challenge: pending.challenge, answer: pending.answer,
+        landing: pending.landing, error: pending.error, correct: pending.correct,
+        total_seconds: _item.elapsed, elapsed: max(0, _item.elapsed - before), hints: selected_hints});
+    _item.pending = false;
+    count++;
+    _item.needs_retry = !pending.correct && count < 3;
+    if (pending.correct || count >= 3) {
+        _item.status = pending.correct ? "won" : "lost";
+        _item.stars = pending.correct ? 4 - count : 0;
+    }
+    return true;
+}
+
+function study_level_valid(_item) {
+    if (!is_struct(_item) || !is_real(_item[$ "type"]) || _item.type < 0 || _item.type > 2
+        || floor(_item.type) != _item.type || !is_bool(_item[$ "easy"])) return false;
+    var numeric = ["tol", "ppm", "dist", "pstart", "pmin", "pmax", "coarse", "fine", "dec"];
+    for (var i = 0; i < array_length(numeric); i++) {
+        if (!is_real(_item[$ numeric[i]])) return false;
+    }
+    if (_item.ppm <= 0 || _item.tol < 0 || _item.pmin > _item.pmax
+        || _item.pstart < _item.pmin || _item.pstart > _item.pmax || _item.dist <= 0) return false;
+    if (_item.type < 2 && (!is_real(_item[$ "H"]) || _item.H <= 0 || !is_real(_item[$ "wind"]))) return false;
+    if (_item.type != 1 && (!is_real(_item[$ "v0"]) || _item.v0 <= 0)) return false;
+    if (_item.type == 0 && (!is_real(_item[$ "solution"]) || !is_real(_item[$ "reach"]))) return false;
+    var labels = ["title", "param_name", "unit", "objective", "data1", "data2", "data3"];
+    for (var i = 0; i < array_length(labels); i++) {
+        if (!is_string(_item[$ labels[i]])) return false;
+    }
+    return true;
+}
+
 function study_valid(_data) {
     if (!is_struct(_data) || _data[$ "schema"] != 1) return false;
     if (!is_string(_data[$ "token"]) || !is_real(_data[$ "started"])
@@ -20,11 +64,29 @@ function study_valid(_data) {
             || !is_array(item[$ "hints"]) || !is_array(item[$ "attempts"])) return false;
         var status = item[$ "status"];
         if (status != "open" && status != "won" && status != "lost" && status != "left") return false;
+        // Checkpoints da versão anterior continuam legíveis, sem inventar estados de exercício.
+        if (!is_undefined(item[$ "resume_levels"])) {
+            if (!is_array(item.resume_levels) || array_length(item.resume_levels) != (item.tier < 0 ? 6 : 1)
+                || !is_real(item[$ "resume_index"]) || floor(item.resume_index) != item.resume_index
+                || item.resume_index < 0 || item.resume_index >= array_length(item.resume_levels)
+                || !is_real(item[$ "resume_points"]) || !is_bool(item[$ "needs_retry"])
+                || array_length(item.attempts) > 3) return false;
+            for (var n = 0; n < array_length(item.resume_levels); n++) {
+                if (!study_level_valid(item.resume_levels[n])) return false;
+            }
+            var pending = item[$ "pending"];
+            if (is_struct(pending)) {
+                if (status != "open" || array_length(item.attempts) >= 3
+                    || !is_struct(pending[$ "challenge"]) || !is_real(pending[$ "answer"])
+                    || !is_real(pending[$ "landing"]) || !is_real(pending[$ "error"])
+                    || !is_bool(pending[$ "correct"])) return false;
+            } else if (!is_bool(pending) || pending) return false;
+        }
         for (var j = 0; j < array_length(item.attempts); j++) {
             var trial = item.attempts[j];
             if (!is_struct(trial) || !is_bool(trial[$ "correct"]) || !is_struct(trial[$ "challenge"])
                 || !is_real(trial[$ "answer"]) || !is_real(trial[$ "landing"])
-                || !is_real(trial[$ "error"]) || !is_real(trial[$ "elapsed"])
+                || !is_real(trial[$ "error"]) || !is_real(trial[$ "elapsed"]) || !is_real(trial[$ "total_seconds"])
                 || !is_array(trial[$ "hints"])) return false;
         }
     }

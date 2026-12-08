@@ -1,5 +1,16 @@
 # Testes de aceitação — Trajetória
 
+## v0.4.8 — Reinício, tentativas e notação
+
+- [ ] Errar uma fase fácil de cada modalidade, reiniciar antes de tentar novamente e conferir novos dados e tentativa preservada.
+- [ ] Errar em fases intermediárias e difíceis, reiniciar e acertar: duas estrelas após um erro; uma após dois; após três erros, resolução sem nova tentativa.
+- [ ] Reiniciar antes da primeira submissão; abrir e fechar o menu; cancelar reinício: sem penalidade.
+- [ ] Interromper a animação, voltar ao catálogo, alternar modalidade e retomar a fase; conferir tentativas, estrelas e ausência de duplicações.
+- [ ] Fechar a janela após uma submissão, recuperar a sessão e conferir a continuidade, inclusive no modo expedição.
+- [ ] Repetir uma fase concluída: novo exercício, melhor marca legítima preservada.
+- [ ] Conferir PDF, histórico e catálogo; verificar índices matemáticos e legibilidade em 960×540 e 1280×720.
+- [ ] Compilar e executar no GameMaker Windows.
+
 ## v0.4.7 — Acabamento e sessão
 
 - [ ] Conferir logotipo sem cortes, quatro miniaturas proporcionais e títulos simples no catálogo.

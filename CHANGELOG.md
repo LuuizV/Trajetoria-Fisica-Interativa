@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.8
+
+### Corrigido
+- Reinício e retomada preservam tentativas e pontuação; fases fáceis renovam os parâmetros após erro.
+- Submissões pendentes podem ser recuperadas sem duplicar registros, e exercícios concluídos podem ser repetidos com novos dados.
+
+### Melhorado
+- Notação matemática com índices subscritos no guia e na resolução dos exercícios.
+
 ## 0.4.7
 
 ### Melhorado

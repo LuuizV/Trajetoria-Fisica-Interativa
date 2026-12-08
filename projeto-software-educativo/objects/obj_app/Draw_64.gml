@@ -235,7 +235,7 @@ if (state == "menu") {
 
         if (resolved) {
             ui_text(192, 352, "Entenda o resultado", 1.08, COL_CYAN, fa_left);
-            ui_wrap(192, 379, sim.explain, 0.99, COL_TEXT, 888);
+            ui_math_lines(192, 379, sim.explain, 0.99, COL_TEXT, 888);
             if (current_module >= 0) {
                 var earned = solved ? MAX_TRIES + 1 - tries : 0;
                 for (var badge = 0; badge < 3; badge++) {

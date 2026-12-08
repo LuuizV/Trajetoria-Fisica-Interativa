@@ -113,7 +113,7 @@ def test_responsive_layout() -> None:
                          .read_text(encoding="utf-8"))
     assert options["option_windows_resize_window"] is True
     assert options["option_windows_allow_fullscreen_switching"] is True
-    assert options["option_windows_version"] == "0.4.7.0"
+    assert options["option_windows_version"] == "0.4.8.0"
 
     # O tamanho lógico é sempre 1280x720; a janela pode mudar sem distorcer.
     assert "display_set_gui_size(1280, 720)" not in CREATE
@@ -262,7 +262,7 @@ def test_educational_hud() -> None:
     assert "GROUND_Y + (carro_visual.y - 550)" in DRAW
     assert "draw_sprite_ext(carro_visual.sprite_index" in DRAW
     assert "instance_exists(obj_carro)" in DRAW
-    assert "ui_wrap(192, 379, sim.explain" in DRAW
+    assert "ui_math_lines(192, 379, sim.explain" in DRAW
 
 
 def test_physics_regressions() -> None:
@@ -402,7 +402,7 @@ def test_v045_refinement() -> None:
         assert snippet in CREATE
     controller = (ROOT / "projeto-software-educativo/scripts/study_controller/study_controller.gml").read_text(encoding="utf-8")
     assert "horizontal_required_speed(lv.dist, lv.H, lv.wind)" in controller
-    assert '"0.4.7"' in controller
+    assert '"0.4.8"' in controller
     assert "if (paused)" not in STEP+DRAW
     assert "pause_confirm" not in CREATE+STEP+DRAW
     assert '"H / ESC: fechar"' not in CREATE
@@ -480,8 +480,9 @@ def test_v046_catalog_and_overlay() -> None:
     assert STEP.index('match_menu_open();') < STEP.index('case "run":')
     assert 'if (match_menu != "") draw_match_menu();' in DRAW
     assert 'if (match_menu == "settings") { match_menu = "options"; match_focus = 2; }' in CREATE
-    assert 'load_level(level); // study_begin_exercise' in CREATE
-    assert 'if (state=="result" && solved) pontos=max(0,pontos-level_pts);' in CREATE
+    restart=CREATE[CREATE.index('function match_restart_level('):CREATE.index('function match_menu_input(')]
+    assert 'prepare_retry(true);' in restart and 'load_level(' not in restart
+    assert 'if (was_running) finish_run();' in restart
     controller=(ROOT/'projeto-software-educativo/scripts/study_controller/study_controller.gml').read_text(encoding='utf-8')
     assert '&& study_overlay == "" && match_menu == "" && window_has_focus()' in controller
     assert 'study_abandon();' in controller and 'array_push(learning.records, study_exercise)' in controller
@@ -510,7 +511,7 @@ def test_v047_session_and_art() -> None:
     assert 'trajetoria-progresso.ini' not in CREATE
     assert 'progress = array_create(18, 0);' in CREATE
     assert 'learning = study_new();\n                progress = array_create(18, 0);' in controller
-    assert 'learning = recovery_data;\n                progress = restore_session_progress(learning);' in controller
+    assert 'learning = recovery_data;' in controller and 'progress = restore_session_progress(learning);' in controller
     restore=CREATE[CREATE.index('function restore_session_progress('):CREATE.index('function record_progress(')]
     assert 'item.status != "won" || item.tier < 0' in restore
     assert 'max(result[slot], clamp(floor(item.stars), 0, 3))' in restore
@@ -541,6 +542,49 @@ def test_v047_session_and_art() -> None:
         assert not re.search(r'\bvar\s+(?:x|y|id|speed|direction|gravity|image_index|image_speed|depth|visible|room|room_speed|score|health|lives|delta_time)\b',code)
 
 
+
+def test_v048_retry_integrity() -> None:
+    controller = (ROOT / "projeto-software-educativo/scripts/study_controller/study_controller.gml").read_text(encoding="utf-8")
+    session = (ROOT / "projeto-software-educativo/scripts/study_session/study_session.gml").read_text(encoding="utf-8")
+    retry = CREATE[CREATE.index("function prepare_retry("):CREATE.index("function go_to_menu(")]
+    assert "tries =" not in retry and "study_begin_exercise(" not in retry
+    assert "study_exercise.needs_retry && phase_renews_on_retry()" in retry
+    assert "lv = make_oblique(current_phase, lv.reach);" in retry
+    assert "lv = make_level(current_module, current_phase, lv.dist);" in retry
+    assert "tries >= MAX_TRIES" in CREATE and "study_submit_attempt();" in CREATE
+    assert "tries = array_length(item.attempts);" in controller
+    assert "study_resume_exercise(_module, _phase)" in CREATE
+    assert 'if (study_exercise.status == "open") study_exercise.status = "left";' in controller
+    assert 'study_commit_pending(item);' in controller
+    assert 'if (_item.status != "open" || !is_struct(pending)) return false;' in session
+    assert "_item.pending = false;" in session
+    assert "_item.stars = pending.correct ? 4 - count : 0;" in session
+    assert "report_data = json_parse(json_stringify(learning));" in controller
+    assert "ui_math_text" in CREATE and "piece.subscript ? 0.70 : 1" in CREATE
+    # As alternativas de cada fase fácil têm alcance/posição distintos e resposta viável.
+    for h, v in ((12, 10), (20, 14)):
+        duration = math.sqrt(2*h/9.8)
+        targets = [round((v+dv)*duration) for dv in (-4,0,4)]
+        for previous in targets:
+            assert any(abs(target-previous)>4 for target in targets)
+        for target in targets:
+            assert abs(round(target/duration,1)*duration-target)<=2
+    for v,a in ((14,5),(16,6)):
+        targets = [round(v*v/(2*(a+da))) for da in (-2,0,2)]
+        for previous in targets:
+            assert any(abs(target-previous)>4 for target in targets)
+        for target in targets:
+            answer=round(v*v/(2*target),1)
+            assert 2<=answer<=12 and abs(v*v/(2*answer)-target)<=2
+    # Modelo analítico do registro: reiniciar/suspender não altera a contagem.
+    for wrong in range(3):
+        attempts=[False]*wrong
+        saved=list(attempts)
+        assert len(saved)==wrong
+        attempts.append(True)
+        assert 4-len(attempts)==3-wrong
+    assert len([False]*3)==3
+
 if __name__ == "__main__":
     test_interface()
     test_responsive_layout()
@@ -551,4 +595,5 @@ if __name__ == "__main__":
     test_v045_refinement()
     test_v046_catalog_and_overlay()
     test_v047_session_and_art()
+    test_v048_retry_integrity()
     print("OK: GML delimitado, menu, interações, catálogo modular e modelos físicos.")

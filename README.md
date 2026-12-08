@@ -1,6 +1,8 @@
 # Trajetória — Física Interativa
 
-**v0.4.7 — Acabamento visual e progresso por sessão.**
+**v0.4.8 — Correções de tentativas, progresso e notação matemática.**
+
+Reiniciar uma atividade em andamento preserva as tentativas consumidas. Nas fases fáceis, uma nova tentativa após erro utiliza parâmetros diferentes. Uma atividade interrompida pode ser retomada pelo catálogo com os registros preservados; uma nova sessão continua zerando o progresso. A submissão é registrada no checkpoint antes da animação, e a repetição de uma atividade encerrada gera um exercício independente. O guia e as resoluções apresentam índices matemáticos desenhados na fonte existente.
 
 Os fundos de campo, penhasco e estrada ficam em `spr_campo_organico`, `spr_penhasco_organico` e `spr_estrada_organica`. Cada fundo tem um quadro e uma camada editável no Sprite Editor ; os cartões utilizam ilustrações próprias. As superfícies de jogo continuam desenhadas no Draw GUI a partir de `GROUND_Y`, e a plataforma do lançamento horizontal acompanha a altura do exercício. O HUD, as áreas clicáveis e os diagramas também são definidos em GML.
 

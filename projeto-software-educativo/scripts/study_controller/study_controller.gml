@@ -12,9 +12,58 @@ function study_reference() {
     }
 }
 
+function study_sync_resume() {
+    study_exercise.resume_levels = json_parse(json_stringify(levels));
+    study_exercise.resume_index = level;
+    study_exercise.resume_points = pontos;
+}
+
+function study_matches(_item, _module, _phase) {
+    if (_module < 0) return _item.tier < 0;
+    return _item.tier >= 0 && _item.topic == module_titles[_module] && _item.phase == _phase + 1;
+}
+
+function study_latest_exercise(_module, _phase) {
+    for (var i = array_length(learning.records) - 1; i >= 0; i--) {
+        var item = learning.records[i];
+        if (study_matches(item, _module, _phase)) return item;
+    }
+    return undefined;
+}
+
+function study_previous_distance(_module, _phase) {
+    var item = study_latest_exercise(_module, _phase);
+    if (is_undefined(item)) return -1000;
+    if (is_array(item[$ "resume_levels"])) {
+        var old_level = item.resume_levels[item.resume_index];
+        return old_level.easy ? old_level.reach : old_level.dist;
+    }
+    var last_challenge = item.challenge;
+    var count = array_length(item.attempts);
+    if (count) last_challenge = item.attempts[count - 1].challenge;
+    return _module == 0 && _phase < 2 ? last_challenge.expected : last_challenge.target;
+}
+
+function study_resume_exercise(_module, _phase) {
+    var item = study_latest_exercise(_module, _phase);
+    if (is_undefined(item) || item.status != "left" || !is_array(item[$ "resume_levels"])
+        || array_length(item.attempts) >= MAX_TRIES) return false;
+    study_exercise = item;
+    study_exercise.status = "open";
+    levels = json_parse(json_stringify(item.resume_levels));
+    level = item.resume_index;
+    lv = levels[level];
+    pontos = item.resume_points;
+    tries = array_length(item.attempts);
+    prepare_retry(true);
+    return true;
+}
+
 function study_abandon() {
     if (!is_undefined(study_exercise) && study_exercise.status == "open") {
-        study_exercise.status = "left";
+        var committed = study_commit_pending(study_exercise);
+        if (study_exercise.status == "open") study_exercise.status = "left";
+        if (committed) progress = restore_session_progress(learning);
         study_change();
     }
 }
@@ -26,28 +75,26 @@ function study_begin_exercise() {
         phase: current_module < 0 ? level + 1 : current_phase + 1,
         tier: current_module < 0 ? -1 : current_phase div 2,
         started: date_current_datetime(), elapsed: 0, status: "open", stars: 0,
-        attempts: [], hints: [], challenge: study_challenge(lv, study_reference())};
+        attempts: [], hints: [], challenge: study_challenge(lv, study_reference()),
+        pending: false, needs_retry: false, resume_levels: [], resume_index: 0, resume_points: 0};
+    study_sync_resume();
     array_push(learning.records, study_exercise);
     study_change();
 }
 
+function study_submit_attempt() {
+    // O resultado é analítico e fica definido no momento da submissão.
+    var landing = state_at(sim.t_end).x;
+    var error = landing - lv.dist;
+    study_exercise.pending = {challenge: study_challenge(lv, study_reference()),
+        answer: sim.p, landing: landing, error: error, correct: abs(error) <= lv.tol};
+    study_sync_resume();
+    study_change();
+}
+
 function study_attempt() {
-    if (is_undefined(study_exercise) || study_exercise.status != "open"
-        || array_length(study_exercise.attempts) >= tries) return;
-    var before = 0;
-    if (tries > 1) before = study_exercise.attempts[tries - 2].total_seconds;
-    var selected_hints = [];
-    for (var i = 0; i < array_length(study_exercise.hints); i++) {
-        var hint = study_exercise.hints[i];
-        if (hint.trial == tries) array_push(selected_hints, hint.category);
-    }
-    array_push(study_exercise.attempts, {challenge: study_challenge(lv, study_reference()),
-        answer: sim.p, landing: sim.x_end, error: sim.miss, correct: solved,
-        total_seconds: study_exercise.elapsed, elapsed: study_exercise.elapsed - before, hints: selected_hints});
-    if (resolved) {
-        study_exercise.status = solved ? "won" : "lost";
-        study_exercise.stars = solved ? MAX_TRIES + 1 - tries : 0;
-    }
+    if (is_undefined(study_exercise) || !study_commit_pending(study_exercise)) return;
+    study_sync_resume();
     study_change();
 }
 
@@ -120,14 +167,17 @@ function study_export() {
         study_message = "Selecione um nome de arquivo terminado em .pdf.";
         return;
     }
-    var previous_state = "";
-    if (study_export_exit && !is_undefined(study_exercise) && study_exercise.status == "open") {
-        previous_state = study_exercise.status;
-        study_exercise.status = "left";
+    var report_data = learning;
+    if (!is_undefined(study_exercise) && study_exercise.status == "open"
+        && (study_export_exit || is_struct(study_exercise[$ "pending"]))) {
+        // Preparar uma cópia: falhas de gravação não alteram a sessão ativa.
+        report_data = json_parse(json_stringify(learning));
+        var report_item = report_data.records[study_exercise.number - 1];
+        study_commit_pending(report_item);
+        if (study_export_exit && report_item.status == "open") report_item.status = "left";
     }
-    var contents = study_pdf_build(study_pdf_pages(learning, student, module_titles, "0.4.7"));
+    var contents = study_pdf_build(study_pdf_pages(report_data, student, module_titles, "0.4.8"));
     if (!study_pdf_save(chosen_file, contents)) {
-        if (previous_state != "") study_exercise.status = previous_state;
         study_message = "Não foi possível confirmar o PDF. Escolha outro destino.";
         return;
     }
@@ -163,14 +213,16 @@ function study_handle_overlay(_accept, _back, _prev, _next) {
             var pick = study_modal_pick(2, 427, _accept, _prev, _next);
             if (pick == 0) {
                 learning = recovery_data;
-                progress = restore_session_progress(learning);
                 recovery_data = undefined;
                 for (var i = 0; i < array_length(learning.records); i++) {
-                    if (learning.records[i].status == "open") {
-                        learning.records[i].status = "left";
+                    var item = learning.records[i];
+                    if (item.status == "open") {
+                        study_commit_pending(item);
+                        if (item.status == "open") item.status = "left";
                         learning.revision++;
                     }
                 }
+                progress = restore_session_progress(learning);
                 study_save_error = !study_checkpoint(learning);
                 study_overlay = "";
             } else if (pick == 1) {

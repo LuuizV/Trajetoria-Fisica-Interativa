@@ -221,6 +221,19 @@ function make_oblique(_phase, _previous) {
             array_push(candidates, {speed: speeds[i], reach: reach});
         }
     }
+    // Uma nova rodada deve ser diferente da anterior, mesmo em replays.
+    if (array_length(candidates) == 0) {
+        for (var alt_angle = 25; alt_angle <= 65; alt_angle += 5) {
+            for (var j = 0; j < array_length(speeds); j++) {
+                var alt_motion = oblique_motion(alt_angle, speeds[j], 4, wind);
+                var alt_reach = oblique_position(alt_motion, alt_motion.duration).x;
+                if (abs(alt_reach - _previous) > 6) {
+                    array_push(candidates, {speed: speeds[j], reach: alt_reach});
+                }
+            }
+            if (array_length(candidates) > 0) { angle = alt_angle; break; }
+        }
+    }
     var selected = candidates[irandom(array_length(candidates) - 1)];
     var target = easy ? 12 : round(selected.reach);
     return {
@@ -260,10 +273,10 @@ function horizontal_required_speed(_distance, _height, _wind) {
     return (_distance - horizontal_reach(0, _wind, duration)) / duration;
 }
 
-function make_level(_type, _phase = -1) {
+function make_level(_type, _phase = -1, _previous = -1000) {
     var L = {type: _type, tol: 2, ppm: 11, easy: false};
     switch (_type) {
-        case 0: return make_oblique(_phase, -1000);
+        case 0: return make_oblique(_phase, _previous);
         case 1: {
             var h = choose(20, 25, 30, 35, 40);
             var horizontal_speed = irandom_range(8, 22);
@@ -278,6 +291,16 @@ function make_level(_type, _phase = -1) {
             L.ppm = min(11, 350 / h);
             L.wind = _phase == 4 ? 2 : (_phase == 5 ? -2.5 : 0);
             var fall = horizontal_time(h);
+            if (_phase >= 0 && _previous != -1000) {
+                var variants = [horizontal_speed - 4, horizontal_speed, horizontal_speed + 4];
+                var choices = [];
+                for (var j = 0; j < array_length(variants); j++) {
+                    var variant = variants[j];
+                    if (variant >= 1 && variant <= 30
+                        && abs(round(horizontal_reach(variant, L.wind, fall)) - _previous) > 4) array_push(choices, variant);
+                }
+                if (array_length(choices)) horizontal_speed = choices[irandom(array_length(choices)-1)];
+            }
             L.dist = round(horizontal_reach(horizontal_speed, L.wind, fall));
             L.param_name = "Velocidade na borda";
             L.unit = " m/s";
@@ -306,6 +329,16 @@ function make_level(_type, _phase = -1) {
             L.title = "Frenagem (MRUV)";
             L.ppm = min(12, 1050 / (sqr(v) / 4));
             L.v0 = v;
+            if (_phase >= 0 && _previous != -1000) {
+                var variants = [a - 2, a, a + 2];
+                var choices = [];
+                for (var j = 0; j < array_length(variants); j++) {
+                    var variant = variants[j];
+                    if (variant >= 2 && variant <= 12
+                        && abs(round(v * v / (2 * variant)) - _previous) > 4) array_push(choices, variant);
+                }
+                if (array_length(choices)) a = choices[irandom(array_length(choices)-1)];
+            }
             L.dist = round(v * v / (2 * a));
             L.param_name = "Desaceleração";
             L.unit = " m/s²";
@@ -327,7 +360,11 @@ function make_level(_type, _phase = -1) {
 }
 
 function start_game() {
+    study_abandon();
     current_module = -1;
+    current_phase = 0;
+    session_active = true;
+    if (study_resume_exercise(-1, 0)) return;
     hint_open = false;
     pontos = 0;
     levels = [];
@@ -344,13 +381,13 @@ function start_game() {
 }
 
 function start_phase(_module, _phase) {
+    study_abandon();
     current_module = _module;
     current_phase = _phase;
-    pontos = 0;
-    levels = [make_level(_module, _phase)];
     session_active = true;
-
-
+    if (study_resume_exercise(_module, _phase)) return;
+    pontos = 0;
+    levels = [make_level(_module, _phase, study_previous_distance(_module, _phase))];
     load_level(0);
 }
 
@@ -359,15 +396,13 @@ function restart_session() {
     else start_phase(current_module, current_phase);
 }
 
-function load_level(_index) {
+function reset_level_visuals() {
     match_menu = "";
     hint_open = false;
     hint_tab = 0;
     dragging_target = false;
-    level = _index;
-    lv = levels[_index];
     param = lv.pstart;
-    tries = 0;
+    if (lv.easy) lv.dist = lv.pstart;
     solved = false;
     resolved = false;
     trail = [];
@@ -376,7 +411,38 @@ function load_level(_index) {
     level_pts = 0;
     sim = {t: 0, t_end: 1, rate: 1, p: param, x_end: 0, miss: 0, explain: ""};
     state = "aim";
+}
+
+function load_level(_index) {
+    level = _index;
+    lv = levels[_index];
+    tries = 0;
+    reset_level_visuals();
     study_begin_exercise();
+}
+
+function phase_renews_on_retry() {
+    return current_module >= 0 && current_phase < 2;
+}
+
+function prepare_retry(_restart) {
+    var renew = study_exercise.needs_retry && phase_renews_on_retry();
+    if (renew) {
+        if (lv.easy) {
+            lv = make_oblique(current_phase, lv.reach);
+        } else {
+            lv = make_level(current_module, current_phase, lv.dist);
+        }
+        levels[level] = lv;
+    }
+    if (_restart || renew) reset_level_visuals();
+    else {
+        sim.t = 0;
+        state = "aim";
+    }
+    study_exercise.needs_retry = false;
+    study_sync_resume();
+    study_change();
 }
 
 function go_to_menu() {
@@ -399,7 +465,7 @@ function resume_game() {
 }
 
 function attempt_feedback() {
-    return msg + (lv.easy ? " A próxima tentativa usa novos valores." : "");
+    return msg + (phase_renews_on_retry() ? " A próxima tentativa usa novos valores." : "");
 }
 
 // Posição e velocidade analíticas; não dependem de sprites nem da UI.
@@ -422,7 +488,7 @@ function state_at(_t) {
 }
 
 function launch() {
-    if (state != "aim") return;
+    if (state != "aim" || tries >= MAX_TRIES) return;
     hint_open = false;
     tries += 1;
     if (array_length(trail) > 0) array_push(old_trails, trail);
@@ -449,6 +515,7 @@ function launch() {
     }
     sim.rate = max(1, sim.t_end / 8);
     state = "run";
+    study_submit_attempt();
 }
 
 function make_explain() {
@@ -484,6 +551,7 @@ function make_explain() {
 }
 
 function finish_run() {
+    if (state != "run") return;
     impact_at = current_time;
     var s = state_at(sim.t_end);
     sim.x_end = s.x;
@@ -530,17 +598,7 @@ function next_after_result() {
         }
         else load_level(level + 1);
     } else {
-        sim.t = 0;
-        state = "aim";
-        if (lv.easy) {
-            lv = make_oblique(current_phase, lv.reach);
-            levels[level] = lv;
-            param = lv.pstart;
-            trail = [];
-            old_trails = [];
-            msg = "";
-            sim.explain = "";
-        }
+        prepare_retry(false);
     }
 }
 
@@ -616,7 +674,7 @@ function draw_settings() {
             ui_text(505,yy+6,meanings[i],1.12,COL_TEXT,fa_left);
         }
     } else {
-        ui_text(285, 286, "Trajetória - Física Interativa  ·  v0.4.7", 1.65, COL_ACCENT, fa_left);
+        ui_text(285, 286, "Trajetória - Física Interativa  ·  v0.4.8", 1.65, COL_ACCENT, fa_left);
         ui_text(285, 329, "Ciência da Computação - UESB", 1.13, COL_TEXT, fa_left);
         ui_wrap(285, 365, "Luiz Vicente Gomes Jirardi · Isis Caroline Lima Viana · Raimundo José Santiago Netto · Marcus Vinicius Magalhães França Filho · Kauan Rocha Barbosa · Raí Baleeiro Alves Silva · Jader Levi Nascimento A. Azevedo", 1.05, COL_TEXT, 700);
         ui_text(285, 482, "Recursos de cenário: Kenney Background Elements (CC0).", 1.02, COL_MUTED, fa_left);
@@ -637,11 +695,19 @@ function match_menu_open() {
 }
 function match_menu_close() { match_menu=""; match_focus=0; }
 function match_restart_level() {
-    // Um acerto já contabilizado não pode ser somado de novo à expedição.
-    if (state=="result" && solved) pontos=max(0,pontos-level_pts);
-    if (lv.easy) lv.dist = lv.pstart;
-    load_level(level); // study_begin_exercise encerra o registro anterior sem apagar tentativas.
+    // Uma tentativa enviada tem resultado definido, mesmo se a animação for interrompida.
+    var was_running = state == "run";
+    if (was_running) finish_run();
+    match_menu_close();
+    if (resolved) {
+        // O resultado encerrado não pode ser desfeito na expedição.
+        // Nas fases individuais, repetir é uma nova atividade com outros dados.
+        if (!was_running && current_module >= 0) start_phase(current_module, current_phase);
+        return;
+    }
+    prepare_retry(true);
 }
+
 function match_menu_input(_accept,_back,_prev,_next) {
     if (match_menu=="settings") { settings_input(_accept,_back,_prev,_next); return; }
     if (match_menu=="restart") {
@@ -679,7 +745,7 @@ function draw_match_menu() {
     if (match_menu=="restart") {
         ui_card(300,245,980,511,COL_SURFACE,true);
         ui_text(640,272,"Reiniciar fase?",2.3,COL_TEXT,fa_center);
-        ui_wrap(338,333,"Você recomeçará o desafio. As tentativas já registradas no desempenho serão preservadas.",1.12,COL_MUTED,600);
+        ui_wrap(338,333,(resolved ? "O resultado atual já foi registrado." : "As tentativas usadas serão mantidas. Nas fases fáceis, um erro gera novos dados."),1.12,COL_MUTED,600);
         ui_button(338,410,628,472,"REINICIAR",match_focus==0,false);
         ui_button(652,410,942,472,"CANCELAR",match_focus==1,true);
         return;
@@ -747,6 +813,65 @@ function ui_text(_x, _y, _string, _scale, _color, _align) {
     draw_set_valign(fa_top);
     draw_set_colour(_color);
     draw_text_transformed(_x, _y, _string, escala, escala, 0);
+}
+
+// Desenha índices matemáticos com a fonte Latin-1 existente, sem atlas Unicode extenso.
+function math_parts(_value) {
+    var parts = [];
+    var plain = "";
+    var at = 1;
+    while (at <= string_length(_value)) {
+        var token = "";
+        var sub = "";
+        if (string_copy(_value, at, 3) == "v0x") { token = "v0x"; sub = "0x"; }
+        else if (string_copy(_value, at, 3) == "v0y") { token = "v0y"; sub = "0y"; }
+        else if (string_copy(_value, at, 2) == "v0") { token = "v0"; sub = "0"; }
+        else if (string_copy(_value, at, 2) == "aV") { token = "aV"; sub = "v"; }
+        if (token != "") {
+            plain += string_char_at(token, 1);
+            array_push(parts, {label: plain, subscript: false});
+            array_push(parts, {label: sub, subscript: true});
+            plain = "";
+            at += string_length(token);
+        } else {
+            plain += string_char_at(_value, at);
+            at++;
+        }
+    }
+    if (plain != "") array_push(parts, {label: plain, subscript: false});
+    return parts;
+}
+
+function ui_math_text(_x, _y, _value, _scale, _color, _align, _max_width = 10000) {
+    var fonte = fonte_corpo;
+    var escala = max(0.72, _scale * 0.84);
+    if (_scale >= 1.45) { fonte = fonte_destaque; escala = _scale / 1.65; }
+    draw_set_font(fonte);
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_colour(_color);
+    var parts = math_parts(_value);
+    var width_total = 0;
+    for (var i = 0; i < array_length(parts); i++) {
+        var piece = parts[i];
+        width_total += string_width(piece.label) * (piece.subscript ? 0.70 : 1);
+    }
+    escala = min(escala, _max_width / max(1, width_total));
+    var cursor = _x - (_align == fa_center ? width_total * escala / 2 : (_align == fa_right ? width_total * escala : 0));
+    for (var i = 0; i < array_length(parts); i++) {
+        var piece = parts[i];
+        var factor = piece.subscript ? 0.70 : 1;
+        var offset = piece.subscript ? string_height("0") * escala * 0.40 : 0;
+        draw_text_transformed(cursor, _y + offset, piece.label, escala * factor, escala * factor, 0);
+        cursor += string_width(piece.label) * escala * factor;
+    }
+}
+
+function ui_math_lines(_x, _y, _value, _scale, _color, _max_width) {
+    var lines = string_split(_value, "\n");
+    for (var i = 0; i < array_length(lines); i++) {
+        ui_math_text(_x, _y + i * 26, lines[i], _scale, _color, fa_left, _max_width);
+    }
 }
 
 function ui_wrap(_x, _y, _string, _scale, _color, _width) {
@@ -911,7 +1036,7 @@ function draw_menu_home() {
         var b = menu_box(i);
         ui_button(b[0],b[1],b[2],b[3],items[i],menu_focus==i,i==0);
     }
-    ui_text(1250, 690, "v0.4.7", 0.9, COL_TEXT, fa_right);
+    ui_text(1250, 690, "v0.4.8", 0.9, COL_TEXT, fa_right);
 }
 
 function draw_menu_help() {
@@ -1128,6 +1253,10 @@ function catalog_input(_accept, _back, _prev, _next) {
 }
 
 function request_session(_module, _phase) {
+    if (session_active && current_module == _module && (_module < 0 || current_phase == _phase)) {
+        resume_game();
+        return;
+    }
     if (!session_active) {
         if (_module < 0) start_game();
         else start_phase(_module, _phase);
@@ -1325,7 +1454,7 @@ function draw_guide() {
             var xx=148+(i mod 3)*330;
             var yy=278+(i div 3)*107;
             ui_card(xx,yy,xx+315,yy+96,COL_SURFACE_2,false);
-            ui_text(xx+18,yy+10,items[i][0],1.75,COL_ACCENT,fa_left);
+            ui_math_text(xx+18,yy+10,items[i][0],1.75,COL_ACCENT,fa_left,190);
             ui_text(xx+18,yy+49,items[i][1],1.03,COL_TEXT,fa_left);
             ui_text(xx+298,yy+12,items[i][2],1.02,COL_MUTED,fa_right);
         }
@@ -1336,7 +1465,7 @@ function draw_guide() {
             ui_card(148,yy,1130,yy+96,COL_SURFACE_2,false);
             ui_text(170,yy+12,string(i+1),1.65,COL_ACCENT,fa_left);
             ui_text(217,yy+10,items[i][0],1.35,COL_TEXT,fa_left);
-            ui_text(217,yy+50,items[i][1],1.18,COL_ACCENT,fa_left);
+            ui_math_text(217,yy+50,items[i][1],1.18,COL_ACCENT,fa_left,490);
             ui_wrap(732,yy+16,items[i][2],1.03,COL_MUTED,370);
         }
     }
@@ -1459,9 +1588,9 @@ function draw_guide_diagram(_x, _y) {
         guide_arrow(_x + 28, _y + 100, 107, 0, COL_CYAN);
         guide_arrow(_x + 28, _y + 100, 0, -70, COL_CYAN);
         guide_arrow(_x + 28, _y + 100, 92, -62, COL_ACCENT);
-        ui_text(_x + 142, _y + 92, "v0x", 1, COL_TEXT, fa_left);
-        ui_text(_x + 12, _y + 5, "v0y", 1, COL_TEXT, fa_left);
-        ui_text(_x + 125, _y + 20, "v0", 1, COL_ACCENT, fa_left);
+        ui_math_text(_x + 142, _y + 92, "v0x", 1, COL_TEXT, fa_left);
+        ui_math_text(_x + 12, _y + 5, "v0y", 1, COL_TEXT, fa_left);
+        ui_math_text(_x + 125, _y + 20, "v0", 1, COL_ACCENT, fa_left);
     } else if (lv.type == 1) {
         draw_set_colour(COL_STROKE);
         draw_rectangle(_x, _y + 35, _x + 43, _y + 110, false);
@@ -1471,14 +1600,14 @@ function draw_guide_diagram(_x, _y) {
         ui_text(_x + 63, _y + 78, "g", 1, COL_TEXT, fa_left);
         if (lv.wind != 0) {
             guide_arrow(_x+92,_y+135,sign(lv.wind)*50,0,COL_CYAN);
-            ui_text(_x+95,_y+149,"aV",1,COL_CYAN,fa_center);
+            ui_math_text(_x+95,_y+149,"aV",1,COL_CYAN,fa_center);
         }
     } else {
         draw_set_colour(COL_STROKE);
         draw_line_width(_x + 5, _y + 90, _x + 182, _y + 90, 4);
         guide_arrow(_x + 46, _y + 39, 111, 0, COL_OK);
         guide_arrow(_x + 110, _y + 67, -65, 0, COL_ACCENT);
-        ui_text(_x + 161, _y + 28, "v0", 1, COL_TEXT, fa_left);
+        ui_math_text(_x + 161, _y + 28, "v0", 1, COL_TEXT, fa_left);
         ui_text(_x + 20, _y + 55, "a", 1, COL_TEXT, fa_left);
     }
 }
