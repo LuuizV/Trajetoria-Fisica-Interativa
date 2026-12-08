@@ -39,6 +39,10 @@ Não é necessário instalar o GameMaker para utilizar o jogo compilado.
 | F11 | Alternar tela cheia |
 | Shift durante a simulação | Acelerar a animação |
 
+## Histórico de desenvolvimento
+
+O projeto foi desenvolvido inicialmente em ambiente local durante aproximadamente um mês, antes de sua incorporação ao GitHub. O histórico de versões disponível neste repositório representa a continuidade do desenvolvimento a partir da adoção do controle de versionamento.
+
 ## Desenvolvimento e validação
 
 - Versão atual do código: **0.4.8**.
