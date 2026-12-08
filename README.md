@@ -1,4 +1,27 @@
+<div align="center">
+
+<img src="projeto-software-educativo/sprites/spr_logo_trajetoria/85168961-8683-56c7-9c6a-283409957002.png" alt="Logotipo do Trajetória — Física Interativa" width="420">
+
 # Trajetória — Física Interativa
+
+**Aprenda Cinemática resolvendo desafios em simulações interativas.**
+
+[![Versão](https://img.shields.io/github/v/release/LuuizV/Trajetoria-Fisica-Interativa?style=flat-square&label=vers%C3%A3o&color=25865b)](https://github.com/LuuizV/Trajetoria-Fisica-Interativa/releases/latest)
+![Windows](https://img.shields.io/badge/Windows-0078D4?style=flat-square)
+![GameMaker](https://img.shields.io/badge/GameMaker-000000?style=flat-square&logo=gamemaker&logoColor=white)
+![GML](https://img.shields.io/badge/GML-269D60?style=flat-square)
+[![Licença](https://img.shields.io/badge/licen%C3%A7a-uso%20educacional%20gratuito-4B5563?style=flat-square)](LICENSE)
+![Offline](https://img.shields.io/badge/offline-sem%20internet-64748B?style=flat-square)
+
+[![Baixar jogo para Windows](https://img.shields.io/badge/BAIXAR%20JOGO-Windows-25865b?style=for-the-badge)](https://github.com/LuuizV/Trajetoria-Fisica-Interativa/releases/latest)
+
+[Funcionalidades](#funcionalidades) · [Instalação](#instalação-e-uso) · [Histórico](#histórico-de-desenvolvimento) · [Equipe](#equipe) · [Licença](#licença-e-créditos)
+
+**Universidade Estadual do Sudoeste da Bahia — UESB**
+
+</div>
+
+---
 
 Software educativo desenvolvido no Curso de Ciência da Computação da Universidade Estadual do Sudoeste da Bahia (UESB), para a disciplina Software Educativo.
 
@@ -20,7 +43,7 @@ O jogo utiliza GameMaker e GML, com execução local no Windows, sem necessidade
 
 ## Instalação e uso
 
-1. Obtenha o instalador executável fornecido pela equipe.
+1. Baixe o instalador executável na [release mais recente](https://github.com/LuuizV/Trajetoria-Fisica-Interativa/releases/latest).
 2. Execute o arquivo e siga as instruções do instalador.
 3. Abra o Trajetória e selecione **Jogar** para escolher uma modalidade e fase.
 4. Utilize os controles para ajustar os parâmetros e **Testar** para executar a simulação.
@@ -49,7 +72,7 @@ O projeto foi desenvolvido inicialmente em ambiente local durante aproximadament
 - Branch principal: `main`.
 - Branch de desenvolvimento: `desenvolvimento-seguro`.
 
-A v0.4.8 introduz correções de reinício, tentativas, registros de desempenho e apresentação das fórmulas matemáticas. A homologação manual no Windows e a confirmação do instalador definitivo ainda estão pendentes.
+A v0.4.8 introduz correções de reinício, tentativas, registros de desempenho e apresentação das fórmulas matemáticas. O instalador da v0.4.8 está disponível na seção [Releases](https://github.com/LuuizV/Trajetoria-Fisica-Interativa/releases/latest). A homologação manual no Windows ainda está pendente.
 
 Para abrir o código-fonte, utilize o arquivo `projeto-software-educativo/projeto-software-educativo.yyp` no GameMaker 2024.14.x. Os verificadores de estrutura e regressão podem ser executados com:
 
