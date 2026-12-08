@@ -1,25 +1,24 @@
 <div align="center">
 
-<img src="projeto-software-educativo/sprites/spr_logo_trajetoria/85168961-8683-56c7-9c6a-283409957002.png" alt="Logotipo do Trajetória — Física Interativa" width="420">
-
-# Trajetória — Física Interativa
+<img src="projeto-software-educativo/sprites/spr_logo_trajetoria/85168961-8683-56c7-9c6a-283409957002.png" alt="Trajetória — Física Interativa" width="420">
 
 **Aprenda Cinemática resolvendo desafios em simulações interativas.**
 
-[![Versão](https://img.shields.io/github/v/release/LuuizV/Trajetoria-Fisica-Interativa?style=flat-square&label=vers%C3%A3o&color=25865b)](https://github.com/LuuizV/Trajetoria-Fisica-Interativa/releases/latest)
-![Windows](https://img.shields.io/badge/Windows-0078D4?style=flat-square)
-![GameMaker](https://img.shields.io/badge/GameMaker-000000?style=flat-square&logo=gamemaker&logoColor=white)
-![GML](https://img.shields.io/badge/GML-269D60?style=flat-square)
-[![Licença](https://img.shields.io/badge/licen%C3%A7a-uso%20educacional%20gratuito-4B5563?style=flat-square)](LICENSE)
-![Offline](https://img.shields.io/badge/offline-sem%20internet-64748B?style=flat-square)
+[![Versão v0.4.8](docs/badges/version.svg)](https://github.com/LuuizV/Trajetoria-Fisica-Interativa/releases/latest)
+![Windows](docs/badges/windows.svg)
+![GameMaker](docs/badges/gamemaker.svg)
+![GML](docs/badges/gml.svg)
+![Offline](docs/badges/offline.svg)
+[![Uso educacional gratuito](docs/badges/license.svg)](LICENSE)
 
-[![Baixar jogo para Windows](https://img.shields.io/badge/BAIXAR%20JOGO-Windows-25865b?style=for-the-badge)](https://github.com/LuuizV/Trajetoria-Fisica-Interativa/releases/latest)
+[![Baixar jogo para Windows](docs/badges/download.svg)](https://github.com/LuuizV/Trajetoria-Fisica-Interativa/releases/latest)
 
 [Funcionalidades](#funcionalidades) · [Instalação](#instalação-e-uso) · [Histórico](#histórico-de-desenvolvimento) · [Equipe](#equipe) · [Licença](#licença-e-créditos)
 
 **Universidade Estadual do Sudoeste da Bahia — UESB**
 
 </div>
+
 
 ---
 
